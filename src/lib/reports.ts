@@ -1,0 +1,340 @@
+/**
+ * Report tables shared by the Excel export and the Google Sheets sync.
+ * Cells: primitive values, or `{ f, v }` = live formula (without "=") + cached result.
+ */
+import { addDays, dayName, diffDays, fmtDateLong, fmtDateNumeric, monthName, parseYmd, safeDiv } from "./format";
+import {
+  DAY_LABELS, KATEGORI_LABEL, KATEGORI_ORDER, agingBucket, computeMonitoring, weekDays, weekOf,
+  type MonitoringRow,
+} from "./wika";
+import type { DistributionLog, KategoriSheet, Order, OrderItem, ProductionLog, StockTitipan, Dataset } from "./types";
+
+export type Cell = string | number | null | { f: string; v: number };
+export interface Merge { r1: number; c1: number; r2: number; c2: number }
+export interface Table {
+  name: string;
+  rows: Cell[][];
+  merges: Merge[];
+  headerRows: number[]; // 1-based row numbers that are table headers (styled)
+  totalRows: number[];
+  widths: number[];
+  freeze?: { row: number; col: number };
+  titleRows?: number[];
+  kind: "monitoring" | "distribusi" | "titipan" | "proyek";
+}
+
+export const colLetter = (n: number): string => {
+  let s = "";
+  while (n > 0) {
+    const m = (n - 1) % 26;
+    s = String.fromCharCode(65 + m) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+};
+
+const SHEET_NAME: Record<KategoriSheet, string> = { PRACETAK: "PRACETAK", TP_KOTAK: "TP KOTAK", TP_BULAT: "TP.BULAT", TL: "TL.2026" };
+const PRODUK_LABEL: Record<KategoriSheet, string> = { PRACETAK: "NON PUTAR", TP_KOTAK: "TIANG PANCANG KOTAK", TP_BULAT: "TIANG PANCANG BULAT", TL: "TIANG LISTRIK" };
+
+type Data = Pick<Dataset, "orders" | "order_items" | "production_logs" | "distribution_logs" | "stock_titipan">;
+
+/* ---------------- Master monitoring (one table per category) ---------------- */
+export function buildMonitoringTables(data: Data, weekStart: string): Table[] {
+  const comp = computeMonitoring(data.orders, data.order_items, data.production_logs, data.distribution_logs, data.stock_titipan, weekStart);
+  const w = weekOf(weekStart);
+  const days = comp.days;
+  const tables: Table[] = [];
+  for (const kat of KATEGORI_ORDER) {
+    const rows = comp.rows
+      .filter((r) => r.order.kategori_sheet === kat)
+      .sort((a, b) => a.order.no_npp.localeCompare(b.order.no_npp) || a.item.type_produk.localeCompare(b.item.type_produk));
+    const out: Cell[][] = [];
+    const merges: Merge[] = [];
+    const N = 33;
+    const blank = () => Array<Cell>(N).fill(null);
+    const line = (c: number, text: string) => { const r = blank(); r[c - 1] = text; return r; };
+    out.push(line(1, "PT. WIJAYA KARYA BETON Tbk — PRECAST CONCRETE PLANT PASURUAN (PPB PASURUAN • PLANT 2F)"));
+    out.push(line(1, "MONITORING REALISASI, SISA PRODUKSI, DISTRIBUSI DAN STOCK"));
+    out.push(line(1, `PRODUK : ${PRODUK_LABEL[kat]}   |   MINGGU : ${w.minggu} / ${w.tahun}   |   ${fmtDateLong(days[6])} (s/d hari ini)`));
+    out.push(blank());
+    // group header (row 5) + sub header (row 6) + date row (row 7)
+    const g = blank();
+    g[0] = "NO"; g[1] = "PESANAN SESUAI SPPrB"; g[6] = "PRODUK"; g[8] = "QTY SPPrB"; g[9] = "TGL TERIMA SPPrB";
+    g[10] = "REALISASI PRODUKSI"; g[19] = "SISA PRODUKSI"; g[20] = "REALISASI DISTRIBUSI"; g[29] = "SISA DISTRIBUSI";
+    g[30] = "STOCK AKTIF"; g[31] = "STOCK TITIPAN"; g[32] = "PROGRES (%)";
+    out.push(g);
+    const h = blank();
+    h[1] = "No. NPP"; h[2] = "Pelanggan"; h[3] = "No. SPPrB"; h[4] = "Proyek"; h[5] = "Klas.";
+    h[6] = "Kode Sumber Daya"; h[7] = "Type Produk";
+    h[10] = "s/d Hr Lalu"; DAY_LABELS.forEach((d, i) => (h[11 + i] = d)); h[18] = "s/d Hr Ini";
+    h[20] = "s/d Hr Lalu"; DAY_LABELS.forEach((d, i) => (h[21 + i] = d)); h[28] = "s/d Hr Ini";
+    out.push(h);
+    const d = blank();
+    days.forEach((x, i) => { d[11 + i] = parseYmd(x).getUTCDate(); d[21 + i] = parseYmd(x).getUTCDate(); });
+    out.push(d);
+    const first = out.length + 1; // first data row (1-based)
+    rows.forEach((r, i) => {
+      const n = out.length + 1;
+      const L = colLetter;
+      const row = blank();
+      row[0] = i + 1; row[1] = r.order.no_npp; row[2] = r.order.pelanggan; row[3] = r.order.no_spprb; row[4] = r.order.proyek;
+      row[5] = r.order.kode_klasifikasi; row[6] = r.item.kode_sumber_daya; row[7] = r.item.type_produk; row[8] = r.qty;
+      row[9] = r.order.tanggal_penerimaan_spprb;
+      row[10] = r.prodLL;
+      r.prodDays.forEach((v, k) => (row[11 + k] = v));
+      row[18] = { f: `${L(11)}${n}+SUM(${L(12)}${n}:${L(18)}${n})`, v: r.prodIni };
+      row[19] = { f: `${L(19)}${n}-${L(9)}${n}`, v: r.sisaProd };
+      row[20] = r.distLL;
+      r.distDays.forEach((v, k) => (row[21 + k] = v));
+      row[28] = { f: `${L(21)}${n}+SUM(${L(22)}${n}:${L(28)}${n})`, v: r.distIni };
+      row[29] = { f: `${L(29)}${n}-${L(9)}${n}`, v: r.sisaDist };
+      row[30] = { f: `MAX(0,${L(19)}${n}-${L(29)}${n}-${L(32)}${n})`, v: r.stockAktif };
+      row[31] = r.stockTitipan;
+      // AG = progres; guard against #DIV/0!
+      row[32] = { f: `IF(${L(9)}${n}>0,MIN(1,${L(19)}${n}/${L(9)}${n}),0)`, v: safeDiv(r.prodIni, r.qty) > 1 ? 1 : safeDiv(r.prodIni, r.qty) };
+      out.push(row);
+    });
+    const last = out.length;
+    const tr = blank();
+    tr[1] = `TOTAL ${KATEGORI_LABEL[kat].toUpperCase()}`;
+    const sumCols = [9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+    const val = (c: number): number => {
+      let s = 0;
+      rows.forEach((r) => {
+        const map: Record<number, number> = { 9: r.qty, 11: r.prodLL, 19: r.prodIni, 20: r.sisaProd, 21: r.distLL, 29: r.distIni, 30: r.sisaDist, 31: r.stockAktif, 32: r.stockTitipan };
+        if (c in map) s += map[c];
+        else if (c >= 12 && c <= 18) s += r.prodDays[c - 12];
+        else if (c >= 22 && c <= 28) s += r.distDays[c - 22];
+      });
+      return s;
+    };
+    sumCols.forEach((c) => {
+      tr[c - 1] = rows.length ? { f: `SUM(${colLetter(c)}${first}:${colLetter(c)}${last})`, v: val(c) } : 0;
+    });
+    const totQty = val(9), totProd = val(19);
+    const L = colLetter; const tn = out.length + 1;
+    tr[32] = { f: `IF(${L(9)}${tn}>0,MIN(1,${L(19)}${tn}/${L(9)}${tn}),0)`, v: Math.min(1, safeDiv(totProd, totQty)) };
+    out.push(tr);
+
+    merges.push(
+      { r1: 5, c1: 2, r2: 5, c2: 5 }, { r1: 5, c1: 11, r2: 5, c2: 19 }, { r1: 5, c1: 21, r2: 5, c2: 29 },
+      { r1: 5, c1: 1, r2: 7, c2: 1 }, { r1: 5, c1: 7, r2: 5, c2: 8 }, { r1: 5, c1: 9, r2: 7, c2: 9 }, { r1: 5, c1: 10, r2: 7, c2: 10 },
+      { r1: 5, c1: 20, r2: 7, c2: 20 }, { r1: 5, c1: 30, r2: 7, c2: 30 }, { r1: 5, c1: 31, r2: 7, c2: 31 }, { r1: 5, c1: 32, r2: 7, c2: 32 }, { r1: 5, c1: 33, r2: 7, c2: 33 },
+      { r1: 6, c1: 11, r2: 6, c2: 11 },
+    );
+    tables.push({
+      name: SHEET_NAME[kat], rows: out, merges: merges.filter((m) => !(m.r1 === m.r2 && m.c1 === m.c2)), headerRows: [5, 6, 7], totalRows: [out.length],
+      widths: [5, 18, 30, 28, 40, 7, 16, 28, 10, 12, 10, 6, 6, 6, 6, 6, 6, 6, 10, 11, 10, 6, 6, 6, 6, 6, 6, 6, 10, 11, 10, 10, 10],
+      freeze: { row: 7, col: 8 }, titleRows: [1, 2, 3], kind: "monitoring",
+    });
+  }
+  return tables;
+}
+
+/* ---------------- Stock titipan (BAT registry) ---------------- */
+export function titipanRows(data: Data, refDate: string) {
+  const itemMap = new Map(data.order_items.map((i) => [i.id, i]));
+  const orderMap = new Map(data.orders.map((o) => [o.id, o]));
+  const sentByItem = new Map<string, number>();
+  data.distribution_logs.forEach((l) => {
+    if (l.jenis_stok === "TITIPAN" && l.tanggal <= refDate) sentByItem.set(l.order_item_id, (sentByItem.get(l.order_item_id) ?? 0) + l.qty_batang);
+  });
+  const awalByItem = new Map<string, number>();
+  data.stock_titipan.forEach((t) => awalByItem.set(t.order_item_id, (awalByItem.get(t.order_item_id) ?? 0) + t.qty_awal));
+  return data.stock_titipan.map((t) => {
+    const item = itemMap.get(t.order_item_id);
+    const order = item ? orderMap.get(item.order_id) : undefined;
+    // distribute the item's titipan shipments over its BAT records proportionally (FIFO by tanggal)
+    const sentItem = sentByItem.get(t.order_item_id) ?? 0;
+    const siblings = data.stock_titipan.filter((x) => x.order_item_id === t.order_item_id).sort((a, b) => a.tanggal_bat.localeCompare(b.tanggal_bat));
+    let remaining = sentItem;
+    let terdistribusi = 0;
+    for (const s of siblings) {
+      const take = Math.min(s.qty_awal, remaining);
+      if (s.id === t.id) terdistribusi = take;
+      remaining -= take;
+    }
+    const sisa = Math.max(0, t.qty_awal - terdistribusi);
+    const aging = agingBucket(t.tanggal_bat, refDate);
+    return { rec: t, item, order, terdistribusi, sisa, aging, nilai: t.nilai_rp ?? (item?.harga_satuan ? item.harga_satuan * sisa : null), volume: t.volume_m3 ?? (item?.volume_m3_per_unit ? item.volume_m3_per_unit * t.qty_awal : null), awalTotal: awalByItem.get(t.order_item_id) ?? 0 };
+  });
+}
+
+export function buildTitipanTable(data: Data, refDate: string): Table {
+  const rows = titipanRows(data, refDate).sort((a, b) => b.aging.days - a.aging.days);
+  const out: Cell[][] = [];
+  const N = 15;
+  const blank = () => Array<Cell>(N).fill(null);
+  const t1 = blank(); t1[0] = "PT. WIJAYA KARYA BETON Tbk — PPB PASURUAN"; out.push(t1);
+  const t2 = blank(); t2[0] = "LAPORAN POSISI PERSEDIAAN BARANG JADI (STOCK TITIPAN)"; out.push(t2);
+  const t3 = blank(); t3[0] = `Posisi per ${fmtDateLong(refDate)}`; out.push(t3);
+  out.push(blank());
+  const h = blank();
+  ["NO", "Nomor BAT", "No. NPP", "Pelanggan", "No. SPPrB", "Proyek", "Type Produk", "Tgl BAT", "Qty Awal", "Terdistribusi", "Sisa Titipan", "Volume m3", "Nilai Rp", "Umur (Hari)", "Aging"].forEach((x, i) => (h[i] = x));
+  out.push(h);
+  const first = out.length + 1;
+  rows.forEach((r, i) => {
+    const n = out.length + 1;
+    const row = blank();
+    row[0] = i + 1; row[1] = r.rec.nomor_bat; row[2] = r.order?.no_npp ?? ""; row[3] = r.order?.pelanggan ?? ""; row[4] = r.order?.no_spprb ?? "";
+    row[5] = r.order?.proyek ?? ""; row[6] = r.item?.type_produk ?? ""; row[7] = r.rec.tanggal_bat; row[8] = r.rec.qty_awal; row[9] = r.terdistribusi;
+    row[10] = { f: `I${n}-J${n}`, v: r.sisa };
+    row[11] = r.volume !== null ? Math.round(r.volume * 100) / 100 : null; row[12] = r.nilai;
+    row[13] = r.aging.days; row[14] = r.aging.label;
+    out.push(row);
+  });
+  const last = out.length;
+  const tr = blank(); tr[1] = "TOTAL";
+  const sumv = (fn: (x: (typeof rows)[number]) => number) => rows.reduce((a, r) => a + fn(r), 0);
+  tr[8] = { f: `SUM(I${first}:I${last})`, v: sumv((r) => r.rec.qty_awal) };
+  tr[9] = { f: `SUM(J${first}:J${last})`, v: sumv((r) => r.terdistribusi) };
+  tr[10] = { f: `SUM(K${first}:K${last})`, v: sumv((r) => r.sisa) };
+  tr[11] = { f: `SUM(L${first}:L${last})`, v: Math.round(sumv((r) => r.volume ?? 0) * 100) / 100 };
+  tr[12] = { f: `SUM(M${first}:M${last})`, v: sumv((r) => r.nilai ?? 0) };
+  out.push(tr);
+  return {
+    name: "LAPORAN STOCK TITIPAN", rows: out, merges: [], headerRows: [5], totalRows: [out.length], titleRows: [1, 2, 3],
+    widths: [5, 22, 18, 30, 28, 40, 28, 12, 10, 12, 12, 11, 16, 11, 14], freeze: { row: 5, col: 2 }, kind: "titipan",
+  };
+}
+
+/* ---------------- Proyek berjalan ---------------- */
+export function buildProyekTable(data: Data, weekStart: string): Table {
+  const comp = computeMonitoring(data.orders, data.order_items, data.production_logs, data.distribution_logs, data.stock_titipan, weekStart);
+  const rows = comp.rows.filter((r) => r.qty > 0 && r.prodIni < r.qty).sort((a, b) => (a.order.jalur_default ?? "").localeCompare(b.order.jalur_default ?? "") || a.order.pelanggan.localeCompare(b.order.pelanggan));
+  const out: Cell[][] = [];
+  const N = 9;
+  const blank = () => Array<Cell>(N).fill(null);
+  const t1 = blank(); t1[0] = `PROYEK YANG SEDANG BERJALAN DI PPB PASURUAN — Minggu ${weekOf(weekStart).minggu} / ${weekOf(weekStart).tahun}`; out.push(t1);
+  out.push(blank());
+  const h = blank();
+  ["JALUR", "PELANGGAN", "TYPE", "SPPrB", "Prod s/d Hr Ini", "Sisa Prod", "Stock Aktif", "Progres (%)", "No. SPPrB"].forEach((x, i) => (h[i] = x));
+  out.push(h);
+  const first = out.length + 1;
+  rows.forEach((r) => {
+    const n = out.length + 1;
+    const row = blank();
+    row[0] = r.order.jalur_default ?? ""; row[1] = r.order.pelanggan; row[2] = r.item.type_produk; row[3] = r.qty; row[4] = r.prodIni;
+    row[5] = { f: `E${n}-D${n}`, v: r.sisaProd }; row[6] = r.stockAktif;
+    row[7] = { f: `IF(D${n}>0,MIN(1,E${n}/D${n}),0)`, v: Math.min(1, safeDiv(r.prodIni, r.qty)) };
+    row[8] = r.order.no_spprb;
+    out.push(row);
+  });
+  const last = out.length;
+  const tr = blank(); tr[2] = "TOTAL";
+  const s = (fn: (r: MonitoringRow) => number) => rows.reduce((a, r) => a + fn(r), 0);
+  const n = out.length + 1;
+  tr[3] = { f: `SUM(D${first}:D${last})`, v: s((r) => r.qty) };
+  tr[4] = { f: `SUM(E${first}:E${last})`, v: s((r) => r.prodIni) };
+  tr[5] = { f: `E${n}-D${n}`, v: s((r) => r.prodIni) - s((r) => r.qty) };
+  tr[6] = { f: `SUM(G${first}:G${last})`, v: s((r) => r.stockAktif) };
+  tr[7] = { f: `IF(D${n}>0,MIN(1,E${n}/D${n}),0)`, v: Math.min(1, safeDiv(s((r) => r.prodIni), s((r) => r.qty))) };
+  out.push(tr);
+  return { name: "PROYEK BERJALAN", rows: out, merges: [], headerRows: [3], totalRows: [out.length], titleRows: [1], widths: [12, 34, 30, 10, 14, 11, 12, 12, 32], freeze: { row: 3, col: 0 }, kind: "proyek" };
+}
+
+/* ---------------- Rekap distribusi harian (matrix, one sheet per day) ---------------- */
+export const MAX_RIT = 21;
+export function distributionMatrix(data: Data, tanggal: string) {
+  const itemMap = new Map(data.order_items.map((i) => [i.id, i]));
+  const orderMap = new Map(data.orders.map((o) => [o.id, o]));
+  const logs = data.distribution_logs.filter((l) => l.tanggal === tanggal);
+  type Line = { item: OrderItem; order: Order; rits: Map<number, { qty: number; stok: string }[]>; };
+  const byOrder = new Map<string, Map<string, Line>>();
+  for (const l of logs) {
+    const item = itemMap.get(l.order_item_id);
+    if (!item) continue;
+    const order = orderMap.get(item.order_id);
+    if (!order) continue;
+    const g = byOrder.get(order.id) ?? new Map<string, Line>();
+    const line = g.get(item.id) ?? { item, order, rits: new Map() };
+    const arr = line.rits.get(l.nomor_rit) ?? [];
+    arr.push({ qty: l.qty_batang, stok: l.jenis_stok });
+    line.rits.set(l.nomor_rit, arr);
+    g.set(item.id, line);
+    byOrder.set(order.id, g);
+  }
+  const groups = [...byOrder.entries()].map(([oid, g]) => ({ order: orderMap.get(oid)!, lines: [...g.values()] }))
+    .sort((a, b) => (a.order.kategori_sheet === "TL" ? 1 : 0) - (b.order.kategori_sheet === "TL" ? 1 : 0) || a.order.no_npp.localeCompare(b.order.no_npp));
+  const ritSet = new Set<string>();
+  logs.forEach((l) => { const it = itemMap.get(l.order_item_id); if (it) ritSet.add(`${it.order_id}|${l.jenis_stok}|${l.nomor_rit}`); });
+  const totalBatang = logs.reduce((a, l) => a + l.qty_batang, 0);
+  return { groups, totalRit: ritSet.size, totalBatang };
+}
+
+export function buildDistribusiTables(data: Data, weekStart: string): Table[] {
+  const w = weekOf(weekStart);
+  return weekDays(weekStart).map((tgl) => {
+    const m = distributionMatrix(data, tgl);
+    const N = 5 + MAX_RIT + 2; // No, Pesanan, Stok, Produk, (spacer) ..
+    const out: Cell[][] = [];
+    const merges: Merge[] = [];
+    const blank = () => Array<Cell>(N).fill(null);
+    const t = blank(); t[1] = "REKAPITULASI REALISASI DISTRIBUSI HARIAN"; out.push(t);
+    const t2 = blank(); t2[1] = `HARI / TANGGAL ${dayName(tgl).toUpperCase()} ${fmtDateNumeric(tgl)}`; t2[17] = "TOTAL RIT ="; t2[19] = m.totalRit; out.push(t2);
+    const t3 = blank(); t3[1] = `MINGGU : ${w.minggu} ( ${fmtDateNumeric(weekStart)} S/D ${fmtDateNumeric(addDays(weekStart, 6))} )`; t3[17] = "TOTAL BATANG ="; t3[19] = m.totalBatang; out.push(t3);
+    out.push(blank());
+    const h = blank();
+    h[0] = "No"; h[1] = "PESANAN"; h[2] = "Stok"; h[3] = "Produk";
+    for (let i = 1; i <= MAX_RIT; i++) h[3 + i] = i;
+    h[4 + MAX_RIT] = "JUMLAH"; h[5 + MAX_RIT] = "TOTAL";
+    out.push(h);
+    const rit = blank(); rit[3] = "Rit ke →"; out.push(rit);
+    let no = 0;
+    const totalRows: number[] = [];
+    for (const g of m.groups) {
+      no++;
+      const start = out.length + 1;
+      const n = Math.max(4, g.lines.length);
+      const info = [`No.NPP : ${g.order.no_npp}`, g.order.pelanggan, g.order.no_spprb, `Proyek : ${g.order.proyek}`].join("\n");
+      for (let i = 0; i < n; i++) {
+        const row = blank();
+        const rn = out.length + 1;
+        if (i === 0) { row[0] = no; row[1] = info; }
+        const line = g.lines[i];
+        if (line) {
+          const stoks = new Set<string>();
+          let total = 0;
+          for (const [rno, arr] of line.rits) {
+            const sum = arr.reduce((a, b) => a + b.qty, 0);
+            arr.forEach((a) => stoks.add(a.stok));
+            if (rno >= 1 && rno <= MAX_RIT) row[3 + rno] = sum;
+            total += sum;
+          }
+          row[2] = [...stoks].map((s) => (s === "AKTIF" ? "A" : "T")).join("/");
+          row[3] = line.item.type_produk;
+          row[4 + MAX_RIT] = { f: `SUM(${colLetter(5)}${rn}:${colLetter(4 + MAX_RIT)}${rn})`, v: total };
+          row[5 + MAX_RIT] = { f: `${colLetter(5 + MAX_RIT)}${rn}`, v: total };
+        }
+        out.push(row);
+      }
+      merges.push({ r1: start, c1: 2, r2: start + n - 1, c2: 2 }, { r1: start, c1: 1, r2: start + n - 1, c2: 1 });
+    }
+    // grand total row
+    const first = 7;
+    const last = out.length;
+    const tr = blank();
+    tr[1] = "JUMLAH BATANG TERKIRIM";
+    for (let c = 5; c <= 5 + MAX_RIT + 1; c++) {
+      let v = 0;
+      if (c <= 4 + MAX_RIT) {
+        const rn = c - 4;
+        m.groups.forEach((g) => g.lines.forEach((l) => (v += (l.rits.get(rn) ?? []).reduce((a, b) => a + b.qty, 0))));
+      } else v = m.totalBatang;
+      tr[c - 1] = last >= first ? { f: `SUM(${colLetter(c)}${first}:${colLetter(c)}${last})`, v } : 0;
+    }
+    out.push(tr);
+    return {
+      name: `${String(parseYmd(tgl).getUTCDate()).padStart(2, "0")}.${String(parseYmd(tgl).getUTCMonth() + 1).padStart(2, "0")}.${parseYmd(tgl).getUTCFullYear()}`,
+      rows: out, merges, headerRows: [5, 6], totalRows: [out.length], titleRows: [1, 2, 3],
+      widths: [5, 44, 7, 30, ...Array(MAX_RIT).fill(5), 9, 9], freeze: { row: 6, col: 4 }, kind: "distribusi" as const,
+    };
+  });
+}
+
+export function cellValue(c: Cell): string | number | null {
+  if (c && typeof c === "object") return c.v;
+  return c;
+}
+export function monthLabel(s: string) { return monthName(s); }
+export { diffDays };

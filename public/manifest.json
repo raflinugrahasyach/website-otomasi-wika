@@ -1,0 +1,14 @@
+{
+  "name": "WIKA Beton — Command Center PPB Pasuruan",
+  "short_name": "WIKA PPB",
+  "description": "Produksi & distribusi terintegrasi PPB Pasuruan (Plant 2F)",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0B1F3A",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
