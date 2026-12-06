@@ -3,9 +3,10 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ClipboardList, Eye, FileSpreadsheet, Factory, Gauge, Lock, PackageSearch, Truck, Smartphone, Users, Layers,
+  ClipboardList, Eye, FileSpreadsheet, Factory, Gauge, Lock, LogOut, PackageSearch, Truck, Smartphone, Users, Layers,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { AUTH_USER } from "@/lib/auth";
 import { useData, type DemoMode } from "@/components/providers/data-provider";
 import { WikaLogo } from "./wika-logo";
 
@@ -47,6 +48,21 @@ function ModeSwitcher() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { mode, snap } = useData();
+  const [loggingOut, setLoggingOut] = React.useState(false);
+
+  if (pathname === "/login") {
+    return <>{children}</>;
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      window.location.href = "/login";
+    }
+  }
+
   const m = MODES[mode];
   const phone = mode === "p2";
   const items = NAV;
@@ -57,7 +73,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col">
       {/* top bar */}
       <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="flex h-14 items-center justify-between gap-3 px-3 md:px-5">
+        <div className="flex h-14 items-center justify-between gap-2 px-3 md:px-5">
           <Link href="/" className="flex min-w-0 items-center gap-3">
             <WikaLogo className="h-7 shrink-0 md:h-8" />
             <span className="hidden h-6 w-px bg-line sm:block" />
@@ -65,7 +81,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               PPB PASURUAN • PLANT 2F
             </span>
           </Link>
-          <ModeSwitcher />
+          <div className="flex items-center gap-2 md:gap-3">
+            <ModeSwitcher />
+            <span className="hidden h-6 w-px bg-line md:block" />
+            <div className="hidden items-center gap-2 md:flex">
+              <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white" title={AUTH_USER.email}>
+                {AUTH_USER.initials}
+              </span>
+              <div className="hidden leading-tight xl:block">
+                <div className="text-xs font-bold text-navy">{AUTH_USER.name}</div>
+                <div className="num text-[10px] text-muted">{AUTH_USER.unit}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              title="Keluar dari Command Center"
+              className="focus-ring inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-alert/40 hover:bg-alert-soft hover:text-alert disabled:opacity-50"
+            >
+              <LogOut className="size-3.5" />
+              <span className="hidden sm:inline">{loggingOut ? "Keluar…" : "Keluar"}</span>
+            </button>
+          </div>
         </div>
         {mode !== "full" ? (
           <div className="flex items-center gap-2 border-t border-line bg-wika-soft px-3 py-1.5 text-[11px] text-wika-dark md:px-5">
