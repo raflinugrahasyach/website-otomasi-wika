@@ -20,7 +20,7 @@ export interface Table {
   widths: number[];
   freeze?: { row: number; col: number };
   titleRows?: number[];
-  kind: "monitoring" | "distribusi" | "titipan" | "proyek";
+  kind: "monitoring" | "distribusi" | "titipan" | "proyek" | "produksi" | "distribusi_log";
 }
 
 export const colLetter = (n: number): string => {
@@ -338,3 +338,179 @@ export function cellValue(c: Cell): string | number | null {
 }
 export function monthLabel(s: string) { return monthName(s); }
 export { diffDays };
+
+/* ---------------- Dedicated Export A: Rekap Input Produksi Harian (Form P-2) ---------------- */
+export function buildProduksiP2Table(data: Data, opts: { weekStart?: string; tanggal?: string } = {}): Table {
+  const itemMap = new Map(data.order_items.map((i) => [i.id, i]));
+  const orderMap = new Map(data.orders.map((o) => [o.id, o]));
+  const weekEnd = opts.weekStart ? addDays(opts.weekStart, 6) : null;
+  const w = opts.weekStart ? weekOf(opts.weekStart) : null;
+
+  const logs = data.production_logs
+    .filter((l) => {
+      if (opts.tanggal) return l.tanggal === opts.tanggal;
+      if (opts.weekStart && weekEnd) return l.tanggal >= opts.weekStart && l.tanggal <= weekEnd;
+      return true;
+    })
+    .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.jalur.localeCompare(b.jalur));
+
+  const N = 16;
+  const out: Cell[][] = [];
+  const blank = () => Array<Cell>(N).fill(null);
+
+  const t1 = blank(); t1[0] = "PT. WIJAYA KARYA BETON Tbk — PPB PASURUAN (PLANT 2F)"; out.push(t1);
+  const t2 = blank(); t2[0] = "REKAPITULASI INPUT PRODUKSI HARIAN (FORM P-2)"; out.push(t2);
+  const t3 = blank();
+  t3[0] = opts.tanggal
+    ? `Tanggal : ${fmtDateLong(opts.tanggal)}`
+    : w && weekEnd
+      ? `Periode : Minggu ${w.minggu} / ${w.tahun} (${fmtDateNumeric(opts.weekStart!)} s/d ${fmtDateNumeric(weekEnd)})`
+      : "Semua Periode";
+  out.push(t3);
+  out.push(blank());
+
+  const h = blank();
+  [
+    "No", "Tanggal", "Minggu Ke", "Jalur", "Shift", "No. NPP", "Pelanggan", "No. SPPrB",
+    "Nama Proyek", "Tipe Produk", "Rencana (Ra)", "Realisasi (Ri)", "Deviasi (+/-)",
+    "Tenaga Kerja (P/S/M)", "Status Approval", "Keterangan",
+  ].forEach((x, i) => (h[i] = x));
+  out.push(h);
+
+  const first = out.length + 1;
+  let sumRa = 0;
+  let sumRi = 0;
+  logs.forEach((l, idx) => {
+    const rn = out.length + 1;
+    const it = itemMap.get(l.order_item_id);
+    const ord = it ? orderMap.get(it.order_id) : undefined;
+    const diff = l.ri_realisasi - l.ra_rencana;
+    sumRa += l.ra_rencana;
+    sumRi += l.ri_realisasi;
+    const tk =
+      l.tenaga_kerja_p !== null || l.tenaga_kerja_s !== null || l.tenaga_kerja_m !== null
+        ? `${l.tenaga_kerja_p ?? "-"}/${l.tenaga_kerja_s ?? "-"}/${l.tenaga_kerja_m ?? "-"}`
+        : "-";
+    const row = blank();
+    row[0] = idx + 1;
+    row[1] = l.tanggal;
+    row[2] = l.minggu_ke;
+    row[3] = l.jalur;
+    row[4] = l.shift;
+    row[5] = ord?.no_npp ?? "-";
+    row[6] = ord?.pelanggan ?? "-";
+    row[7] = ord?.no_spprb ?? "-";
+    row[8] = ord?.proyek ?? "-";
+    row[9] = it?.type_produk ?? "-";
+    row[10] = l.ra_rencana;
+    row[11] = l.ri_realisasi;
+    row[12] = { f: `L${rn}-K${rn}`, v: diff };
+    row[13] = tk;
+    row[14] = l.status_approval;
+    row[15] = l.keterangan ?? "";
+    out.push(row);
+  });
+
+  const last = out.length;
+  const tr = blank();
+  tr[1] = "TOTAL";
+  if (last >= first) {
+    tr[10] = { f: `SUM(K${first}:K${last})`, v: sumRa };
+    tr[11] = { f: `SUM(L${first}:L${last})`, v: sumRi };
+    tr[12] = { f: `SUM(M${first}:M${last})`, v: sumRi - sumRa };
+  } else {
+    tr[10] = 0; tr[11] = 0; tr[12] = 0;
+  }
+  out.push(tr);
+
+  return {
+    name: "REKAP PRODUKSI P-2",
+    rows: out,
+    merges: [],
+    headerRows: [5],
+    totalRows: [out.length],
+    titleRows: [1, 2, 3],
+    widths: [5, 12, 11, 11, 8, 17, 28, 28, 38, 28, 13, 14, 13, 18, 16, 28],
+    freeze: { row: 5, col: 4 },
+    kind: "produksi",
+  };
+}
+
+/* ---------------- Dedicated Export B: Rekap Input Distribusi & Ritase Truk ---------------- */
+export function buildDistribusiLogTable(data: Data, opts: { weekStart?: string; tanggal?: string } = {}): Table {
+  const itemMap = new Map(data.order_items.map((i) => [i.id, i]));
+  const orderMap = new Map(data.orders.map((o) => [o.id, o]));
+  const weekEnd = opts.weekStart ? addDays(opts.weekStart, 6) : null;
+  const w = opts.weekStart ? weekOf(opts.weekStart) : null;
+
+  const logs = data.distribution_logs
+    .filter((l) => {
+      if (opts.tanggal) return l.tanggal === opts.tanggal;
+      if (opts.weekStart && weekEnd) return l.tanggal >= opts.weekStart && l.tanggal <= weekEnd;
+      return true;
+    })
+    .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.nomor_rit - b.nomor_rit);
+
+  const N = 13;
+  const out: Cell[][] = [];
+  const blank = () => Array<Cell>(N).fill(null);
+
+  const t1 = blank(); t1[0] = "PT. WIJAYA KARYA BETON Tbk — PPB PASURUAN (PLANT 2F)"; out.push(t1);
+  const t2 = blank(); t2[0] = "REKAPITULASI INPUT DISTRIBUSI & RITASE TRUK"; out.push(t2);
+  const t3 = blank();
+  t3[0] = opts.tanggal
+    ? `Tanggal : ${fmtDateLong(opts.tanggal)}`
+    : w && weekEnd
+      ? `Periode : Minggu ${w.minggu} / ${w.tahun} (${fmtDateNumeric(opts.weekStart!)} s/d ${fmtDateNumeric(weekEnd)})`
+      : "Semua Periode";
+  out.push(t3);
+  out.push(blank());
+
+  const h = blank();
+  [
+    "No", "Tanggal", "No. NPP", "Pelanggan", "No. SPPrB", "Nama Proyek", "Tipe Produk",
+    "Jenis Stok", "No. BAT", "No. Polisi Truk", "Nomor Rit", "Qty Batang", "Keterangan",
+  ].forEach((x, i) => (h[i] = x));
+  out.push(h);
+
+  const first = out.length + 1;
+  let sumQty = 0;
+  logs.forEach((l, idx) => {
+    const it = itemMap.get(l.order_item_id);
+    const ord = it ? orderMap.get(it.order_id) : undefined;
+    sumQty += l.qty_batang;
+    const row = blank();
+    row[0] = idx + 1;
+    row[1] = l.tanggal;
+    row[2] = ord?.no_npp ?? "-";
+    row[3] = ord?.pelanggan ?? "-";
+    row[4] = ord?.no_spprb ?? "-";
+    row[5] = ord?.proyek ?? "-";
+    row[6] = it?.type_produk ?? "-";
+    row[7] = l.jenis_stok === "AKTIF" ? "Aktif" : "Titipan";
+    row[8] = l.nomor_bat ?? "-";
+    row[9] = l.no_polisi_truk ?? "-";
+    row[10] = l.nomor_rit;
+    row[11] = l.qty_batang;
+    row[12] = l.keterangan ?? "";
+    out.push(row);
+  });
+
+  const last = out.length;
+  const tr = blank();
+  tr[1] = "TOTAL";
+  tr[11] = last >= first ? { f: `SUM(L${first}:L${last})`, v: sumQty } : 0;
+  out.push(tr);
+
+  return {
+    name: "REKAP RITASE",
+    rows: out,
+    merges: [],
+    headerRows: [5],
+    totalRows: [out.length],
+    titleRows: [1, 2, 3],
+    widths: [5, 12, 17, 28, 28, 38, 28, 13, 20, 15, 11, 13, 28],
+    freeze: { row: 5, col: 3 },
+    kind: "distribusi_log",
+  };
+}

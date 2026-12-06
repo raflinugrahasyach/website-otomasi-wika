@@ -152,20 +152,26 @@ export function MonitoringSection() {
     [computed],
   );
 
-  const filters: ColumnFiltersState = [
-    ...(wilayah ? [{ id: "wilayah", value: wilayah }] : []),
-    ...(status !== "ALL" ? [{ id: "status", value: status }] : []),
-  ];
+  const filters: ColumnFiltersState = React.useMemo(
+    () => [
+      ...(wilayah ? [{ id: "wilayah", value: wilayah }] : []),
+      ...(status !== "ALL" ? [{ id: "status", value: status }] : []),
+    ],
+    [wilayah, status],
+  );
 
   const searchText = React.useCallback(
     (r: MonitoringRow) => `${r.order.no_npp} ${r.order.no_spprb} ${r.order.pelanggan} ${r.order.proyek} ${r.item.type_produk} ${r.item.kode_sumber_daya}`,
     [],
   );
 
-  const tabs: { value: TabKey; label: string; count: number }[] = [
-    ...KATEGORI_ORDER.map((k) => ({ value: k as TabKey, label: KATEGORI_TAB[k], count: byKat[k].length })),
-    { value: "PROYEK" as TabKey, label: "PROYEK BERJALAN", count: proyekRows.length },
-  ];
+  const tabs: { value: TabKey; label: string; count: number }[] = React.useMemo(
+    () => [
+      ...KATEGORI_ORDER.map((k) => ({ value: k as TabKey, label: KATEGORI_TAB[k], count: byKat[k].length })),
+      { value: "PROYEK" as TabKey, label: "PROYEK BERJALAN", count: proyekRows.length },
+    ],
+    [byKat, proyekRows.length],
+  );
 
   const kt = tab !== "PROYEK" ? computed?.byKategori[tab] : null;
 

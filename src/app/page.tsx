@@ -30,14 +30,25 @@ function Kpi({ icon: Icon, label, value, sub, tone = "blue", children }: {
 export default function DashboardPage() {
   const { computed, loading, error, minggu, snap } = useData();
 
+  const analytics = React.useMemo(() => {
+    if (!computed || !snap) return null;
+    const t = computed.totals;
+    const pct = safeDiv(t.achievement, t.qty) * 100;
+    const nBat = snap.stock_titipan.length;
+    const activeOrderItems = computed.rows.filter((r) => r.qty > 0).length;
+    const chart = computed.days.map((d, i) => ({
+      hari: dayMonthShort(d).replace(/ \w{3}$/, ""),
+      Produksi: t.prodDays[i],
+      Distribusi: t.distDays[i],
+    }));
+    const hasData = chart.some((c) => c.Produksi > 0 || c.Distribusi > 0);
+    return { t, pct, nBat, activeOrderItems, chart, hasData };
+  }, [computed, snap]);
+
   if (loading && !computed) return <SkeletonPage />;
   if (error && !computed) return <div className="rounded-lg border border-alert/30 bg-alert-soft p-4 text-sm text-alert">Gagal memuat data: {error}</div>;
-  if (!computed || !snap) return null;
-  const t = computed.totals;
-  const pct = safeDiv(t.achievement, t.qty) * 100;
-  const nBat = snap.stock_titipan.length;
-  const chart = computed.days.map((d, i) => ({ hari: dayMonthShort(d).replace(/ \w{3}$/, ""), Produksi: t.prodDays[i], Distribusi: t.distDays[i] }));
-  const hasData = chart.some((c) => c.Produksi > 0 || c.Distribusi > 0);
+  if (!computed || !snap || !analytics) return null;
+  const { t, pct, nBat, activeOrderItems, chart, hasData } = analytics;
 
   return (
     <div className="space-y-4">
@@ -56,7 +67,7 @@ export default function DashboardPage() {
 
       {/* KPI strip */}
       <section aria-label="Indikator kinerja utama" className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
-        <Kpi icon={Target} label="Total Target SPPrB" value={fmtNum(t.qty)} sub={<>batang · <span className="num">{fmtNum(computed.rows.filter((r) => r.qty > 0).length)}</span> item pesanan</>} tone="navy" />
+        <Kpi icon={Target} label="Total Target SPPrB" value={fmtNum(t.qty)} sub={<>batang · <span className="num">{fmtNum(activeOrderItems)}</span> item pesanan</>} tone="navy" />
         <Kpi icon={Factory} label="Realisasi Produksi s/d Hari Ini" value={fmtNum(t.prodIni)} sub={<span className="num font-semibold text-wika-dark">{fmtPct(pct)} pencapaian</span>}>
           <ProgressBar className="mt-2" value={pct} tone={pct >= 80 ? "green" : "blue"} />
         </Kpi>

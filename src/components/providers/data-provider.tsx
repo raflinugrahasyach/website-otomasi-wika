@@ -10,11 +10,15 @@ export type DemoMode = "full" | "p2" | "dist" | "exec";
 type ToastTone = "ok" | "err" | "info";
 interface Toast { id: number; msg: string; tone: ToastTone }
 
+export const DEFAULT_SPREADSHEET_ID = "11kq7YKpFdcFNku99Wi26TUp2W13ISPI474IRhzfEhm8";
+export const DEFAULT_SHEETS_URL = `https://docs.google.com/spreadsheets/d/${DEFAULT_SPREADSHEET_ID}/edit?gid=0#gid=0`;
+
 interface Ctx {
   snap: Snapshot | null;
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
-  refresh: () => Promise<void>;
+  refresh: (manual?: boolean) => Promise<void>;
   dispatch: (m: Mutation, okMsg?: string) => Promise<boolean>;
   minggu: number;
   setMinggu: (n: number) => void;
@@ -25,6 +29,7 @@ interface Ctx {
   syncing: boolean;
   syncNow: () => Promise<{ status: string; message: string; preview?: { name: string; rows: (string | number | null)[][] }[] } | null>;
   toast: (msg: string, tone?: ToastTone) => void;
+  sheetsUrl: string;
 }
 
 const DataCtx = React.createContext<Ctx | null>(null);
@@ -37,6 +42,7 @@ export function useData(): Ctx {
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const [snap, setSnap] = React.useState<Snapshot | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [refreshing, setRefreshing] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [minggu, setMinggu] = React.useState(44);
   const [mode, setModeState] = React.useState<DemoMode>("full");
@@ -44,6 +50,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = React.useState<Toast[]>([]);
   const bc = React.useRef<BroadcastChannel | null>(null);
   const inflight = React.useRef(false);
+  const initialized = React.useRef(false);
 
   const toast = React.useCallback((msg: string, tone: ToastTone = "ok") => {
     const id = Date.now() + Math.random();
@@ -51,22 +58,26 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4200);
   }, []);
 
-  const refresh = React.useCallback(async () => {
+  const refresh = React.useCallback(async (manual = false) => {
     if (inflight.current) return;
     inflight.current = true;
+    if (manual) setRefreshing(true);
     try {
       const res = await fetch("/api/data", { cache: "no-store" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Gagal memuat data");
       setSnap(json as Snapshot);
       setError(null);
+      if (manual) toast("Data berhasil diperbarui dari server.", "ok");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat data");
+      if (manual) toast("Gagal memperbarui data.", "err");
     } finally {
       inflight.current = false;
       setLoading(false);
+      setRefreshing(false);
     }
-  }, []);
+  }, [toast]);
 
   // restore persisted UI prefs
   React.useEffect(() => {
@@ -78,15 +89,17 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     } catch { /* ignore */ }
   }, []);
 
-  // initial load, polling fallback, cross-tab broadcast
+  // Fetch ONCE on initial mount + listen to cross-tab BroadcastChannel (no background polling loop)
   React.useEffect(() => {
-    refresh();
-    const t = setInterval(refresh, 10000);
+    if (!initialized.current) {
+      initialized.current = true;
+      refresh();
+    }
     try {
       bc.current = new BroadcastChannel("wika-sync");
       bc.current.onmessage = () => refresh();
     } catch { /* unsupported */ }
-    return () => { clearInterval(t); bc.current?.close(); };
+    return () => { bc.current?.close(); };
   }, [refresh]);
 
   // Supabase Realtime (only when env configured)
@@ -96,7 +109,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     if (!url || !key) return;
     const client = createBrowserClient(url, key);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const bump = () => { clearTimeout(timer); timer = setTimeout(refresh, 400); };
+    const bump = () => { clearTimeout(timer); timer = setTimeout(() => refresh(), 500); };
     const ch = client.channel("wika-realtime");
     for (const table of ["orders", "order_items", "production_logs", "distribution_logs", "stock_titipan", "sync_logs"]) {
       ch.on("postgres_changes", { event: "*", schema: "public", table }, bump);
@@ -113,8 +126,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       setSnap(json as Snapshot);
       bc.current?.postMessage("changed");
       if (okMsg) toast(okMsg, "ok");
-      // auto-sync is debounced server-side (~2.5s) → refresh once afterwards to show the new sync log
-      if ((json as Snapshot).settings.auto_sync && m.op !== "updateSettings") setTimeout(refresh, 3800);
+      // auto-sync is debounced server-side (~2.5s) -> refresh once afterwards to show the new sync log
+      if ((json as Snapshot).settings.auto_sync && m.op !== "updateSettings") setTimeout(() => refresh(), 3800);
       return true;
     } catch (e) {
       toast(e instanceof Error ? e.message : "Gagal menyimpan", "err");
@@ -154,9 +167,17 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     [snap, weekStart],
   );
 
-  const value: Ctx = {
-    snap, loading, error, refresh, dispatch, minggu, setMinggu: setMingguPersist, weekStart, computed, mode, setMode, syncing, syncNow, toast,
-  };
+  const sheetsUrl = React.useMemo(() => {
+    const id = snap?.settings?.spreadsheet_id || snap?.sheets?.spreadsheet_id || DEFAULT_SPREADSHEET_ID;
+    return `https://docs.google.com/spreadsheets/d/${id}/edit?gid=0#gid=0`;
+  }, [snap?.settings?.spreadsheet_id, snap?.sheets?.spreadsheet_id]);
+
+  const value = React.useMemo<Ctx>(
+    () => ({
+      snap, loading, refreshing, error, refresh, dispatch, minggu, setMinggu: setMingguPersist, weekStart, computed, mode, setMode, syncing, syncNow, toast, sheetsUrl,
+    }),
+    [snap, loading, refreshing, error, refresh, dispatch, minggu, setMingguPersist, weekStart, computed, mode, setMode, syncing, syncNow, toast, sheetsUrl],
+  );
 
   return (
     <DataCtx.Provider value={value}>

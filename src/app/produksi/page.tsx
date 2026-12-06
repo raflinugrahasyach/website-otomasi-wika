@@ -4,6 +4,7 @@ import {
   CheckCheck, CheckCircle2, ClipboardCheck, Factory, Plus, Printer, RotateCcw, Save, ShieldCheck, Trash2, Users,
 } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
+import { ExportButton } from "@/components/controls";
 import {
   Badge, Button, Card, CardBody, CardHeader, CardTitle, Combobox, Dialog, EmptyState, Field, Input, NumInput, PageHeader, Select, type ComboOption,
 } from "@/components/ui/ui";
@@ -212,11 +213,19 @@ export default function ProduksiPage() {
         title="Input Produksi Harian — Form P-2 Digital"
         subtitle="Menggantikan Form P-2 kertas manual. Data langsung memperbarui Master Monitoring & antrean verifikasi 3 tingkat."
         actions={
-          draftSavedAt ? (
-            <span className="num inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[11px] text-muted">
-              <Save className="size-3.5 text-ok" /> Draft tersimpan otomatis {draftSavedAt}
-            </span>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {draftSavedAt ? (
+              <span className="num inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[11px] text-muted">
+                <Save className="size-3.5 text-ok" /> Draft tersimpan {draftSavedAt}
+              </span>
+            ) : null}
+            <ExportButton
+              type="produksi"
+              tanggal={filterDate || undefined}
+              label="Download Rekap P-2 (.xlsx)"
+              variant="navy"
+            />
+          </div>
         }
       />
 
@@ -379,9 +388,12 @@ export default function ProduksiPage() {
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {g.jalur !== "ADPROD" ? (
-                            <Button variant="outline" size="sm" onClick={() => openPrintForDate(g.tanggal)}>
-                              <Printer className="size-3.5" /> Cetak Form P-2
-                            </Button>
+                            <>
+                              <Button variant="outline" size="sm" onClick={() => openPrintForDate(g.tanggal)}>
+                                <Printer className="size-3.5" /> Cetak Form P-2
+                              </Button>
+                              <ExportButton type="produksi" tanggal={g.tanggal} label="Excel P-2" variant="outline" size="sm" />
+                            </>
                           ) : null}
                           {st === "DRAFT" ? (
                             <Button variant="primary" size="sm" onClick={() => advanceStatus(g.tanggal, g.jalur, "DIPERIKSA")}>

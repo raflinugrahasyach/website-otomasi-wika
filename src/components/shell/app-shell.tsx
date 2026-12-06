@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ClipboardList, Eye, FileSpreadsheet, Factory, Gauge, Lock, LogOut, PackageSearch, Truck, Smartphone, Users, Layers,
+  ClipboardList, ExternalLink, Eye, FileSpreadsheet, Factory, Gauge, Lock, LogOut, PackageSearch, RefreshCw, Truck, Smartphone, Users, Layers,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { AUTH_USER } from "@/lib/auth";
@@ -47,7 +47,7 @@ function ModeSwitcher() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { mode, snap } = useData();
+  const { mode, snap, sheetsUrl, syncing, syncNow, refreshing, refresh } = useData();
   const [loggingOut, setLoggingOut] = React.useState(false);
 
   if (pathname === "/login") {
@@ -74,21 +74,52 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* top bar */}
       <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
         <div className="flex h-14 items-center justify-between gap-2 px-3 md:px-5">
-          <Link href="/" className="flex min-w-0 items-center gap-3">
+          <Link href="/" prefetch={true} className="flex min-w-0 items-center gap-3">
             <WikaLogo className="h-7 shrink-0 md:h-8" />
             <span className="hidden h-6 w-px bg-line sm:block" />
             <span className="num hidden whitespace-nowrap rounded bg-navy px-2 py-1 text-[10px] font-semibold tracking-wider text-white sm:inline-block">
               PPB PASURUAN • PLANT 2F
             </span>
           </Link>
-          <div className="flex items-center gap-2 md:gap-3">
+          <div className="flex items-center gap-1.5 md:gap-2">
+            <button
+              type="button"
+              onClick={() => refresh(true)}
+              disabled={refreshing}
+              title="Refresh data dari server"
+              className="focus-ring hidden min-h-[38px] items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-semibold text-slate-700 hover:bg-hover disabled:opacity-50 lg:inline-flex"
+            >
+              <RefreshCw className={cn("size-3.5", refreshing && "animate-spin")} />
+              <span className="hidden 2xl:inline">Refresh</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => syncNow()}
+              disabled={syncing}
+              title="Sinkronisasi ke Google Sheets"
+              className="focus-ring hidden min-h-[38px] items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-semibold text-navy hover:bg-hover disabled:opacity-50 xl:inline-flex"
+            >
+              <RefreshCw className={cn("size-3.5 text-wika", syncing && "animate-spin")} />
+              <span>Sync Sheets</span>
+            </button>
+            <a
+              href={sheetsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Buka Live Google Sheets di tab baru"
+              className="focus-ring hidden min-h-[38px] items-center gap-1.5 rounded-md border border-ok/40 bg-ok-soft px-2.5 text-xs font-semibold text-ok transition-colors hover:bg-emerald-100 md:inline-flex"
+            >
+              <ExternalLink className="size-3.5" />
+              <span className="hidden lg:inline">Buka Google Sheets</span>
+              <span className="lg:hidden">Sheets</span>
+            </a>
             <ModeSwitcher />
             <span className="hidden h-6 w-px bg-line md:block" />
             <div className="hidden items-center gap-2 md:flex">
               <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white" title={AUTH_USER.email}>
                 {AUTH_USER.initials}
               </span>
-              <div className="hidden leading-tight xl:block">
+              <div className="hidden leading-tight 2xl:block">
                 <div className="text-xs font-bold text-navy">{AUTH_USER.name}</div>
                 <div className="num text-[10px] text-muted">{AUTH_USER.unit}</div>
               </div>
@@ -134,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </>
                 );
                 return allowed ? (
-                  <Link key={it.href} href={it.href} className={cls} aria-current={isActive(it.href) ? "page" : undefined}>{inner}</Link>
+                  <Link key={it.href} href={it.href} prefetch={true} className={cls} aria-current={isActive(it.href) ? "page" : undefined}>{inner}</Link>
                 ) : (
                   <span key={it.href} className={cls} title="Di luar peran pada mode demo ini">{inner}</span>
                 );
@@ -168,6 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <li key={it.href}>
                 <Link
                   href={it.href}
+                  prefetch={true}
                   className={cn("flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold", active ? "text-wika" : primary ? "text-navy" : "text-muted")}
                 >
                   <Icon className="size-5" />

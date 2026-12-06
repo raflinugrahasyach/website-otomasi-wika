@@ -1,7 +1,9 @@
 import "server-only";
 import ExcelJS from "exceljs";
 import type { Cell, Table } from "../reports";
-import { buildDistribusiTables, buildMonitoringTables, buildProyekTable, buildTitipanTable } from "../reports";
+import {
+  buildDistribusiLogTable, buildDistribusiTables, buildMonitoringTables, buildProduksiP2Table, buildProyekTable, buildTitipanTable,
+} from "../reports";
 import type { Dataset } from "../types";
 
 const NAVY = "FF0B1F3A";
@@ -37,7 +39,8 @@ function writeTable(wb: ExcelJS.Workbook, t: Table) {
       if (isTitle.has(rn)) { cell.font = { bold: true, size: rn === 1 ? 13 : 11, color: { argb: NAVY } }; continue; }
       if (isHeader.has(rn)) {
         cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
-        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: rn === lastHeader && t.kind === "monitoring" ? BLUE : NAVY } };
+        const useBlue = (rn === lastHeader && t.kind === "monitoring") || t.kind === "produksi" || t.kind === "distribusi_log";
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: useBlue ? BLUE : NAVY } };
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
         cell.border = { top: HAIR, left: HAIR, bottom: HAIR, right: HAIR };
         continue;
@@ -62,15 +65,28 @@ function writeTable(wb: ExcelJS.Workbook, t: Table) {
   if (t.kind === "monitoring" || t.kind === "distribusi") ws.getRow(Math.min(...t.headerRows)).height = 22;
 }
 
-export type ExportKind = "master" | "distribusi";
-export async function buildWorkbook(kind: ExportKind, data: Dataset, weekStart: string): Promise<{ buffer: Buffer; sheets: string[]; rows: number }> {
+export type ExportKind = "master" | "produksi" | "distribusi";
+export async function buildWorkbook(
+  kind: ExportKind,
+  data: Dataset,
+  weekStart: string,
+  tanggal?: string,
+): Promise<{ buffer: Buffer; sheets: string[]; rows: number }> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "WIKA PPB Pasuruan — Command Center";
   wb.created = new Date();
-  const tables: Table[] =
-    kind === "master"
-      ? [...buildMonitoringTables(data, weekStart), buildTitipanTable(data, weekEndOf(weekStart)), buildProyekTable(data, weekStart)]
-      : buildDistribusiTables(data, weekStart);
+  let tables: Table[];
+  if (kind === "master") {
+    tables = [...buildMonitoringTables(data, weekStart), buildTitipanTable(data, weekEndOf(weekStart)), buildProyekTable(data, weekStart)];
+  } else if (kind === "produksi") {
+    tables = [buildProduksiP2Table(data, tanggal ? { tanggal } : { weekStart })];
+  } else {
+    const matrixTables = buildDistribusiTables(data, weekStart);
+    const filteredMatrix = tanggal
+      ? matrixTables.filter((t) => t.name === `${tanggal.slice(8, 10)}.${tanggal.slice(5, 7)}.${tanggal.slice(0, 4)}`)
+      : matrixTables;
+    tables = [buildDistribusiLogTable(data, tanggal ? { tanggal } : { weekStart }), ...filteredMatrix];
+  }
   tables.forEach((t) => writeTable(wb, t));
   const buf = Buffer.from(await wb.xlsx.writeBuffer());
   return { buffer: buf, sheets: tables.map((t) => t.name), rows: tables.reduce((a, t) => a + t.rows.length, 0) };

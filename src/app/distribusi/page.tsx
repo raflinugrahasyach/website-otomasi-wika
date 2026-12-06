@@ -296,12 +296,15 @@ export default function DistribusiPage() {
 
       {/* Daily Distribution Matrix View (Mirrors MG 44.2026) */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex-wrap">
           <div>
             <CardTitle>Matriks Rekapitulasi Distribusi Harian — {dayName(tanggal)}, {fmtDate(tanggal)}</CardTitle>
-            <p className="mt-0.5 text-xs text-muted">Format matriks MG 44.2026: Pesanan & Produk pada baris, Rit 1..{ritCols.length} pada kolom.</p>
+            <p className="mt-0.5 text-xs text-muted">Format matriks MG 44.2026: Pesanan &amp; Produk pada baris, Rit 1..{ritCols.length} pada kolom.</p>
           </div>
-          <Badge tone="blue" className="num">{matrix.groups.length} pesanan aktif hari ini</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="blue" className="num">{matrix.groups.length} pesanan aktif hari ini</Badge>
+            <ExportButton type="distribusi" tanggal={tanggal} label="Download Excel Tanggal Ini" variant="outline" size="sm" />
+          </div>
         </CardHeader>
         <div className="overflow-x-auto">
           {matrix.groups.length === 0 ? (

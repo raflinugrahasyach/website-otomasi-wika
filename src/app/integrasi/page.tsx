@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import {
-  CheckCircle2, CloudAlert, CloudCheck, FileSpreadsheet, HelpCircle, Loader2, RefreshCw, RotateCcw, Save, Upload, XCircle,
+  CheckCircle2, CloudAlert, CloudCheck, ExternalLink, FileSpreadsheet, HelpCircle, Loader2, RefreshCw, RotateCcw, Save, Upload, XCircle,
 } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton, timeLabel } from "@/components/controls";
@@ -19,7 +19,7 @@ interface Health {
 }
 
 export default function IntegrasiPage() {
-  const { snap, dispatch, syncing, syncNow, refresh, toast } = useData();
+  const { snap, dispatch, syncing, syncNow, refresh, toast, sheetsUrl } = useData();
   const [sheetId, setSheetId] = React.useState("");
   const [health, setHealth] = React.useState<Health | null>(null);
   const [preview, setPreview] = React.useState<{ name: string; rows: (string | number | null)[][] }[] | null>(null);
@@ -131,6 +131,20 @@ export default function IntegrasiPage() {
               <Button type="submit" variant="outline" className="sm:mb-5"><Save className="size-4" /> Simpan ID</Button>
             </form>
 
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ok/30 bg-ok-soft/70 px-3.5 py-2.5 text-xs">
+              <div className="min-w-0">
+                <div className="font-bold text-navy">Live Google Sheets (6 Master Sheet ADPROD)</div>
+                <div className="text-[11px] text-muted">
+                  Hanya menyinkronkan: <b>PRACETAK</b>, <b>TP KOTAK</b>, <b>TP.BULAT</b>, <b>TL.2026</b>, <b>LAPORAN STOCK TITIPAN</b>, dan <b>PROYEK BERJALAN</b>.
+                </div>
+              </div>
+              <Button asChild variant="outline" size="sm" className="border-ok/40 bg-surface text-ok hover:bg-ok-soft">
+                <a href={sheetsUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="size-3.5" /> Buka Google Sheets
+                </a>
+              </Button>
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
               <div className="text-xs text-muted">
                 Status koneksi: <b className={health?.health.ok ? "text-ok" : "text-warn"}>{health?.health.message ?? "Memeriksa…"}</b>
@@ -153,7 +167,8 @@ export default function IntegrasiPage() {
               <div className="text-xs font-bold uppercase tracking-wide text-muted">1-Click Native Excel Export (.xlsx dengan formula)</div>
               <div className="grid gap-2">
                 <ExportButton type="master" label="Download Master Monitoring (.xlsx)" variant="navy" />
-                <ExportButton type="distribusi" label="Download Rekap Distribusi Harian (.xlsx)" variant="outline" />
+                <ExportButton type="produksi" label="Download Rekap Produksi P-2 (.xlsx)" variant="primary" />
+                <ExportButton type="distribusi" label="Download Rekap Distribusi & Ritase (.xlsx)" variant="outline" />
               </div>
             </div>
 

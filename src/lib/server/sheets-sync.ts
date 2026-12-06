@@ -1,6 +1,6 @@
 import "server-only";
 import { google } from "googleapis";
-import { buildDistribusiTables, buildMonitoringTables, buildProyekTable, buildTitipanTable, cellValue, type Cell, type Table } from "../reports";
+import { buildMonitoringTables, buildProyekTable, buildTitipanTable, cellValue, type Cell, type Table } from "../reports";
 import type { Dataset } from "../types";
 
 export const sheetsCredentials = () => ({
@@ -17,6 +17,12 @@ const toSheetCell = (c: Cell): string | number => {
   return c === null || c === undefined ? "" : c;
 };
 
+/**
+ * Only the 6 official master monitoring sheets:
+ * PRACETAK, TP KOTAK, TP.BULAT, TL.2026, LAPORAN STOCK TITIPAN, PROYEK BERJALAN.
+ * (No individual `DIST ...` daily sheets; P-2 & Distribusi logs automatically update
+ * Realisasi Produksi, Realisasi Distribusi, and Stock Aktif inside these 6 sheets.)
+ */
 export function buildSyncTables(data: Dataset, weekStart: string): Table[] {
   const end = new Date(weekStart + "T00:00:00Z");
   end.setUTCDate(end.getUTCDate() + 6);
@@ -24,7 +30,6 @@ export function buildSyncTables(data: Dataset, weekStart: string): Table[] {
     ...buildMonitoringTables(data, weekStart),
     buildTitipanTable(data, end.toISOString().slice(0, 10)),
     buildProyekTable(data, weekStart),
-    ...buildDistribusiTables(data, weekStart).map((t) => ({ ...t, name: `DIST ${t.name}` })),
   ];
 }
 
@@ -45,22 +50,43 @@ export async function pushToGoogleSheets(data: Dataset, weekStart: string, sprea
     const why = !sheetsConfigured() ? "kredensial Service Account belum diisi" : "Spreadsheet ID belum diisi";
     return {
       status: "DRY_RUN", sheets: sheetsNames, rows, preview,
-      message: `Mode dry-run (${why}). ${tables.length} sheet / ${rows} baris siap dikirim.`,
+      message: `Mode dry-run (${why}). ${tables.length} master sheet / ${rows} baris siap dikirim.`,
     };
   }
   try {
     const { email, key } = sheetsCredentials();
     const auth = new google.auth.JWT({ email, key, scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
     const api = google.sheets({ version: "v4", auth });
-    const meta = await api.spreadsheets.get({ spreadsheetId, fields: "sheets.properties.title" });
-    const have = new Set((meta.data.sheets ?? []).map((s) => s.properties?.title));
-    const missing = tables.filter((t) => !have.has(t.name));
+    const meta = await api.spreadsheets.get({ spreadsheetId, fields: "sheets.properties(sheetId,title)" });
+    const existing = (meta.data.sheets ?? []).map((s) => ({
+      id: s.properties?.sheetId,
+      title: s.properties?.title ?? "",
+    }));
+    const haveTitles = new Set(existing.map((s) => s.title));
+    const missing = tables.filter((t) => !haveTitles.has(t.name));
+
+    // 1. Create any missing master sheets first so the workbook always retains >= 1 sheet
     if (missing.length) {
       await api.spreadsheets.batchUpdate({
         spreadsheetId,
         requestBody: { requests: missing.map((t) => ({ addSheet: { properties: { title: t.name } } })) },
       });
     }
+
+    // 2. Delete legacy `Sheet1` and any old `DIST ...` daily sheets
+    const toDelete = existing.filter(
+      (s) => typeof s.id === "number" && (s.title === "Sheet1" || s.title.startsWith("DIST ")),
+    );
+    if (toDelete.length) {
+      await api.spreadsheets.batchUpdate({
+        spreadsheetId,
+        requestBody: {
+          requests: toDelete.map((s) => ({ deleteSheet: { sheetId: s.id as number } })),
+        },
+      });
+    }
+
+    // 3. Clear & write the 6 master monitoring sheets
     for (const t of tables) {
       await api.spreadsheets.values.clear({ spreadsheetId, range: `'${t.name}'` });
       await api.spreadsheets.values.update({
@@ -68,7 +94,14 @@ export async function pushToGoogleSheets(data: Dataset, weekStart: string, sprea
         requestBody: { values: t.rows.map((r) => r.map(toSheetCell)) },
       });
     }
-    return { status: "SUCCESS", sheets: sheetsNames, rows, preview: [], message: `${tables.length} sheet / ${rows} baris tersinkron ke Google Sheets.` };
+    const cleanedNote = toDelete.length ? ` (${toDelete.length} sheet lama/DIST dihapus)` : "";
+    return {
+      status: "SUCCESS",
+      sheets: sheetsNames,
+      rows,
+      preview: [],
+      message: `${tables.length} master sheet / ${rows} baris tersinkron ke Google Sheets${cleanedNote}.`,
+    };
   } catch (e) {
     return { status: "FAILED", sheets: [], rows: 0, preview: [], message: e instanceof Error ? e.message : "Gagal menyinkronkan Google Sheets" };
   }

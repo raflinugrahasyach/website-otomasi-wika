@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { ChevronLeft, ChevronRight, CloudCheck, CloudAlert, CloudOff, Loader2, RefreshCw, FileSpreadsheet } from "lucide-react";
+import { ChevronLeft, ChevronRight, CloudCheck, CloudAlert, CloudOff, ExternalLink, Loader2, RefreshCw, FileSpreadsheet } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { Badge, Button } from "@/components/ui/ui";
 import { weekLabel } from "@/lib/wika";
@@ -30,7 +30,7 @@ export function timeLabel(iso: string) {
 }
 
 export function SyncPill({ withButton = true }: { withButton?: boolean }) {
-  const { snap, syncing, syncNow } = useData();
+  const { snap, syncing, syncNow, sheetsUrl } = useData();
   const last = snap?.sync_logs.find((l) => l.target === "GOOGLE_SHEETS");
   const configured = snap?.sheets.configured;
   let tone: "green" | "amber" | "red" | "neutral" = "neutral";
@@ -44,26 +44,47 @@ export function SyncPill({ withButton = true }: { withButton?: boolean }) {
   }
   const toneCls = { green: "border-ok/30 bg-ok-soft text-ok", amber: "border-warn/30 bg-warn-soft text-warn", red: "border-alert/30 bg-alert-soft text-alert", neutral: "border-line bg-surface text-muted", blue: "border-wika/30 bg-wika-soft text-wika" }[tone as string];
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <span className={cn("inline-flex min-h-[36px] items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold", toneCls)} title={last?.message}>
         <Icon className={cn("size-4", syncing && "animate-spin")} />
         <span className="num whitespace-nowrap">{label}</span>
         {!configured && !syncing ? <Badge tone="outline" className="ml-0.5">dry-run</Badge> : null}
       </span>
       {withButton ? (
-        <Button variant="outline" size="sm" className="min-h-[36px]" onClick={() => syncNow()} disabled={syncing}>
-          <RefreshCw className={cn("size-3.5", syncing && "animate-spin")} /> Sync Sheets
-        </Button>
+        <>
+          <Button variant="outline" size="sm" className="min-h-[36px]" onClick={() => syncNow()} disabled={syncing}>
+            <RefreshCw className={cn("size-3.5", syncing && "animate-spin")} /> Sync Sheets
+          </Button>
+          <Button asChild variant="outline" size="sm" className="min-h-[36px] border-ok/40 bg-ok-soft text-ok hover:bg-emerald-100">
+            <a href={sheetsUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="size-3.5" /> Buka Google Sheets
+            </a>
+          </Button>
+        </>
       ) : null}
     </div>
   );
 }
 
-export function ExportButton({ type = "master", label = "Export Excel (.xlsx)", variant = "navy" }: { type?: "master" | "distribusi"; label?: string; variant?: "navy" | "outline" | "primary" }) {
+export function ExportButton({
+  type = "master",
+  label = "Export Excel (.xlsx)",
+  variant = "navy",
+  size = "md",
+  tanggal,
+}: {
+  type?: "master" | "produksi" | "distribusi";
+  label?: string;
+  variant?: "navy" | "outline" | "primary";
+  size?: "sm" | "md";
+  tanggal?: string;
+}) {
   const { minggu } = useData();
+  const qs = new URLSearchParams({ type, minggu: String(minggu) });
+  if (tanggal) qs.set("tanggal", tanggal);
   return (
-    <Button asChild variant={variant}>
-      <a href={`/api/export/excel?type=${type}&minggu=${minggu}`} download>
+    <Button asChild variant={variant} size={size}>
+      <a href={`/api/export/excel?${qs.toString()}`} download>
         <FileSpreadsheet className="size-4" /> {label}
       </a>
     </Button>

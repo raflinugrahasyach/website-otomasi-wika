@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { AlertCircle, Eye, EyeOff, Info, Lock, LogIn, User } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Lock, LogIn, User } from "lucide-react";
 import { WikaLogo } from "@/components/shell/wika-logo";
 import { Button, Card, CardBody, Field, Input } from "@/components/ui/ui";
 
@@ -51,7 +51,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Login Card */}
+        {/* Clean Corporate Login Card */}
         <Card className="overflow-hidden border-line">
           <div className="h-1.5 w-full bg-gradient-to-r from-navy via-wika to-sky-400" />
           <CardBody className="p-6">
@@ -71,7 +71,7 @@ export default function LoginPage() {
                     autoComplete="username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="admin@wikapasuruan.co.id"
+                    placeholder="Masukkan username atau email"
                     className="pl-9"
                     required
                   />
@@ -106,25 +106,11 @@ export default function LoginPage() {
                 {loading ? "Memverifikasi…" : "Masuk ke Command Center"}
               </Button>
             </form>
-
-            {/* Testing Credentials Callout */}
-            <div className="mt-5 rounded-md border border-wika/30 bg-wika-soft/70 px-3.5 py-2.5 text-xs text-wika-dark">
-              <div className="flex items-start gap-2">
-                <Info className="mt-0.5 size-4 shrink-0 text-wika" />
-                <div>
-                  <div className="font-bold text-navy">Akun Uji Coba (MVP Testing)</div>
-                  <div className="num mt-0.5 text-[11px]">
-                    Username: <b>admin</b> (atau <b>admin@wikapasuruan.co.id</b>)<br />
-                    Password: <b>!WikaPasuruan123</b>
-                  </div>
-                </div>
-              </div>
-            </div>
           </CardBody>
         </Card>
 
         <p className="text-center text-[11px] text-muted">
-          PT Wijaya Karya Beton Tbk — Pabrik Produk Beton Pasuruan (Kode Pabrik: 2F)
+          PT Wijaya Karya Beton Tbk — Pabrik Produk Beton Pasuruan (Plant 2F)
         </p>
       </div>
     </div>
