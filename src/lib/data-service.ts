@@ -9,9 +9,26 @@ import { weekOf } from "./wika";
 /**
  * Data Access Layer.
  *  - NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY set → live Supabase PostgreSQL
- *  - otherwise → persistent local JSON store seeded with the real parsed WIKA Pasuruan data
+ *  - otherwise → persistent local JSON store seeded with real Plant 2F & MATGIS data
  */
 const store = () => (supabaseConfigured() ? supabaseStore : localStore);
+
+const SHEETS_TRIGGER_OPS = new Set<Mutation["op"]>([
+  "createOrder",
+  "updateOrder",
+  "deleteOrder",
+  "addProductionLogs",
+  "updateProductionLog",
+  "setProductionStatus",
+  "deleteProductionLogs",
+  "addDistributionLogs",
+  "updateDistributionLog",
+  "deleteDistributionLogs",
+  "addStockTitipan",
+  "updateStockTitipan",
+  "deleteStockTitipan",
+  "mergeDataset",
+]);
 
 export async function loadState(): Promise<State> {
   return store().load();
@@ -34,7 +51,7 @@ export async function mutate(m: Mutation): Promise<Snapshot> {
   if (m.op === "resetDemo" && s.name !== "local") throw new Error("Reset demo hanya tersedia pada mode penyimpanan lokal.");
   const { state: next, changes } = applyMutation(state, m, seedDataset);
   await s.save(next, changes);
-  if (m.op !== "updateSettings" && m.op !== "resetDemo" && next.settings.auto_sync) scheduleAutoSync();
+  if (SHEETS_TRIGGER_OPS.has(m.op) && next.settings.auto_sync) scheduleAutoSync();
   return getSnapshot();
 }
 

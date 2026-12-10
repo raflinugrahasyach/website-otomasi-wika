@@ -3,8 +3,8 @@ export const AUTH_TOKEN = "wika-ppb-pasuruan-2f-mvp-v1";
 
 export const AUTH_USER = {
   initials: "AP",
-  name: "Admin PPB Pasuruan",
-  unit: "Plant 2F",
+  name: "Admin Plant 2F",
+  unit: "PLANT 2F • PASURUAN",
   email: "admin@wikapasuruan.co.id",
 } as const;
 

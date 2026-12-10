@@ -1,15 +1,26 @@
 import { NextResponse } from "next/server";
 import { loadState, logExport } from "@/lib/data-service";
 import { buildWorkbook, type ExportKind } from "@/lib/server/excel-export";
+import type { InventoryKategori } from "@/lib/types";
 import { weekOf, weekStartOf } from "@/lib/wika";
 
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const rawType = url.searchParams.get("type");
-    const type: ExportKind = rawType === "produksi" ? "produksi" : rawType === "distribusi" ? "distribusi" : "master";
+    const type: ExportKind =
+      rawType === "produksi"
+        ? "produksi"
+        : rawType === "distribusi"
+          ? "distribusi"
+          : rawType === "inventory"
+            ? "inventory"
+            : "master";
     const minggu = Number(url.searchParams.get("minggu"));
     const tanggal = url.searchParams.get("tanggal") || undefined;
+    const rawKat = (url.searchParams.get("kategori") || "MATERIAL").toUpperCase();
+    const kategori: InventoryKategori =
+      rawKat === "SUKU_CADANG" ? "SUKU_CADANG" : rawKat === "BBM" ? "BBM" : "MATERIAL";
 
     const state = await loadState();
     const start = tanggal
@@ -18,7 +29,7 @@ export async function GET(req: Request) {
         ? weekStartOf(minggu)
         : weekOf(state.data.meta.as_of).start;
 
-    const { buffer, sheets, rows } = await buildWorkbook(type, state.data, start, tanggal);
+    const { buffer, sheets, rows } = await buildWorkbook(type, state.data, start, tanggal, kategori);
     const w = weekOf(start);
     const tglStr = tanggal ?? state.data.meta.as_of;
 
@@ -30,6 +41,9 @@ export async function GET(req: Request) {
     } else if (type === "distribusi") {
       name = `REKAP_DISTRIBUSI_RITASE_MINGGU_${w.minggu}_${tglStr}.xlsx`;
       logLabel = `Export Rekap Distribusi & Ritase Minggu ${w.minggu}${tanggal ? ` (${tanggal})` : ""}`;
+    } else if (type === "inventory") {
+      name = `PENERIMAAN_${kategori}_${tglStr}.xlsx`;
+      logLabel = `Export Pendatangan & Pemakaian ${kategori} (${tglStr})`;
     } else {
       name = `MG.${w.minggu}.${String(w.tahun).slice(2)}.MASTER-MONITORING.xlsx`;
       logLabel = `Export Master Monitoring Minggu ${w.minggu}`;

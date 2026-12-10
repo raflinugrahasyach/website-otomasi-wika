@@ -2,9 +2,9 @@ import "server-only";
 import ExcelJS from "exceljs";
 import type { Cell, Table } from "../reports";
 import {
-  buildDistribusiLogTable, buildDistribusiTables, buildMonitoringTables, buildProduksiP2Table, buildProyekTable, buildTitipanTable,
+  buildDistribusiLogTable, buildDistribusiTables, buildInventoryTable, buildMonitoringTables, buildProduksiP2Table, buildProyekTable, buildTitipanTable,
 } from "../reports";
-import type { Dataset } from "../types";
+import type { Dataset, InventoryKategori } from "../types";
 
 const NAVY = "FF0B1F3A";
 const BLUE = "FF0077C8";
@@ -39,7 +39,7 @@ function writeTable(wb: ExcelJS.Workbook, t: Table) {
       if (isTitle.has(rn)) { cell.font = { bold: true, size: rn === 1 ? 13 : 11, color: { argb: NAVY } }; continue; }
       if (isHeader.has(rn)) {
         cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
-        const useBlue = (rn === lastHeader && t.kind === "monitoring") || t.kind === "produksi" || t.kind === "distribusi_log";
+        const useBlue = (rn === lastHeader && t.kind === "monitoring") || t.kind === "produksi" || t.kind === "distribusi_log" || t.kind === "inventory";
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: useBlue ? BLUE : NAVY } };
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
         cell.border = { top: HAIR, left: HAIR, bottom: HAIR, right: HAIR };
@@ -49,14 +49,13 @@ function writeTable(wb: ExcelJS.Workbook, t: Table) {
         cell.border = { top: HAIR, left: HAIR, bottom: HAIR, right: HAIR };
         cell.font = { size: 10, bold: isTotal.has(rn), name: "Calibri" };
         if (typeof (cell.value as unknown) === "number" || (cell.value && typeof cell.value === "object" && "formula" in (cell.value as object))) {
-          cell.numFmt = "#,##0;[Red]-#,##0;-";
+          cell.numFmt = t.kind === "inventory" && c >= 5 ? "#,##0.##;[Red]-#,##0.##;-" : "#,##0;[Red]-#,##0;-";
           cell.alignment = { horizontal: "right", vertical: "middle" };
         } else cell.alignment = { vertical: "middle", wrapText: t.kind === "distribusi" && c === 2 };
         if (isTotal.has(rn)) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
       }
     }
   });
-  // percentage columns
   const pctCol = t.kind === "monitoring" ? 33 : t.kind === "proyek" ? 8 : 0;
   if (pctCol) for (let rn = lastHeader + 1; rn <= t.rows.length; rn++) ws.getRow(rn).getCell(pctCol).numFmt = "0.0%";
   if (t.kind === "titipan") for (let rn = lastHeader + 1; rn <= t.rows.length; rn++) { ws.getRow(rn).getCell(13).numFmt = '"Rp" #,##0'; ws.getRow(rn).getCell(12).numFmt = "#,##0.00"; }
@@ -65,21 +64,25 @@ function writeTable(wb: ExcelJS.Workbook, t: Table) {
   if (t.kind === "monitoring" || t.kind === "distribusi") ws.getRow(Math.min(...t.headerRows)).height = 22;
 }
 
-export type ExportKind = "master" | "produksi" | "distribusi";
+export type ExportKind = "master" | "produksi" | "distribusi" | "inventory";
 export async function buildWorkbook(
   kind: ExportKind,
   data: Dataset,
   weekStart: string,
   tanggal?: string,
+  kategori?: InventoryKategori,
 ): Promise<{ buffer: Buffer; sheets: string[]; rows: number }> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "WIKA PPB Pasuruan — Command Center";
+  wb.creator = "PCP - PSR - PEP • Plant 2F Pasuruan";
   wb.created = new Date();
   let tables: Table[];
   if (kind === "master") {
     tables = [...buildMonitoringTables(data, weekStart), buildTitipanTable(data, weekEndOf(weekStart)), buildProyekTable(data, weekStart)];
   } else if (kind === "produksi") {
     tables = [buildProduksiP2Table(data, tanggal ? { tanggal } : { weekStart })];
+  } else if (kind === "inventory") {
+    const kat: InventoryKategori = kategori ?? "MATERIAL";
+    tables = [buildInventoryTable(data, kat, tanggal ?? data.meta.as_of ?? "2026-11-24")];
   } else {
     const matrixTables = buildDistribusiTables(data, weekStart);
     const filteredMatrix = tanggal

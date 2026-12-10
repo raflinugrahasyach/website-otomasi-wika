@@ -7,7 +7,7 @@ import {
   DAY_LABELS, KATEGORI_LABEL, KATEGORI_ORDER, agingBucket, computeMonitoring, weekDays, weekOf,
   type MonitoringRow,
 } from "./wika";
-import type { DistributionLog, KategoriSheet, Order, OrderItem, ProductionLog, StockTitipan, Dataset } from "./types";
+import type { DistributionLog, InventoryKategori, KategoriSheet, Order, OrderItem, ProductionLog, StockTitipan, Dataset } from "./types";
 
 export type Cell = string | number | null | { f: string; v: number };
 export interface Merge { r1: number; c1: number; r2: number; c2: number }
@@ -20,7 +20,7 @@ export interface Table {
   widths: number[];
   freeze?: { row: number; col: number };
   titleRows?: number[];
-  kind: "monitoring" | "distribusi" | "titipan" | "proyek" | "produksi" | "distribusi_log";
+  kind: "monitoring" | "distribusi" | "titipan" | "proyek" | "produksi" | "distribusi_log" | "inventory";
 }
 
 export const colLetter = (n: number): string => {
@@ -53,7 +53,7 @@ export function buildMonitoringTables(data: Data, weekStart: string): Table[] {
     const N = 33;
     const blank = () => Array<Cell>(N).fill(null);
     const line = (c: number, text: string) => { const r = blank(); r[c - 1] = text; return r; };
-    out.push(line(1, "PT. WIJAYA KARYA BETON Tbk — PRECAST CONCRETE PLANT PASURUAN (PPB PASURUAN • PLANT 2F)"));
+    out.push(line(1, "PCP - PSR - PEP — PLANT 2F PASURUAN"));
     out.push(line(1, "MONITORING REALISASI, SISA PRODUKSI, DISTRIBUSI DAN STOCK"));
     out.push(line(1, `PRODUK : ${PRODUK_LABEL[kat]}   |   MINGGU : ${w.minggu} / ${w.tahun}   |   ${fmtDateLong(days[6])} (s/d hari ini)`));
     out.push(blank());
@@ -165,7 +165,7 @@ export function buildTitipanTable(data: Data, refDate: string): Table {
   const out: Cell[][] = [];
   const N = 15;
   const blank = () => Array<Cell>(N).fill(null);
-  const t1 = blank(); t1[0] = "PT. WIJAYA KARYA BETON Tbk — PPB PASURUAN"; out.push(t1);
+  const t1 = blank(); t1[0] = "PCP - PSR - PEP — PLANT 2F PASURUAN"; out.push(t1);
   const t2 = blank(); t2[0] = "LAPORAN POSISI PERSEDIAAN BARANG JADI (STOCK TITIPAN)"; out.push(t2);
   const t3 = blank(); t3[0] = `Posisi per ${fmtDateLong(refDate)}`; out.push(t3);
   out.push(blank());
@@ -205,7 +205,7 @@ export function buildProyekTable(data: Data, weekStart: string): Table {
   const out: Cell[][] = [];
   const N = 9;
   const blank = () => Array<Cell>(N).fill(null);
-  const t1 = blank(); t1[0] = `PROYEK YANG SEDANG BERJALAN DI PPB PASURUAN — Minggu ${weekOf(weekStart).minggu} / ${weekOf(weekStart).tahun}`; out.push(t1);
+  const t1 = blank(); t1[0] = `PROYEK YANG SEDANG BERJALAN — PLANT 2F PASURUAN — Minggu ${weekOf(weekStart).minggu} / ${weekOf(weekStart).tahun}`; out.push(t1);
   out.push(blank());
   const h = blank();
   ["JALUR", "PELANGGAN", "TYPE", "SPPrB", "Prod s/d Hr Ini", "Sisa Prod", "Stock Aktif", "Progres (%)", "No. SPPrB"].forEach((x, i) => (h[i] = x));
@@ -358,8 +358,8 @@ export function buildProduksiP2Table(data: Data, opts: { weekStart?: string; tan
   const out: Cell[][] = [];
   const blank = () => Array<Cell>(N).fill(null);
 
-  const t1 = blank(); t1[0] = "PT. WIJAYA KARYA BETON Tbk — PPB PASURUAN (PLANT 2F)"; out.push(t1);
-  const t2 = blank(); t2[0] = "REKAPITULASI INPUT PRODUKSI HARIAN (FORM P-2)"; out.push(t2);
+  const t1 = blank(); t1[0] = "PCP - PSR - PEP — PLANT 2F PASURUAN"; out.push(t1);
+  const t2 = blank(); t2[0] = "REKAPITULASI INPUT PRODUKSI HARIAN (FORM P-2 & BA)"; out.push(t2);
   const t3 = blank();
   t3[0] = opts.tanggal
     ? `Tanggal : ${fmtDateLong(opts.tanggal)}`
@@ -455,7 +455,7 @@ export function buildDistribusiLogTable(data: Data, opts: { weekStart?: string; 
   const out: Cell[][] = [];
   const blank = () => Array<Cell>(N).fill(null);
 
-  const t1 = blank(); t1[0] = "PT. WIJAYA KARYA BETON Tbk — PPB PASURUAN (PLANT 2F)"; out.push(t1);
+  const t1 = blank(); t1[0] = "PCP - PSR - PEP — PLANT 2F PASURUAN"; out.push(t1);
   const t2 = blank(); t2[0] = "REKAPITULASI INPUT DISTRIBUSI & RITASE TRUK"; out.push(t2);
   const t3 = blank();
   t3[0] = opts.tanggal
@@ -512,5 +512,100 @@ export function buildDistribusiLogTable(data: Data, opts: { weekStart?: string; 
     widths: [5, 12, 17, 28, 28, 38, 28, 13, 20, 15, 11, 13, 28],
     freeze: { row: 5, col: 3 },
     kind: "distribusi_log",
+  };
+}
+
+/* ---------------- Dedicated Export C: Pendatangan & Penerimaan (Material / Suku Cadang / BBM) ---------------- */
+export function buildInventoryTable(
+  data: Pick<Dataset, "inventory_items" | "inventory_transactions">,
+  kategori: InventoryKategori,
+  tanggal: string,
+): Table {
+  const katLabel = kategori === "MATERIAL" ? "MATERIAL STRATEGIS (MATGIS)" : kategori === "SUKU_CADANG" ? "SUKU CADANG" : "BBM & PELUMAS";
+  const items = (data.inventory_items ?? []).filter((i) => i.kategori === kategori);
+  const txs = data.inventory_transactions ?? [];
+
+  const beforeNet = new Map<string, number>();
+  const dayIn = new Map<string, number>();
+  const dayOut = new Map<string, number>();
+  for (const tx of txs) {
+    if (tx.tanggal < tanggal) {
+      beforeNet.set(tx.item_id, (beforeNet.get(tx.item_id) ?? 0) + (tx.pendatangan || 0) - (tx.pemakaian || 0));
+    } else if (tx.tanggal === tanggal) {
+      dayIn.set(tx.item_id, (dayIn.get(tx.item_id) ?? 0) + (tx.pendatangan || 0));
+      dayOut.set(tx.item_id, (dayOut.get(tx.item_id) ?? 0) + (tx.pemakaian || 0));
+    }
+  }
+
+  const N = 10;
+  const out: Cell[][] = [];
+  const blank = () => Array<Cell>(N).fill(null);
+
+  const t1 = blank(); t1[0] = "PCP - PSR - PEP — PLANT 2F PASURUAN"; out.push(t1);
+  const t2 = blank(); t2[0] = `LAPORAN PENDATANGAN & PEMAKAIAN ${katLabel}`; out.push(t2);
+  const t3 = blank(); t3[0] = `Tanggal : ${fmtDateLong(tanggal)}`; out.push(t3);
+  out.push(blank());
+
+  const h = blank();
+  [
+    "No", "KSD / Kode", "Jenis Item", "Satuan", "Volume / Stok Lalu",
+    "Pendatangan", "Pemakaian (Per Hari)", "Stok Saat Ini (Saldo Akhir)", "Umur Stok (Hari)", "Status",
+  ].forEach((x, i) => (h[i] = x));
+  out.push(h);
+
+  const first = out.length + 1;
+  let sumLalu = 0, sumIn = 0, sumOut = 0, sumAkhir = 0;
+
+  items.forEach((it, idx) => {
+    const rn = out.length + 1;
+    const stokLalu = Math.max(0, Math.round(((it.stok_awal || 0) + (beforeNet.get(it.id) ?? 0)) * 1000) / 1000);
+    const pend = Math.round((dayIn.get(it.id) ?? 0) * 1000) / 1000;
+    const pem = Math.round((dayOut.get(it.id) ?? 0) * 1000) / 1000;
+    const saldo = Math.max(0, Math.round((stokLalu + pend - pem) * 1000) / 1000);
+    const umur = pem > 0 ? Math.round((saldo / pem) * 100) / 100 : null;
+    const status = saldo <= 0 ? "HABIS" : umur !== null && umur < 5 ? "KRITIS" : "AMAN";
+
+    sumLalu += stokLalu;
+    sumIn += pend;
+    sumOut += pem;
+    sumAkhir += saldo;
+
+    const row = blank();
+    row[0] = idx + 1;
+    row[1] = it.kode_sd;
+    row[2] = it.nama_item;
+    row[3] = it.satuan;
+    row[4] = stokLalu;
+    row[5] = pend;
+    row[6] = pem;
+    row[7] = { f: `MAX(0,E${rn}+F${rn}-G${rn})`, v: saldo };
+    row[8] = umur !== null ? { f: `IF(G${rn}>0,H${rn}/G${rn},0)`, v: umur } : "-";
+    row[9] = status;
+    out.push(row);
+  });
+
+  const last = out.length;
+  const tr = blank();
+  tr[2] = "TOTAL";
+  if (last >= first) {
+    tr[4] = { f: `SUM(E${first}:E${last})`, v: Math.round(sumLalu * 100) / 100 };
+    tr[5] = { f: `SUM(F${first}:F${last})`, v: Math.round(sumIn * 100) / 100 };
+    tr[6] = { f: `SUM(G${first}:G${last})`, v: Math.round(sumOut * 100) / 100 };
+    tr[7] = { f: `SUM(H${first}:H${last})`, v: Math.round(sumAkhir * 100) / 100 };
+  } else {
+    tr[4] = 0; tr[5] = 0; tr[6] = 0; tr[7] = 0;
+  }
+  out.push(tr);
+
+  return {
+    name: kategori === "MATERIAL" ? "MATGIS MATERIAL" : kategori === "SUKU_CADANG" ? "SUKU CADANG" : "BBM",
+    rows: out,
+    merges: [],
+    headerRows: [5],
+    totalRows: [out.length],
+    titleRows: [1, 2, 3],
+    widths: [5, 14, 34, 9, 18, 15, 18, 22, 16, 12],
+    freeze: { row: 5, col: 3 },
+    kind: "inventory",
   };
 }

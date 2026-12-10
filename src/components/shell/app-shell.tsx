@@ -3,36 +3,47 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ClipboardList, ExternalLink, Eye, FileSpreadsheet, Factory, Gauge, Lock, LogOut, PackageSearch, RefreshCw, Truck, Smartphone, Users, Layers,
+  Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { AUTH_USER } from "@/lib/auth";
 import { useData, type DemoMode } from "@/components/providers/data-provider";
-import { WikaLogo } from "./wika-logo";
+import { BrandLogo } from "./wika-logo";
 
-const NAV = [
-  { href: "/", label: "Monitoring", short: "Monitor", icon: Gauge },
-  { href: "/produksi", label: "Produksi P-2", short: "P-2", icon: Factory },
-  { href: "/distribusi", label: "Distribusi & Rit", short: "Distribusi", icon: Truck },
-  { href: "/pesanan", label: "Pesanan & Titipan", short: "Pesanan", icon: ClipboardList },
-  { href: "/integrasi", label: "Integrasi & Export", short: "Integrasi", icon: FileSpreadsheet },
+const PENERIMAAN_ITEMS = [
+  { href: "/penerimaan/material", label: "Material", icon: Boxes },
+  { href: "/penerimaan/suku-cadang", label: "Suku Cadang", icon: Wrench },
+  { href: "/penerimaan/bbm", label: "BBM", icon: Fuel },
 ] as const;
 
+type NavEntry =
+  | { kind: "link"; href: string; label: string; short: string; icon: typeof Gauge }
+  | { kind: "dropdown"; key: string; prefix: string; label: string; short: string; icon: typeof PackageCheck; children: typeof PENERIMAAN_ITEMS };
+
+const NAV: NavEntry[] = [
+  { kind: "link", href: "/", label: "Monitoring", short: "Monitor", icon: Gauge },
+  { kind: "link", href: "/produksi", label: "Produksi P2 dan BA", short: "P2 & BA", icon: Factory },
+  { kind: "link", href: "/distribusi", label: "Distribusi & Rit", short: "Distribusi", icon: Truck },
+  { kind: "link", href: "/pesanan", label: "KORAN", short: "KORAN", icon: ClipboardList },
+  { kind: "dropdown", key: "penerimaan", prefix: "/penerimaan", label: "PENDATANGAN & PENERIMAAN", short: "Penerimaan", icon: PackageCheck, children: PENERIMAAN_ITEMS },
+  { kind: "link", href: "/integrasi", label: "Integrasi & Export", short: "Integrasi", icon: FileSpreadsheet },
+];
+
 export const MODES: Record<DemoMode, { label: string; short: string; icon: typeof Layers; home: string; allowed: string[]; primary: string[]; desc: string }> = {
-  full: { label: "Semua Modul (Full System)", short: "Semua Modul", icon: Layers, home: "/", allowed: ["/", "/produksi", "/distribusi", "/pesanan", "/integrasi"], primary: [], desc: "Seluruh modul terbuka." },
-  p2: { label: "Lapangan: Operator P-2 (Mobile View)", short: "Operator P-2", icon: Smartphone, home: "/produksi", allowed: ["/produksi", "/"], primary: ["/produksi"], desc: "KKR / Koord. Jalur: input Form P-2 dari ponsel." },
-  dist: { label: "Lapangan: Tim Distribusi", short: "Tim Distribusi", icon: Users, home: "/distribusi", allowed: ["/distribusi", "/pesanan", "/"], primary: ["/distribusi"], desc: "Input ritase & cek stock aktif / titipan." },
-  exec: { label: "Eksekutif: Manajer & ADPROD", short: "Eksekutif", icon: Eye, home: "/", allowed: ["/", "/pesanan", "/integrasi", "/produksi"], primary: ["/", "/integrasi"], desc: "Monitoring, persetujuan P-2, ekspor & integrasi." },
+  full: { label: "Semua Modul (Full System)", short: "Semua Modul", icon: Layers, home: "/", allowed: ["/", "/produksi", "/distribusi", "/pesanan", "/penerimaan", "/integrasi"], primary: [], desc: "Seluruh modul terbuka." },
+  p2: { label: "Lapangan: Operator P-2 (Mobile View)", short: "Operator P-2", icon: Smartphone, home: "/produksi", allowed: ["/produksi", "/", "/penerimaan"], primary: ["/produksi"], desc: "KKR / Koord. Jalur: input Form P-2 dari ponsel." },
+  dist: { label: "Lapangan: Tim Distribusi", short: "Tim Distribusi", icon: Users, home: "/distribusi", allowed: ["/distribusi", "/pesanan", "/", "/penerimaan"], primary: ["/distribusi"], desc: "Input ritase & cek stock aktif / titipan." },
+  exec: { label: "Eksekutif: Manajer & ADPROD", short: "Eksekutif", icon: Eye, home: "/", allowed: ["/", "/pesanan", "/integrasi", "/produksi", "/penerimaan"], primary: ["/", "/integrasi"], desc: "Monitoring, persetujuan P-2, ekspor & integrasi." },
 };
 
 function ModeSwitcher() {
   const { mode, setMode } = useData();
   const router = useRouter();
   return (
-    <label className="relative flex items-center gap-2" title="Mode Tampilan Demo (perspektif peran)">
-      <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-muted lg:inline">Mode Tampilan Demo</span>
+    <label className="relative flex items-center gap-2" title="Mode Tampilan (perspektif peran)">
+      <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-muted lg:inline">Mode Tampilan</span>
       <select
-        aria-label="Mode Tampilan Demo"
+        aria-label="Mode Tampilan"
         value={mode}
         onChange={(e) => { const m = e.target.value as DemoMode; setMode(m); router.push(MODES[m].home); }}
         className="focus-ring min-h-[40px] max-w-[11.5rem] truncate rounded-md border border-line bg-surface py-1.5 pl-2.5 pr-7 text-xs font-semibold text-navy sm:max-w-none"
@@ -45,10 +56,26 @@ function ModeSwitcher() {
   );
 }
 
+function isFinePointer(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(pointer: fine)").matches;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { mode, snap, sheetsUrl, syncing, syncNow, refreshing, refresh } = useData();
   const [loggingOut, setLoggingOut] = React.useState(false);
+  const [penerimaanOpen, setPenerimaanOpen] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const hoverTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+  }, []);
 
   if (pathname === "/login") {
     return <>{children}</>;
@@ -65,21 +92,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const m = MODES[mode];
   const phone = mode === "p2";
-  const items = NAV;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const mobileItems = mode === "full" ? items : items.filter((i) => m.allowed.includes(i.href));
+  const mobileItems = mode === "full"
+    ? NAV
+    : NAV.filter((i) => m.allowed.includes(i.kind === "link" ? i.href : i.prefix));
+
+  const openSidebarDropdown = () => {
+    if (!isFinePointer()) return;
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    setPenerimaanOpen(true);
+  };
+
+  const closeSidebarDropdown = () => {
+    if (!isFinePointer()) return;
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setPenerimaanOpen(false), 150);
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
       {/* top bar */}
-      <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+      <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
         <div className="flex h-14 items-center justify-between gap-2 px-3 md:px-5">
           <Link href="/" prefetch={true} className="flex min-w-0 items-center gap-3">
-            <WikaLogo className="h-7 shrink-0 md:h-8" />
-            <span className="hidden h-6 w-px bg-line sm:block" />
-            <span className="num hidden whitespace-nowrap rounded bg-navy px-2 py-1 text-[10px] font-semibold tracking-wider text-white sm:inline-block">
-              PPB PASURUAN • PLANT 2F
-            </span>
+            <BrandLogo size="md" />
           </Link>
           <div className="flex items-center gap-1.5 md:gap-2">
             <button
@@ -116,7 +152,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ModeSwitcher />
             <span className="hidden h-6 w-px bg-line md:block" />
             <div className="hidden items-center gap-2 md:flex">
-              <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white" title={AUTH_USER.email}>
+              <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white" title={AUTH_USER.name}>
                 {AUTH_USER.initials}
               </span>
               <div className="hidden leading-tight 2xl:block">
@@ -139,7 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {mode !== "full" ? (
           <div className="flex items-center gap-2 border-t border-line bg-wika-soft px-3 py-1.5 text-[11px] text-wika-dark md:px-5">
             <Eye className="size-3.5 shrink-0" />
-            <span className="truncate"><b>{m.short}</b> — {m.desc} <span className="hidden sm:inline">Hak akses sebenarnya (RBAC) aktif di Fase 2.</span></span>
+            <span className="truncate"><b>{m.short}</b> — {m.desc}</span>
           </div>
         ) : null}
       </header>
@@ -147,27 +183,112 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-0 flex-1">
         {/* sidebar */}
         {!phone ? (
-          <aside className="no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 flex-col bg-navy px-3 py-4 md:flex">
+          <aside className="no-print sticky top-14 z-20 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-4 md:flex">
             <nav className="flex flex-1 flex-col gap-1">
-              {items.map((it) => {
+              {NAV.map((it) => {
+                if (it.kind === "dropdown") {
+                  const allowed = m.allowed.includes(it.prefix);
+                  const active = pathname.startsWith(it.prefix);
+                  const Icon = it.icon;
+                  const open = penerimaanOpen || active;
+                  return (
+                    <div
+                      key={it.key}
+                      className="relative"
+                      onMouseEnter={openSidebarDropdown}
+                      onMouseLeave={closeSidebarDropdown}
+                    >
+                      <button
+                        type="button"
+                        disabled={!allowed}
+                        onClick={() => setPenerimaanOpen((o) => !o)}
+                        className={cn(
+                          "group flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[13px] font-semibold transition-colors",
+                          active
+                            ? "bg-white/12 text-white"
+                            : allowed
+                              ? "text-slate-300 hover:bg-white/5 hover:text-white"
+                              : "cursor-not-allowed text-slate-500",
+                        )}
+                      >
+                        <Icon className="size-4 shrink-0" />
+                        <span className="flex-1 text-[12px] leading-tight tracking-wide">{it.label}</span>
+                        {!allowed ? (
+                          <Lock className="size-3.5 shrink-0" />
+                        ) : (
+                          <ChevronDown className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")} />
+                        )}
+                      </button>
+
+                      {/* Translucent Floating/Inline Dropdown Panel */}
+                      {allowed && penerimaanOpen ? (
+                        <div className="mt-1 overflow-hidden rounded-lg border border-white/25 bg-white/85 p-1.5 shadow-xl backdrop-blur-md slide-up">
+                          {it.children.map((sub) => {
+                            const SubIcon = sub.icon;
+                            const subActive = pathname === sub.href;
+                            return (
+                              <Link
+                                key={sub.href}
+                                href={sub.href}
+                                prefetch={true}
+                                onClick={() => setPenerimaanOpen(false)}
+                                className={cn(
+                                  "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
+                                  subActive
+                                    ? "bg-wika text-white shadow-sm"
+                                    : "text-navy hover:bg-wika-soft/90 hover:text-wika-dark",
+                                )}
+                              >
+                                <SubIcon className="size-3.5 shrink-0" />
+                                <span>{sub.label}</span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      ) : allowed && active ? (
+                        <div className="mt-1 space-y-0.5 pl-4">
+                          {it.children.map((sub) => {
+                            const SubIcon = sub.icon;
+                            const subActive = pathname === sub.href;
+                            return (
+                              <Link
+                                key={sub.href}
+                                href={sub.href}
+                                prefetch={true}
+                                className={cn(
+                                  "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                                  subActive ? "bg-wika text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
+                                )}
+                              >
+                                <SubIcon className="size-3.5 shrink-0" />
+                                <span>{sub.label}</span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                }
+
                 const allowed = m.allowed.includes(it.href);
                 const primary = m.primary.includes(it.href);
                 const Icon = it.icon;
                 const cls = cn(
-                  "group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors",
-                  isActive(it.href) ? "bg-white/10 text-white" : allowed ? "text-slate-300 hover:bg-white/5 hover:text-white" : "cursor-not-allowed text-slate-500",
+                  "group flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-semibold transition-colors",
+                  isActive(it.href) ? "bg-white/12 text-white" : allowed ? "text-slate-300 hover:bg-white/5 hover:text-white" : "cursor-not-allowed text-slate-500",
                 );
                 const inner = (
                   <>
-                    <Icon className={cn("size-4.5", primary && "text-sky-300")} />
-                    <span className="flex-1">{it.label}</span>
+                    <Icon className={cn("size-4 shrink-0", primary && "text-sky-300")} />
+                    <span className="flex-1 truncate">{it.label}</span>
                     {!allowed ? <Lock className="size-3.5" /> : primary ? <span className="size-1.5 rounded-full bg-sky-300" /> : null}
                   </>
                 );
                 return allowed ? (
                   <Link key={it.href} href={it.href} prefetch={true} className={cls} aria-current={isActive(it.href) ? "page" : undefined}>{inner}</Link>
                 ) : (
-                  <span key={it.href} className={cls} title="Di luar peran pada mode demo ini">{inner}</span>
+                  <span key={it.href} className={cls} title="Di luar peran pada mode tampilan ini">{inner}</span>
                 );
               })}
             </nav>
@@ -175,7 +296,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="mb-1 flex items-center gap-1.5 font-semibold text-slate-200">
                 <PackageSearch className="size-3.5" /> Penyimpanan
               </div>
-              <div className="num">{snap ? (snap.backend === "supabase" ? "Supabase PostgreSQL" : "Lokal (JSON) — demo") : "…"}</div>
+              <div className="num">{snap ? (snap.backend === "supabase" ? "Supabase PostgreSQL" : "Lokal (JSON)") : "…"}</div>
             </div>
           </aside>
         ) : null}
@@ -185,14 +306,56 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
+      {/* Mobile Penerimaan Translucent Sheet */}
+      {mobileMenuOpen ? (
+        <div className="no-print fixed inset-x-3 bottom-16 z-40 rounded-xl border border-slate-200/80 bg-white/85 p-2 shadow-2xl backdrop-blur-md slide-up md:hidden">
+          <div className="mb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-muted">Pendatangan &amp; Penerimaan</div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {PENERIMAAN_ITEMS.map((sub) => {
+              const SubIcon = sub.icon;
+              const subActive = pathname === sub.href;
+              return (
+                <Link
+                  key={sub.href}
+                  href={sub.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-xs font-semibold",
+                    subActive ? "border-wika bg-wika text-white" : "border-line bg-white/70 text-navy",
+                  )}
+                >
+                  <SubIcon className="size-4" />
+                  <span>{sub.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
       {/* mobile bottom nav */}
       <nav
-        className={cn("no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]", !phone && "md:hidden", phone && "mx-auto max-w-[480px]")}
+        className={cn("no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]", !phone && "md:hidden", phone && "mx-auto max-w-[480px]")}
         aria-label="Navigasi utama"
       >
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}>
           {mobileItems.map((it) => {
             const Icon = it.icon;
+            if (it.kind === "dropdown") {
+              const active = pathname.startsWith(it.prefix);
+              return (
+                <li key={it.key}>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen((o) => !o)}
+                    className={cn("flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 text-[10px] font-semibold", active || mobileMenuOpen ? "text-wika" : "text-muted")}
+                  >
+                    <Icon className="size-5" />
+                    {it.short}
+                  </button>
+                </li>
+              );
+            }
             const active = isActive(it.href);
             const primary = m.primary.includes(it.href);
             return (

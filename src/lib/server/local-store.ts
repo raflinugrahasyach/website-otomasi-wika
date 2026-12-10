@@ -5,7 +5,22 @@ import seedJson from "@/data/wika-pasuruan-seed.json";
 import type { Dataset, Settings } from "../types";
 import type { Change, State } from "../mutations";
 
-export const seedDataset = (): Dataset => JSON.parse(JSON.stringify(seedJson)) as Dataset;
+export const seedDataset = (): Dataset => {
+  const parsed = JSON.parse(JSON.stringify(seedJson)) as Partial<Dataset>;
+  return {
+    meta: parsed.meta!,
+    orders: parsed.orders ?? [],
+    order_items: parsed.order_items ?? [],
+    production_logs: parsed.production_logs ?? [],
+    distribution_logs: parsed.distribution_logs ?? [],
+    stock_titipan: parsed.stock_titipan ?? [],
+    inventory_items: parsed.inventory_items ?? [],
+    inventory_transactions: parsed.inventory_transactions ?? [],
+    audit_logs: parsed.audit_logs ?? [],
+    sync_logs: parsed.sync_logs ?? [],
+    proyek_berjalan: parsed.proyek_berjalan ?? [],
+  };
+};
 
 export const defaultSettings = (): Settings => ({
   auto_sync: true,
@@ -22,7 +37,15 @@ function readFromDisk(): State | null {
     if (!fs.existsSync(FILE)) return null;
     const parsed = JSON.parse(fs.readFileSync(FILE, "utf8")) as State;
     if (!parsed?.data?.orders) return null;
-    return { data: parsed.data, settings: { ...defaultSettings(), ...parsed.settings } };
+    const seed = seedDataset();
+    const data: Dataset = {
+      ...parsed.data,
+      inventory_items: parsed.data.inventory_items?.length ? parsed.data.inventory_items : seed.inventory_items,
+      inventory_transactions: parsed.data.inventory_transactions?.length ? parsed.data.inventory_transactions : seed.inventory_transactions,
+      audit_logs: parsed.data.audit_logs ?? [],
+      sync_logs: parsed.data.sync_logs ?? [],
+    };
+    return { data, settings: { ...defaultSettings(), ...parsed.settings } };
   } catch {
     return null;
   }
@@ -39,7 +62,7 @@ function writeToDisk(state: State) {
   }
 }
 
-/** Persistent local JSON store, seeded with the REAL parsed WIKA Pasuruan data on first run. */
+/** Persistent local JSON store, seeded with real parsed Plant 2F & MATGIS data on first run. */
 export const localStore = {
   name: "local" as const,
   async load(): Promise<State> {

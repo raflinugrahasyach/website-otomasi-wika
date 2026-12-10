@@ -1,12 +1,12 @@
 "use client";
 import * as React from "react";
 import {
-  CheckCircle2, CloudAlert, CloudCheck, ExternalLink, FileSpreadsheet, HelpCircle, Loader2, RefreshCw, RotateCcw, Save, Upload, XCircle,
+  CheckCircle2, CloudAlert, CloudCheck, ExternalLink, FileSpreadsheet, HelpCircle, History, Loader2, RefreshCw, RotateCcw, Save, Upload, XCircle,
 } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton, timeLabel } from "@/components/controls";
 import {
-  Badge, Button, Card, CardBody, CardHeader, CardTitle, Dialog, EmptyState, Field, Input, PageHeader, Switch,
+  Badge, Button, Card, CardBody, CardHeader, CardTitle, Dialog, EmptyState, Field, Input, PageHeader, Segmented, Switch,
 } from "@/components/ui/ui";
 import { fmtNum } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -26,7 +26,8 @@ export default function IntegrasiPage() {
   const [previewTab, setPreviewTab] = React.useState(0);
   const [setupOpen, setSetupOpen] = React.useState(false);
 
-  // Import Excel state
+  // Import Excel state (Upsert vs Append)
+  const [importMode, setImportMode] = React.useState<"upsert" | "append">("upsert");
   const [dragOver, setDragOver] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
   const [importResult, setImportResult] = React.useState<{ detected: string[]; summary: Record<string, number> } | null>(null);
@@ -66,13 +67,20 @@ export default function IntegrasiPage() {
     setImportResult(null);
     try {
       const fd = new FormData();
+      fd.append("mode", importMode);
+      fd.append("tanggal", snap?.meta.as_of ?? "2026-11-24");
       Array.from(files).forEach((f) => fd.append("files", f));
       const res = await fetch("/api/import/excel", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Gagal mengimpor Excel");
       setImportResult({ detected: json.detected ?? [], summary: json.summary ?? {} });
       await refresh();
-      toast("Impor Excel WIKA berhasil digabungkan ke database.", "ok");
+      toast(
+        importMode === "upsert"
+          ? "Batch Update / Upsert Excel berhasil diperbarui ke database."
+          : "Impor Excel berhasil ditambahkan ke database.",
+        "ok",
+      );
     } catch (e) {
       toast(e instanceof Error ? e.message : "Gagal mengimpor file", "err");
     } finally {
@@ -87,7 +95,7 @@ export default function IntegrasiPage() {
     <div className="space-y-4">
       <PageHeader
         title="Integrasi Google Sheets & Export Center"
-        subtitle="Sinkronisasi otomatis ke Google Sheets, unduh Excel (.xlsx) berformula hidup, dan impor batch workbook WIKA."
+        subtitle="Sinkronisasi otomatis 6 sheet ADPROD, ekspor Excel (.xlsx) berformula hidup, batch update/upsert Excel & audit perubahan."
         actions={
           <Button variant="outline" onClick={() => setSetupOpen(true)}>
             <HelpCircle className="size-4" /> Panduan Koneksi Live
@@ -111,7 +119,7 @@ export default function IntegrasiPage() {
             <div className="flex items-center justify-between gap-3 rounded-md border border-line bg-slate-50 px-3.5 py-3">
               <div>
                 <div className="text-sm font-bold text-navy">Auto-Sync on Every Save</div>
-                <div className="text-xs text-muted">Otomatis menyinkronkan ke Google Sheets (~2,5 detik setelah setiap input P-2, distribusi, atau SPPrB).</div>
+                <div className="text-xs text-muted">Otomatis menyinkronkan ke Google Sheets (~2,5 detik setelah setiap input/edit P2, distribusi, atau KORAN).</div>
               </div>
               <Switch
                 checked={autoSync}
@@ -135,7 +143,7 @@ export default function IntegrasiPage() {
               <div className="min-w-0">
                 <div className="font-bold text-navy">Live Google Sheets (6 Master Sheet ADPROD)</div>
                 <div className="text-[11px] text-muted">
-                  Hanya menyinkronkan: <b>PRACETAK</b>, <b>TP KOTAK</b>, <b>TP.BULAT</b>, <b>TL.2026</b>, <b>LAPORAN STOCK TITIPAN</b>, dan <b>PROYEK BERJALAN</b>.
+                  Menyinkronkan: <b>PRACETAK</b>, <b>TP KOTAK</b>, <b>TP.BULAT</b>, <b>TL.2026</b>, <b>LAPORAN STOCK TITIPAN</b>, dan <b>PROYEK BERJALAN</b>.
                 </div>
               </div>
               <Button asChild variant="outline" size="sm" className="border-ok/40 bg-surface text-ok hover:bg-ok-soft">
@@ -157,23 +165,39 @@ export default function IntegrasiPage() {
           </CardBody>
         </Card>
 
-        {/* Export & Import Center */}
+        {/* Export & Batch Upsert Import Center */}
         <Card className="lg:col-span-5">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><FileSpreadsheet className="size-4 text-wika" /> Export & Import Excel WIKA</CardTitle>
+            <CardTitle className="flex items-center gap-2"><FileSpreadsheet className="size-4 text-wika" /> Export &amp; Batch Update Excel</CardTitle>
           </CardHeader>
           <CardBody className="space-y-4">
             <div className="space-y-2">
               <div className="text-xs font-bold uppercase tracking-wide text-muted">1-Click Native Excel Export (.xlsx dengan formula)</div>
               <div className="grid gap-2">
                 <ExportButton type="master" label="Download Master Monitoring (.xlsx)" variant="navy" />
-                <ExportButton type="produksi" label="Download Rekap Produksi P-2 (.xlsx)" variant="primary" />
+                <ExportButton type="produksi" label="Download Rekap Produksi P2 & BA (.xlsx)" variant="primary" />
                 <ExportButton type="distribusi" label="Download Rekap Distribusi & Ritase (.xlsx)" variant="outline" />
+                <Button asChild variant="outline">
+                  <a href={`/api/export/excel?type=inventory&kategori=MATERIAL&tanggal=${snap?.meta.as_of ?? "2026-11-24"}`} download>
+                    <FileSpreadsheet className="size-4" /> Download Stok Material MATGIS (.xlsx)
+                  </a>
+                </Button>
               </div>
             </div>
 
-            <div className="border-t border-line pt-3">
-              <div className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Import Data dari Excel WIKA (.xlsx)</div>
+            <div className="space-y-2.5 border-t border-line pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wide text-muted">Batch Import / Update Excel (.xlsx)</span>
+                <Segmented<"upsert" | "append">
+                  value={importMode}
+                  onChange={setImportMode}
+                  options={[
+                    { value: "upsert", label: "Mode Update / Upsert" },
+                    { value: "append", label: "Tambah Baru" },
+                  ]}
+                />
+              </div>
+
               <div
                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                 onDragLeave={() => setDragOver(false)}
@@ -186,18 +210,18 @@ export default function IntegrasiPage() {
               >
                 {uploading ? <Loader2 className="size-6 animate-spin text-wika" /> : <Upload className="size-6 text-wika" />}
                 <div className="text-xs font-bold text-navy">{uploading ? "Memproses workbook…" : "Tarik & lepas file .xlsx atau klik untuk memilih"}</div>
-                <div className="text-[11px] text-muted">Mendukung MG ADPROD (PRACETAK/TP/TL/Titipan) & MG Rekap Distribusi Harian.</div>
+                <div className="text-[11px] text-muted">Mendukung Master ADPROD (MG), Rekap Distribusi Harian, dan MATGIS (sheet Update).</div>
                 <input ref={fileRef} type="file" accept=".xlsx" multiple className="hidden" onChange={(e) => uploadFiles(e.target.files)} />
               </div>
 
               {importResult ? (
                 <div className="mt-2 rounded-md border border-ok/30 bg-ok-soft p-2.5 text-xs text-ok">
-                  <div className="font-bold">Impor selesai:</div>
+                  <div className="font-bold">Impor selesai ({importMode === "upsert" ? "Update / Upsert" : "Tambah Baru"}):</div>
                   <ul className="mt-1 list-disc pl-4">
                     {importResult.detected.map((d, i) => <li key={i}>{d}</li>)}
                   </ul>
                   <div className="num mt-1 text-[11px]">
-                    Pesanan: {fmtNum(importResult.summary.orders)} · Item: {fmtNum(importResult.summary.items)} · Distribusi: {fmtNum(importResult.summary.distribusi)}
+                    Pesanan: {fmtNum(importResult.summary.orders ?? 0)} · Item: {fmtNum(importResult.summary.items ?? 0)} · Distribusi: {fmtNum(importResult.summary.distribusi ?? 0)} · Material: {fmtNum(importResult.summary.material ?? 0)}
                   </div>
                 </div>
               ) : null}
@@ -205,16 +229,16 @@ export default function IntegrasiPage() {
 
             {snap?.backend === "local" ? (
               <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-xs">
-                <span className="text-muted">Mode Demo Lokal (JSON)</span>
+                <span className="text-muted">Mode Lokal (JSON)</span>
                 <Button
                   variant="ghost" size="sm"
                   onClick={() => {
-                    if (confirm("Kembalikan data demo ke kondisi awal dari file Excel Pasuruan?")) {
-                      dispatch({ op: "resetDemo" }, "Data demo dikembalikan ke seed awal.");
+                    if (confirm("Kembalikan data lokal ke kondisi awal dari file seed Pasuruan & MATGIS?")) {
+                      dispatch({ op: "resetDemo" }, "Data dikembalikan ke seed awal.");
                     }
                   }}
                 >
-                  <RotateCcw className="size-3.5" /> Reset Data Demo
+                  <RotateCcw className="size-3.5" /> Reset Data Seed
                 </Button>
               </div>
             ) : null}
@@ -261,10 +285,46 @@ export default function IntegrasiPage() {
         </Card>
       ) : null}
 
+      {/* Audit Trail: Histori Perubahan Data Web */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><History className="size-4 text-wika" /> Riwayat Audit Perubahan Data (Web CRUD)</CardTitle>
+          <span className="num text-xs text-muted">{fmtNum(snap?.audit_logs?.length ?? 0)} aktivitas</span>
+        </CardHeader>
+        <div className="overflow-x-auto">
+          {!snap?.audit_logs?.length ? (
+            <EmptyState icon={<History className="size-8" />} title="Belum ada riwayat perubahan data" hint="Setiap penambahan, edit, atau penghapusan data dari web otomatis tercatat di sini." />
+          ) : (
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-line bg-slate-50 text-[11px] uppercase text-muted">
+                  <th className="px-3 py-2 text-left font-bold">Waktu</th>
+                  <th className="px-3 py-2 text-left font-bold">Modul</th>
+                  <th className="px-3 py-2 text-left font-bold">Aksi</th>
+                  <th className="px-3 py-2 text-left font-bold">Ringkasan Perubahan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {snap.audit_logs.slice(0, 50).map((a) => (
+                  <tr key={a.id} className="border-b border-line/60 hover:bg-hover">
+                    <td className="num whitespace-nowrap px-3 py-2 text-muted">{timeLabel(a.created_at)}</td>
+                    <td className="px-3 py-2 font-semibold text-navy">{a.modul}</td>
+                    <td className="px-3 py-2">
+                      <Badge tone={a.aksi === "CREATE" ? "green" : a.aksi === "UPDATE" ? "blue" : "red"}>{a.aksi}</Badge>
+                    </td>
+                    <td className="px-3 py-2 text-ink">{a.ringkasan}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </Card>
+
       {/* Live Sync History Log */}
       <Card>
         <CardHeader>
-          <CardTitle>Riwayat Sinkronisasi & Export</CardTitle>
+          <CardTitle>Riwayat Sinkronisasi &amp; Export</CardTitle>
           <span className="num text-xs text-muted">{fmtNum(snap?.sync_logs.length ?? 0)} catatan</span>
         </CardHeader>
         <div className="overflow-x-auto">
@@ -316,15 +376,15 @@ export default function IntegrasiPage() {
       >
         <div className="space-y-4 text-xs">
           <div>
-            <div className="mb-1 font-bold text-navy">1. Supabase PostgreSQL (Database & Realtime)</div>
+            <div className="mb-1 font-bold text-navy">1. Supabase PostgreSQL (Database &amp; Realtime)</div>
             <pre className="num overflow-x-auto rounded-md bg-navy p-3 text-[11px] text-slate-100">{`NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 SUPABASE_SERVICE_ROLE_KEY=<service-role-key>`}</pre>
-            <p className="mt-1 text-muted">Jalankan <code>supabase/schema.sql</code> di Supabase SQL Editor, lalu jalankan <code>npm run seed:supabase</code>.</p>
+            <p className="mt-1 text-muted">Jalankan <code>supabase/schema.sql</code> dan <code>supabase/migration_v2_matgis.sql</code> di Supabase SQL Editor, lalu jalankan <code>npm run seed:supabase</code>.</p>
           </div>
           <div>
             <div className="mb-1 font-bold text-navy">2. Google Sheets Service Account (Auto-Sync)</div>
-            <pre className="num overflow-x-auto rounded-md bg-navy p-3 text-[11px] text-slate-100">{`GOOGLE_SERVICE_ACCOUNT_EMAIL=wika-sync@<project>.iam.gserviceaccount.com
+            <pre className="num overflow-x-auto rounded-md bg-navy p-3 text-[11px] text-slate-100">{`GOOGLE_SERVICE_ACCOUNT_EMAIL=sync-bot@<project>.iam.gserviceaccount.com
 GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n"
 GOOGLE_SPREADSHEET_ID=<spreadsheet-id>`}</pre>
             <p className="mt-1 text-muted">Bagikan (Share) Google Spreadsheet target ke alamat email Service Account dengan akses <b>Editor</b>.</p>

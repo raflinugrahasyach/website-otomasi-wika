@@ -1,16 +1,18 @@
 "use client";
 import * as React from "react";
-import { AlertTriangle, CheckCheck, Plus, Trash2, Truck } from "lucide-react";
+import { AlertTriangle, CalendarPlus, CheckCheck, Pencil, Plus, Save, Trash2, Truck } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton } from "@/components/controls";
 import {
-  Badge, Button, Card, CardBody, CardHeader, CardTitle, Combobox, EmptyState, Field, Input, NumInput, PageHeader, Segmented, Select, type ComboOption,
+  Badge, Button, Card, CardBody, CardHeader, CardTitle, Combobox, Dialog, EmptyState, Field, Input, NumInput, PageHeader, Segmented, Select, type ComboOption,
 } from "@/components/ui/ui";
 import { dayName, fmtDate, fmtNum } from "@/lib/format";
 import { distributionMatrix, MAX_RIT } from "@/lib/reports";
 import { weekDays, weekOf } from "@/lib/wika";
-import type { JenisStok } from "@/lib/types";
+import type { DistributionLog, JenisStok } from "@/lib/types";
 import { cn } from "@/lib/cn";
+
+const CUSTOM_DAYS_KEY = "pcp-dist-custom-days-v1";
 
 interface RitItem {
   key: string;
@@ -19,10 +21,16 @@ interface RitItem {
   nopol: string;
 }
 
-export default function DistribusiPage() {
-  const { snap, computed, dispatch, weekStart, toast } = useData();
-  const days = React.useMemo(() => weekDays(weekStart), [weekStart]);
+interface CustomDayEntry {
+  tanggal: string;
+  note?: string;
+}
 
+export default function DistribusiPage() {
+  const { snap, computed, dispatch, weekStart, setMinggu, toast } = useData();
+  const baseDays = React.useMemo(() => weekDays(weekStart), [weekStart]);
+
+  const [customDays, setCustomDays] = React.useState<CustomDayEntry[]>([]);
   const [tanggal, setTanggal] = React.useState("2026-11-19");
   const [orderId, setOrderId] = React.useState("");
   const [itemId, setItemId] = React.useState("");
@@ -35,11 +43,68 @@ export default function DistribusiPage() {
   ]);
   const [submitting, setSubmitting] = React.useState(false);
 
-  // Sync selected date if user switches week
-  React.useEffect(() => {
-    if (!days.includes(tanggal)) setTanggal(days[0]);
-  }, [days, tanggal]);
+  // Add New Day modal state (supports 2026 & 2027)
+  const [openAddDay, setOpenAddDay] = React.useState(false);
+  const [newDayDate, setNewDayDate] = React.useState("2026-11-26");
+  const [newDayNote, setNewDayNote] = React.useState("");
 
+  // Edit Historical Distribution Log modal state
+  const [editingLog, setEditingLog] = React.useState<DistributionLog | null>(null);
+  const [editTanggal, setEditTanggal] = React.useState("");
+  const [editJenis, setEditJenis] = React.useState<JenisStok>("AKTIF");
+  const [editRit, setEditRit] = React.useState("1");
+  const [editQty, setEditQty] = React.useState("1");
+  const [editBat, setEditBat] = React.useState("");
+  const [editNopol, setEditNopol] = React.useState("");
+  const [editKet, setEditKet] = React.useState("");
+  const [savingEdit, setSavingEdit] = React.useState(false);
+
+  // Restore saved custom days
+  React.useEffect(() => {
+    try {
+      const raw = localStorage.getItem(CUSTOM_DAYS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as CustomDayEntry[];
+        if (Array.isArray(parsed)) setCustomDays(parsed);
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  // Merge base week days + any days from distribution logs + user-added custom days
+  const visibleDays = React.useMemo(() => {
+    const map = new Map<string, string | undefined>();
+    for (const d of baseDays) map.set(d, undefined);
+    for (const c of customDays) map.set(c.tanggal, c.note);
+    return Array.from(map.entries())
+      .map(([d, note]) => ({ tanggal: d, note, isCustom: !baseDays.includes(d) }))
+      .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  }, [baseDays, customDays]);
+
+  React.useEffect(() => {
+    if (!visibleDays.some((x) => x.tanggal === tanggal) && visibleDays.length > 0) {
+      setTanggal(baseDays[0]);
+    }
+  }, [visibleDays, tanggal, baseDays]);
+
+  function handleAddNewDay(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newDayDate) return;
+    const w = weekOf(newDayDate);
+    setCustomDays((prev) => {
+      const filtered = prev.filter((x) => x.tanggal !== newDayDate);
+      const next = [...filtered, { tanggal: newDayDate, note: newDayNote.trim() || undefined }];
+      try { localStorage.setItem(CUSTOM_DAYS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+    setMinggu(w.minggu);
+    setTanggal(newDayDate);
+    setOpenAddDay(false);
+    setNewDayNote("");
+    toast(`Hari baru ${dayName(newDayDate)}, ${fmtDate(newDayDate)} (Minggu ${w.minggu}/${w.tahun}) ditambahkan.`, "ok");
+  }
+
+  const orderMap = React.useMemo(() => new Map((snap?.orders ?? []).map((o) => [o.id, o])), [snap]);
+  const itemMap = React.useMemo(() => new Map((snap?.order_items ?? []).map((i) => [i.id, i])), [snap]);
   const monMap = React.useMemo(() => new Map((computed?.rows ?? []).map((r) => [r.item.id, r])), [computed]);
 
   const orderOptions: ComboOption[] = React.useMemo(() => {
@@ -58,7 +123,6 @@ export default function DistribusiPage() {
     [snap, orderId],
   );
 
-  // Auto-select first item when order changes
   React.useEffect(() => {
     if (orderId && itemsForOrder.length > 0 && !itemsForOrder.some((i) => i.id === itemId)) {
       setItemId(itemsForOrder[0].id);
@@ -134,7 +198,6 @@ export default function DistribusiPage() {
     }
   }
 
-  // Daily Matrix View for selected date
   const matrix = React.useMemo(() => (snap ? distributionMatrix(snap, tanggal) : { groups: [], totalRit: 0, totalBatang: 0 }), [snap, tanggal]);
   const ritCols = React.useMemo(() => {
     let maxUsed = 12;
@@ -142,32 +205,102 @@ export default function DistribusiPage() {
     return Array.from({ length: Math.min(MAX_RIT, Math.max(12, maxUsed)) }, (_, i) => i + 1);
   }, [matrix]);
 
+  const dayLogs = React.useMemo(
+    () => (snap?.distribution_logs ?? []).filter((l) => l.tanggal === tanggal).sort((a, b) => a.nomor_rit - b.nomor_rit),
+    [snap, tanggal],
+  );
+
+  function openEditLog(l: DistributionLog) {
+    setEditingLog(l);
+    setEditTanggal(l.tanggal);
+    setEditJenis(l.jenis_stok);
+    setEditRit(String(l.nomor_rit));
+    setEditQty(String(l.qty_batang));
+    setEditBat(l.nomor_bat ?? "");
+    setEditNopol(l.no_polisi_truk ?? "");
+    setEditKet(l.keterangan ?? "");
+  }
+
+  async function handleSaveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingLog) return;
+    setSavingEdit(true);
+    const ok = await dispatch(
+      {
+        op: "updateDistributionLog",
+        id: editingLog.id,
+        patch: {
+          tanggal: editTanggal,
+          jenis_stok: editJenis,
+          nomor_rit: Math.max(1, Math.min(30, Number(editRit) || 1)),
+          qty_batang: Math.max(1, Number(editQty) || 1),
+          nomor_bat: editJenis === "TITIPAN" ? editBat.trim() || null : null,
+          no_polisi_truk: editNopol.trim().toUpperCase() || null,
+          keterangan: editKet.trim() || null,
+        },
+      },
+      "Riwayat ritase diperbarui & stok terkalkulasi ulang.",
+    );
+    setSavingEdit(false);
+    if (ok) setEditingLog(null);
+  }
+
+  const newDayWeekInfo = newDayDate ? weekOf(newDayDate) : null;
+
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Input Distribusi & Ritase Harian"
-        subtitle="Menggantikan file Excel MG 44.2026 (AKTIF & TITIPAN). Input ritase langsung memotong Stock Aktif / Titipan."
-        actions={<ExportButton type="distribusi" label="Export Rekap Distribusi (.xlsx)" />}
+        title="Distribusi & Ritase Harian"
+        subtitle="Input ritase harian (AKTIF & TITIPAN) yang langsung memotong Stock Aktif / Titipan dan tersinkron ke Google Sheets."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" onClick={() => setOpenAddDay(true)}>
+              <CalendarPlus className="size-4" /> + Tambah Hari Baru
+            </Button>
+            <ExportButton type="distribusi" label="Export Rekap Distribusi (.xlsx)" />
+          </div>
+        }
       />
 
-      {/* Date Pills (Thursday - Wednesday) + Daily Summary Banner */}
+      {/* Date Pills (Thursday - Wednesday + Custom Added Days) + Daily Summary Banner */}
       <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          {days.map((d) => {
-            const active = d === tanggal;
+          {visibleDays.map((d) => {
+            const active = d.tanggal === tanggal;
             return (
               <button
-                key={d} type="button" onClick={() => setTanggal(d)}
+                key={d.tanggal}
+                type="button"
+                onClick={() => {
+                  setTanggal(d.tanggal);
+                  const w = weekOf(d.tanggal);
+                  setMinggu(w.minggu);
+                }}
+                title={d.note || `${dayName(d.tanggal)}, ${fmtDate(d.tanggal)}`}
                 className={cn(
-                  "focus-ring touch-target flex shrink-0 flex-col items-center rounded-md border px-3 py-1.5 text-xs transition-colors",
-                  active ? "border-wika bg-wika text-white" : "border-line bg-surface text-ink hover:bg-hover",
+                  "focus-ring touch-target relative flex shrink-0 flex-col items-center rounded-md border px-3 py-1.5 text-xs transition-colors",
+                  active
+                    ? "border-wika bg-wika text-white"
+                    : d.isCustom
+                      ? "border-wika/40 bg-wika-soft/50 text-navy hover:bg-wika-soft"
+                      : "border-line bg-surface text-ink hover:bg-hover",
                 )}
               >
-                <span className="font-bold">{dayName(d).slice(0, 3)}</span>
-                <span className="num text-[11px] opacity-85">{d.slice(8)}/{d.slice(5, 7)}</span>
+                <span className="font-bold">{dayName(d.tanggal).slice(0, 3)}</span>
+                <span className="num text-[11px] opacity-90">{d.tanggal.slice(8)}/{d.tanggal.slice(5, 7)}</span>
+                {d.tanggal.slice(0, 4) !== "2026" ? (
+                  <span className="num text-[9px] opacity-80">{d.tanggal.slice(0, 4)}</span>
+                ) : null}
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setOpenAddDay(true)}
+            className="focus-ring touch-target flex shrink-0 items-center gap-1 rounded-md border border-dashed border-wika/60 bg-wika-soft/40 px-3 py-2 text-xs font-bold text-wika-dark hover:bg-wika-soft"
+          >
+            <Plus className="size-3.5" /> Hari Baru
+          </button>
         </div>
         <div className="flex flex-wrap items-center gap-3 rounded-md bg-navy px-4 py-2 text-white">
           <div className="flex items-center gap-2">
@@ -212,7 +345,6 @@ export default function DistribusiPage() {
               </Field>
             </div>
 
-            {/* Live Stock Availability Strip */}
             {itemId ? (
               <div className={cn(
                 "flex flex-wrap items-center justify-between gap-2 rounded-md border px-3.5 py-2.5 text-xs",
@@ -294,12 +426,12 @@ export default function DistribusiPage() {
         </CardBody>
       </Card>
 
-      {/* Daily Distribution Matrix View (Mirrors MG 44.2026) */}
+      {/* Daily Distribution Matrix View */}
       <Card>
         <CardHeader className="flex-wrap">
           <div>
             <CardTitle>Matriks Rekapitulasi Distribusi Harian — {dayName(tanggal)}, {fmtDate(tanggal)}</CardTitle>
-            <p className="mt-0.5 text-xs text-muted">Format matriks MG 44.2026: Pesanan &amp; Produk pada baris, Rit 1..{ritCols.length} pada kolom.</p>
+            <p className="mt-0.5 text-xs text-muted">Pesanan &amp; Produk pada baris, Rit 1..{ritCols.length} pada kolom.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="blue" className="num">{matrix.groups.length} pesanan aktif hari ini</Badge>
@@ -369,6 +501,173 @@ export default function DistribusiPage() {
           )}
         </div>
       </Card>
+
+      {/* Historical Distribution Log Table with Direct Edit & Delete */}
+      <Card>
+        <CardHeader className="flex-wrap">
+          <div>
+            <CardTitle>Riwayat Log Ritase ({dayName(tanggal)}, {fmtDate(tanggal)})</CardTitle>
+            <p className="mt-0.5 text-xs text-muted">Edit atau hapus log ritase secara langsung — Stock Aktif, Titipan, dan Google Sheets otomatis diperbarui.</p>
+          </div>
+          <Badge tone="outline" className="num">{fmtNum(dayLogs.length)} entri rit</Badge>
+        </CardHeader>
+        <div className="overflow-x-auto">
+          {dayLogs.length === 0 ? (
+            <EmptyState icon={<Truck className="size-7" />} title="Tidak ada log ritase pada tanggal ini" />
+          ) : (
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-line bg-slate-50 text-[11px] uppercase text-muted">
+                  <th className="px-3 py-2 text-center font-bold">Rit</th>
+                  <th className="px-3 py-2 text-left font-bold">Pesanan / Proyek</th>
+                  <th className="px-3 py-2 text-left font-bold">Type Produk</th>
+                  <th className="px-2 py-2 text-center font-bold">Stok</th>
+                  <th className="px-3 py-2 text-right font-bold">Qty (btg)</th>
+                  <th className="px-3 py-2 text-left font-bold">No. Pol / BAT</th>
+                  <th className="px-3 py-2 text-left font-bold">Keterangan</th>
+                  <th className="w-20 px-2 py-2 text-center font-bold">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dayLogs.map((l) => {
+                  const it = itemMap.get(l.order_item_id);
+                  const ord = it ? orderMap.get(it.order_id) : undefined;
+                  return (
+                    <tr key={l.id} className="border-b border-line/60 hover:bg-hover">
+                      <td className="num px-3 py-2 text-center font-bold text-navy">R{l.nomor_rit}</td>
+                      <td className="px-3 py-2">
+                        <div className="font-semibold text-ink">{ord?.pelanggan ?? "–"}</div>
+                        <div className="num text-[10px] text-muted">{ord?.no_npp ?? "–"} • {ord?.no_spprb || ""}</div>
+                      </td>
+                      <td className="num px-3 py-2 text-[11px] font-medium">{it?.type_produk ?? "–"}</td>
+                      <td className="px-2 py-2 text-center">
+                        <Badge tone={l.jenis_stok === "TITIPAN" ? "amber" : "green"}>{l.jenis_stok}</Badge>
+                      </td>
+                      <td className="num px-3 py-2 text-right font-bold text-navy">{fmtNum(l.qty_batang)}</td>
+                      <td className="num px-3 py-2 text-[11px] text-muted">
+                        {[l.no_polisi_truk, l.nomor_bat].filter(Boolean).join(" • ") || "–"}
+                      </td>
+                      <td className="px-3 py-2 text-[11px] text-muted">{l.keterangan ?? "–"}</td>
+                      <td className="px-2 py-2">
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditLog(l)}
+                            className="rounded p-1.5 text-muted hover:bg-wika-soft hover:text-wika-dark"
+                            title="Edit ritase"
+                            aria-label="Edit ritase"
+                          >
+                            <Pencil className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (confirm(`Hapus Rit #${l.nomor_rit} (${l.qty_batang} btg) tanggal ${fmtDate(l.tanggal)}?`)) {
+                                dispatch({ op: "deleteDistributionLogs", ids: [l.id] }, "Log ritase dihapus & stok diperbarui.");
+                              }
+                            }}
+                            className="rounded p-1.5 text-muted hover:bg-alert-soft hover:text-alert"
+                            title="Hapus ritase"
+                            aria-label="Hapus ritase"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </Card>
+
+      {/* Modal: + Tambah Hari Baru (2026 & 2027) */}
+      <Dialog
+        open={openAddDay}
+        onOpenChange={setOpenAddDay}
+        title="Tambah Hari Baru — Distribusi & Ritase"
+        description="Pilih tanggal (mendukung tahun 2026 & 2027) untuk membuka tab hari baru dan mencatat ritase truk."
+      >
+        <form onSubmit={handleAddNewDay} className="space-y-4">
+          <Field
+            label="Pilih Tanggal Pengiriman *"
+            hint={
+              newDayWeekInfo ? (
+                <span className="num font-semibold text-wika-dark">
+                  {dayName(newDayDate)}, {fmtDate(newDayDate)} • Otomatis masuk Minggu {newDayWeekInfo.minggu}/{newDayWeekInfo.tahun} (Siklus Kamis–Rabu)
+                </span>
+              ) : undefined
+            }
+          >
+            <Input
+              type="date"
+              min="2026-01-01"
+              max="2027-12-31"
+              value={newDayDate}
+              onChange={(e) => setNewDayDate(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Catatan Hari (opsional)">
+            <Input
+              value={newDayNote}
+              onChange={(e) => setNewDayNote(e.target.value)}
+              placeholder="Mis. Pengiriman proyek tol / lembur hari libur"
+            />
+          </Field>
+          <div className="flex justify-end gap-2 border-t border-line pt-3">
+            <Button type="button" variant="outline" onClick={() => setOpenAddDay(false)}>Batal</Button>
+            <Button type="submit"><CalendarPlus className="size-4" /> Buka Hari Baru</Button>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* Modal: Edit Historical Distribution Log */}
+      <Dialog
+        open={Boolean(editingLog)}
+        onOpenChange={(o) => !o && setEditingLog(null)}
+        title="Edit Log Distribusi & Ritase"
+        description="Koreksi data pengiriman harian langsung dari web."
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Tanggal">
+              <Input type="date" value={editTanggal} onChange={(e) => setEditTanggal(e.target.value)} required />
+            </Field>
+            <Field label="Jenis Stok">
+              <Select value={editJenis} onChange={(e) => setEditJenis(e.target.value as JenisStok)}>
+                <option value="AKTIF">STOK AKTIF</option>
+                <option value="TITIPAN">STOK TITIPAN</option>
+              </Select>
+            </Field>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="Nomor Rit">
+              <NumInput min={1} max={30} value={editRit} onChange={(e) => setEditRit(e.target.value)} required />
+            </Field>
+            <Field label="Qty Batang">
+              <NumInput min={1} value={editQty} onChange={(e) => setEditQty(e.target.value)} required />
+            </Field>
+            <Field label="No. Polisi Truk">
+              <Input value={editNopol} onChange={(e) => setEditNopol(e.target.value.toUpperCase())} className="num" placeholder="L 1234 AB" />
+            </Field>
+          </div>
+          {editJenis === "TITIPAN" ? (
+            <Field label="Nomor BAT">
+              <Input value={editBat} onChange={(e) => setEditBat(e.target.value)} className="num" placeholder="029/BAT/1E/11/2026" />
+            </Field>
+          ) : null}
+          <Field label="Keterangan">
+            <Input value={editKet} onChange={(e) => setEditKet(e.target.value)} placeholder="Catatan pengiriman…" />
+          </Field>
+          <div className="flex justify-end gap-2 border-t border-line pt-3">
+            <Button type="button" variant="outline" onClick={() => setEditingLog(null)}>Batal</Button>
+            <Button type="submit" disabled={savingEdit}><Save className="size-4" /> {savingEdit ? "Menyimpan…" : "Simpan Perubahan"}</Button>
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 }

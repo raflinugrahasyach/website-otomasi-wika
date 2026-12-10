@@ -111,7 +111,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const bump = () => { clearTimeout(timer); timer = setTimeout(() => refresh(), 500); };
     const ch = client.channel("wika-realtime");
-    for (const table of ["orders", "order_items", "production_logs", "distribution_logs", "stock_titipan", "sync_logs"]) {
+    for (const table of ["orders", "order_items", "production_logs", "distribution_logs", "stock_titipan", "inventory_items", "inventory_transactions", "audit_logs", "sync_logs"]) {
       ch.on("postgres_changes", { event: "*", schema: "public", table }, bump);
     }
     ch.subscribe();
@@ -127,7 +127,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       bc.current?.postMessage("changed");
       if (okMsg) toast(okMsg, "ok");
       // auto-sync is debounced server-side (~2.5s) -> refresh once afterwards to show the new sync log
-      if ((json as Snapshot).settings.auto_sync && m.op !== "updateSettings") setTimeout(() => refresh(), 3800);
+      const invOnly = ["createInventoryItem", "updateInventoryItem", "deleteInventoryItem", "addInventoryTransaction", "updateInventoryTransaction", "deleteInventoryTransaction", "mergeInventory"].includes(m.op);
+      if ((json as Snapshot).settings.auto_sync && m.op !== "updateSettings" && !invOnly) setTimeout(() => refresh(), 3800);
       return true;
     } catch (e) {
       toast(e instanceof Error ? e.message : "Gagal menyimpan", "err");

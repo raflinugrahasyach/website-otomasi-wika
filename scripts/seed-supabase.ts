@@ -18,7 +18,7 @@ const sb = createClient(url, key, { auth: { persistSession: false } });
 const seedPath = path.resolve(__dirname, "..", "src", "data", "wika-pasuruan-seed.json");
 const seed = JSON.parse(fs.readFileSync(seedPath, "utf8"));
 
-/** Exact column whitelist matching supabase/schema.sql (omits GENERATED ALWAYS column `selisih`). */
+/** Exact column whitelist matching supabase/schema.sql & migration_v2_matgis.sql. */
 const ALLOWED_COLUMNS: Record<string, readonly string[]> = {
   orders: [
     "id", "no_npp", "no_spprb", "pelanggan", "proyek", "wilayah_penjualan",
@@ -44,6 +44,17 @@ const ALLOWED_COLUMNS: Record<string, readonly string[]> = {
     "id", "order_item_id", "nomor_bat", "tanggal_bat", "qty_awal",
     "volume_m3", "nilai_rp", "created_at",
   ],
+  inventory_items: [
+    "id", "kategori", "kode_sd", "nama_item", "satuan", "stok_awal",
+    "harga_satuan", "created_at", "updated_at",
+  ],
+  inventory_transactions: [
+    "id", "item_id", "tanggal", "pendatangan", "pemakaian",
+    "jalur_pemakaian", "keterangan", "created_at",
+  ],
+  audit_logs: [
+    "id", "modul", "aksi", "ringkasan", "created_at",
+  ],
   sync_logs: [
     "id", "target", "status", "sheets_updated", "rows_synced", "message", "synced_at",
   ],
@@ -59,13 +70,19 @@ function sanitizeRow(table: string, row: Record<string, unknown>): Record<string
   return out;
 }
 
-async function upsertBatches(table: string, rows: Record<string, unknown>[]) {
+async function upsertBatches(table: string, rows: Record<string, unknown>[], optional = false) {
   if (!rows?.length) return;
   const clean = rows.map((r) => sanitizeRow(table, r));
   for (let i = 0; i < clean.length; i += 300) {
     const chunk = clean.slice(i, i + 300);
     const { error } = await sb.from(table).upsert(chunk);
-    if (error) throw new Error(`${table} batch ${i}: ${error.message}`);
+    if (error) {
+      if (optional) {
+        console.warn(`⚠ Lewati ${table}: ${error.message} (jalankan supabase/migration_v2_matgis.sql terlebih dahulu)`);
+        return;
+      }
+      throw new Error(`${table} batch ${i}: ${error.message}`);
+    }
   }
   console.log(`✔ ${table}: ${clean.length} rows`);
 }
@@ -76,6 +93,9 @@ async function main() {
   await upsertBatches("production_logs", seed.production_logs ?? []);
   await upsertBatches("distribution_logs", seed.distribution_logs ?? []);
   await upsertBatches("stock_titipan", seed.stock_titipan ?? []);
+  await upsertBatches("inventory_items", seed.inventory_items ?? [], true);
+  await upsertBatches("inventory_transactions", seed.inventory_transactions ?? [], true);
+  await upsertBatches("audit_logs", seed.audit_logs ?? [], true);
   await upsertBatches("sync_logs", seed.sync_logs ?? []);
   console.log("Done seeding Supabase.");
 }

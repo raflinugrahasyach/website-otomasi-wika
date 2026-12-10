@@ -37,6 +37,9 @@ export interface DataTableProps<T> {
   defaultSorting?: SortingState;
 }
 
+const EMPTY_FILTERS: ColumnFiltersState = [];
+const EMPTY_VISIBILITY: VisibilityState = {};
+
 export function DataTable<T>({
   columns, data, searchText, searchPlaceholder = "Cari…", columnFilters, columnVisibility, pageSize = 25, emptyText = "Tidak ada data",
   toolbar, maxHeight = "calc(100vh - 16rem)", getRowId, rowClassName, footer, defaultSorting,
@@ -52,7 +55,7 @@ export function DataTable<T>({
 
   const table = useReactTable({
     data, columns,
-    state: { sorting, globalFilter: q, columnFilters: columnFilters ?? [], columnVisibility: columnVisibility ?? {} },
+    state: { sorting, globalFilter: q, columnFilters: columnFilters ?? EMPTY_FILTERS, columnVisibility: columnVisibility ?? EMPTY_VISIBILITY },
     onSortingChange: setSorting,
     globalFilterFn,
     getRowId,

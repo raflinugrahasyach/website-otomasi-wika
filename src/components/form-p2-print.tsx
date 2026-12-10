@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { WikaLogo } from "@/components/shell/wika-logo";
+import { BrandLogo } from "@/components/shell/wika-logo";
 import { fmtDateNumeric, fmtNum, dayName } from "@/lib/format";
 import type { Order, OrderItem, ProductionLog } from "@/lib/types";
 
@@ -83,14 +83,10 @@ export function FormP2PrintSheet({ group }: { group: P2PrintGroup }) {
 
   return (
     <div className="bg-white text-ink text-[11px] leading-tight">
-      {/* Header matching scan0008.jpg.jpeg */}
+      {/* Header matching Form P-2 layout */}
       <div className="mb-3 flex items-center justify-between border-b-2 border-navy pb-2">
         <div className="flex items-center gap-3">
-          <WikaLogo className="h-7" />
-          <div className="text-[10px] leading-snug">
-            <div className="font-bold text-navy">PT. WIJAYA KARYA BETON Tbk</div>
-            <div className="font-semibold text-muted">PPB PASURUAN • PLANT 2F</div>
-          </div>
+          <BrandLogo size="sm" />
         </div>
         <div className="text-center">
           <div className="text-xs font-extrabold tracking-wide text-navy">P - 2</div>

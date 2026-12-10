@@ -475,7 +475,8 @@ export function buildDataset(opts: BuildOptions): { dataset: Dataset; report: st
       delete clean._dDays;
       return clean;
     }) as unknown as Dataset["order_items"],
-    production_logs: finalProd, distribution_logs: finalDist, stock_titipan: finalTit, sync_logs: [],
+    production_logs: finalProd, distribution_logs: finalDist, stock_titipan: finalTit,
+    inventory_items: [], inventory_transactions: [], audit_logs: [], sync_logs: [],
     proyek_berjalan: proyekBerjalan as unknown as Dataset["proyek_berjalan"],
   };
   return { dataset, report: [...report], extra: { orphans } };

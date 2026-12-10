@@ -1,6 +1,6 @@
 {
  "meta": {
-  "pabrik": "PPB Pasuruan",
+  "pabrik": "Plant 2F Pasuruan",
   "kode_pabrik": "2F",
   "minggu_ke": 44,
   "tahun": 2026,
@@ -11,6 +11,7 @@
   "sources": [
    "MG.44.26.SELASA. 24 - 11 - 2026.xlsx",
    "MG 44.2026 (AKTIF & TITIPAN ).xlsx",
+   "Salinan dari MATGIS (Material Strategis) (1).xlsx",
    "scan0008.jpg.jpeg"
   ]
  },
@@ -1821,16 +1822,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB5018AGHH",
-   "type_produk": "W.500.A.1000.L-18",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "W.500.A.1000.L-18"
   },
   {
    "id": "172dbd15-6b17-502e-adb3-1abc6bd228f7",
@@ -1844,16 +1836,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB4511BGZZ",
-   "type_produk": "W.450.B.1000.11",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "W.450.B.1000.11"
   },
   {
    "id": "c8c0e4e5-09a4-51d1-a324-2d0df31eb50e",
@@ -1867,16 +1850,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB4512BGZZ",
-   "type_produk": "W.450.B.1000.12",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "W.450.B.1000.12"
   },
   {
    "id": "6d9dfae7-af39-572c-a479-317b415d8201",
@@ -1890,16 +1864,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB6015AGZZ",
-   "type_produk": "W.600.A.1000.15",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "W.600.A.1000.15"
   },
   {
    "id": "2b999a2a-9822-54e7-ada8-39b1a9b7d4e5",
@@ -1913,16 +1878,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB4012BGZZ",
-   "type_produk": "W.400.B.1000.12 TIPE 1",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    20,
-    0
-   ]
+   "type_produk": "W.400.B.1000.12 TIPE 1"
   },
   {
    "id": "5000662b-0609-556c-acde-22bf5f75ca58",
@@ -1936,16 +1892,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB4012BGZZ",
-   "type_produk": "W.400.B.1000.12 TIPE 2",
-   "_dDays": [
-    10,
-    0,
-    0,
-    0,
-    0,
-    20,
-    0
-   ]
+   "type_produk": "W.400.B.1000.12 TIPE 2"
   },
   {
    "id": "a33fe1d3-93ae-5669-a327-37a835c90c52",
@@ -1959,16 +1906,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB4512BGZZ",
-   "type_produk": "W.450.B.1000.12 FIMALE",
-   "_dDays": [
-    16,
-    24,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "W.450.B.1000.12 FIMALE"
   },
   {
    "id": "5b4f8531-2ff3-5896-a75f-615328a37887",
@@ -1982,16 +1920,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB5016BGZZ",
-   "type_produk": "W.500.B.1000.16",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "W.500.B.1000.16"
   },
   {
    "id": "90e49bc5-920f-5fed-a6b3-b1b629f5e6e1",
@@ -2005,16 +1934,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB3512BGZZ",
-   "type_produk": "W.350.B.1000.12",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "W.350.B.1000.12"
   },
   {
    "id": "190de5d7-78f5-5259-a759-fe19a516faf7",
@@ -2028,16 +1948,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "EB4014AGHH",
-   "type_produk": "W.400.A.1000.L-14 K 700",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "W.400.A.1000.L-14 K 700"
   },
   {
    "id": "ee90d818-8d57-509f-a4b5-06ff7abc2980",
@@ -2051,16 +1962,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "FFDD120CL0",
-   "type_produk": "Cover U-Ditch 400L",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Cover U-Ditch 400L"
   },
   {
    "id": "73864063-2459-5d85-a97b-780f82ed94a1",
@@ -2074,16 +1976,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "FFFF120CL0",
-   "type_produk": "Cover U-Ditch 600L",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Cover U-Ditch 600L"
   },
   {
    "id": "88747e28-b0aa-5288-aa22-33b3b438e9b0",
@@ -2097,16 +1990,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "FFFH012C01",
-   "type_produk": "U-Ditch ; 35Mpa;600.800.1200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "U-Ditch ; 35Mpa;600.800.1200"
   },
   {
    "id": "389304c3-05e7-5ab1-a8d2-e64976e80864",
@@ -2120,16 +2004,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "FFDD012C01",
-   "type_produk": "U-Ditch ; 28Mpa;400.400.1200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "U-Ditch ; 28Mpa;400.400.1200"
   },
   {
    "id": "518f5df2-b048-5ece-a26a-8e7c3b470a36",
@@ -2143,16 +2018,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DFB165159E",
-   "type_produk": "Diafragma 165X159X15",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Diafragma 165X159X15"
   },
   {
    "id": "57d86738-3787-540c-a010-de29db9de556",
@@ -2166,16 +2032,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DAL4582GD0",
-   "type_produk": "PCI H-210 L-45,8 M (DAPED)",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "PCI H-210 L-45,8 M (DAPED)"
   },
   {
    "id": "056e000d-edb0-58a7-a708-bde359b6cfbb",
@@ -2189,16 +2046,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DGB120100C",
-   "type_produk": "Plat Deck 120X100X7",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Plat Deck 120X100X7"
   },
   {
    "id": "02f3be2d-f1bc-53f7-a4b1-18eafdb90028",
@@ -2212,16 +2060,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "FF74014EC1",
-   "type_produk": "Cover C1 35MPa; 140X740X1200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Cover C1 35MPa; 140X740X1200"
   },
   {
    "id": "3c6f48bf-6791-595d-a6cd-e0365ef47815",
@@ -2235,16 +2074,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "FFFH012C01",
-   "type_produk": "U-Ditch ; 35Mpa;600.800.1200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "U-Ditch ; 35Mpa;600.800.1200"
   },
   {
    "id": "3aa03def-fcf4-5c0e-ab57-04b7e115c853",
@@ -2258,16 +2088,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL69721FSA",
-   "type_produk": "Full Slab Pretension A; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Full Slab Pretension A; 50MPa"
   },
   {
    "id": "f66b4a0a-886c-56a5-a8bc-075805da7c4f",
@@ -2281,16 +2102,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL69721FSB",
-   "type_produk": "Full Slab Pretension B; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Full Slab Pretension B; 50MPa"
   },
   {
    "id": "05dcac36-d3db-56c4-adb3-065d9c09f264",
@@ -2304,16 +2116,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL69721FSC",
-   "type_produk": "Full Slab Pretension C; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Full Slab Pretension C; 50MPa"
   },
   {
    "id": "d8a553f3-6cf0-5779-aeb4-9531b99c3bc1",
@@ -2327,16 +2130,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL65021FSD",
-   "type_produk": "Full Slab Pretension D; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    0
-   ]
+   "type_produk": "Full Slab Pretension D; 50MPa"
   },
   {
    "id": "8d0e3cba-5dd7-5350-a031-3295b473bc82",
@@ -2350,16 +2144,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL65021FSE",
-   "type_produk": "Full Slab Pretension E; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    7,
-    7,
-    0
-   ]
+   "type_produk": "Full Slab Pretension E; 50MPa"
   },
   {
    "id": "e66e2ce4-e248-5f56-a0ed-0d2bade7cbe5",
@@ -2373,16 +2158,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL65021FSF",
-   "type_produk": "Full Slab Pretension F; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    0
-   ]
+   "type_produk": "Full Slab Pretension F; 50MPa"
   },
   {
    "id": "cb1d33d3-6942-59a3-a705-172a56e71f98",
@@ -2396,16 +2172,7 @@
    "keterangan": "71",
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL69721FSG",
-   "type_produk": "Full Slab Pretension G; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Full Slab Pretension G; 50MPa"
   },
   {
    "id": "a660dc3d-ac3e-5cb3-a34f-a306fe6b78a0",
@@ -2419,16 +2186,7 @@
    "keterangan": "36",
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL69721FSH",
-   "type_produk": "Full Slab Pretension H; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Full Slab Pretension H; 50MPa"
   },
   {
    "id": "d1e08a5e-4d32-5d7b-ad09-d2631275ed4c",
@@ -2442,16 +2200,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DL69721FSI",
-   "type_produk": "Full Slab Pretension I; 50MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Full Slab Pretension I; 50MPa"
   },
   {
    "id": "e76d776a-1126-5ae5-ae1e-a829773c8ee3",
@@ -2465,16 +2214,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DFB159165E",
-   "type_produk": "Diaf Tengah 165X159X15 K-500",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Diaf Tengah 165X159X15 K-500"
   },
   {
    "id": "132ae1e6-f918-5fc3-a991-3b80b32b49bd",
@@ -2488,16 +2228,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DFA119165E",
-   "type_produk": "Diaf Tepi 165X119X20 K-500",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Diaf Tepi 165X119X20 K-500"
   },
   {
    "id": "3a60e5ee-dd4e-5b00-af82-864466b9c1bc",
@@ -2511,16 +2242,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DAL4100E6A",
-   "type_produk": "PC I Posttension H-210;L41M TENGAH A",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "PC I Posttension H-210;L41M TENGAH A"
   },
   {
    "id": "4955f0c5-f338-5af4-a78c-3bc58ba9590e",
@@ -2534,16 +2256,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DGB100120C",
-   "type_produk": "Plat Deck 100X120X7cm",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Plat Deck 100X120X7cm"
   },
   {
    "id": "04990771-e941-5499-a7c7-9f7b70025f58",
@@ -2557,16 +2270,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DAE2060G6A",
-   "type_produk": "PCI Post H-125 ; L-20,6M K-700;TENGAH",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "PCI Post H-125 ; L-20,6M K-700;TENGAH"
   },
   {
    "id": "acbb95ea-72ea-5a48-ae5a-29f6243d9e37",
@@ -2580,16 +2284,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DFA119105E",
-   "type_produk": "DIAF TEPI 105x119x20 CM; K-350",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "DIAF TEPI 105x119x20 CM; K-350"
   },
   {
    "id": "7a063600-8128-53f0-adea-33aa5fe32529",
@@ -2603,16 +2298,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DFB137105E",
-   "type_produk": "DIAF; TENGAH; 105x137x15;K500",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "DIAF; TENGAH; 105x137x15;K500"
   },
   {
    "id": "0f41f2e2-3187-5545-a531-e5a5ca41ef80",
@@ -2626,16 +2312,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DGB100135C",
-   "type_produk": "Plat Deck 135x100x7",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Plat Deck 135x100x7"
   },
   {
    "id": "bd40043b-6130-52ed-ad69-95f157ab2d69",
@@ -2649,16 +2326,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "DAE2060H2A",
-   "type_produk": "PCI Post H-125 ; L-20,6M CTC-185",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "PCI Post H-125 ; L-20,6M CTC-185"
   },
   {
    "id": "b647b326-9e47-556b-ac08-a5eb9b9c5022",
@@ -2672,16 +2340,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "FFJJ012CL0",
-   "type_produk": "Cover U-Ditch UDC 1000L;K-350",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    168,
-    0
-   ]
+   "type_produk": "Cover U-Ditch UDC 1000L;K-350"
   },
   {
    "id": "3c213ff6-1cb1-5901-a8d7-ca4ac533a312",
@@ -2695,16 +2354,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "FFJJ012CZZ",
-   "type_produk": "U-Ditch 1000X1000X1200",
-   "_dDays": [
-    0,
-    42,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "U-Ditch 1000X1000X1200"
   },
   {
    "id": "3aef03de-2180-5c86-a07d-2c2beb813cd1",
@@ -2718,16 +2368,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "CA06700F00",
-   "type_produk": "BJKA WIKA-18 (N-67)",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "BJKA WIKA-18 (N-67)"
   },
   {
    "id": "3da7b41f-ffa6-50ec-ab53-689f7f22b3bd",
@@ -2741,16 +2382,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HA10210C3A",
-   "type_produk": "Jetty HS.3A; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty HS.3A; 28MPa"
   },
   {
    "id": "5c60533b-2861-5480-a581-ba48aec3df21",
@@ -2764,16 +2396,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HA10210CB3",
-   "type_produk": "Jetty HS.3; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty HS.3; 28MPa"
   },
   {
    "id": "2174a91c-a9e5-5146-a27c-3eb9d9787650",
@@ -2787,16 +2410,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HA60565CB1",
-   "type_produk": "Trestle Beam CB.1; 28MPa; 600.450.2650",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Trestle Beam CB.1; 28MPa; 600.450.2650"
   },
   {
    "id": "2c02942b-9553-595c-a682-16a425ee8693",
@@ -2810,16 +2424,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HA70562CB1",
-   "type_produk": "Jetty and Ramp Beam CB.1; 28MPa; 700.550.4625",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty and Ramp Beam CB.1; 28MPa; 700.550.4625"
   },
   {
    "id": "1ac7c744-cc00-5530-a91f-3044a20d0ee3",
@@ -2833,16 +2438,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HA70565CB1",
-   "type_produk": "Trestle Beam LB.1; 28MPa; 700.550.6650",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Trestle Beam LB.1; 28MPa; 700.550.6650"
   },
   {
    "id": "2ebdbef4-03f9-5cab-ad6c-97760745a163",
@@ -2856,16 +2452,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HA95110CBA",
-   "type_produk": "Jetty HS.1A; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty HS.1A; 28MPa"
   },
   {
    "id": "2b704d79-3b43-56f0-ab24-aa2dd80aeb00",
@@ -2879,16 +2466,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HA95610CB4",
-   "type_produk": "Jetty HS.4; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty HS.4; 28MPa"
   },
   {
    "id": "1daff21f-4e06-5e02-a44d-4487a5af04e7",
@@ -2902,16 +2480,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE10103CH5",
-   "type_produk": "Jetty HS.5; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty HS.5; 28MPa"
   },
   {
    "id": "64c5bd0d-b863-5671-a25d-d985dae19d8b",
@@ -2925,16 +2494,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE10951CH1",
-   "type_produk": "Jetty HS.1; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty HS.1; 28MPa"
   },
   {
    "id": "b5e1857e-dff3-5d36-a201-a4129d977a71",
@@ -2948,16 +2508,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE10951CH2",
-   "type_produk": "Jetty HS.2; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty HS.2; 28MPa"
   },
   {
    "id": "26b3f645-b55d-5382-a1e1-6f62526b80e0",
@@ -2971,16 +2522,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE20012CP2",
-   "type_produk": "Jetty and Ramp Slab PS.2; 28MPa; 1281.5300.200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty and Ramp Slab PS.2; 28MPa; 1281.5300.200"
   },
   {
    "id": "2ed88e4c-b2cc-5b6c-ad2b-aaf0dee03533",
@@ -2994,16 +2536,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE20013CP3",
-   "type_produk": "Jetty and Ramp Slab PS.3; 28MPa; 1356.5300.200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty and Ramp Slab PS.3; 28MPa; 1356.5300.200"
   },
   {
    "id": "c5a4e2a2-ba9a-5f13-a016-4bd81218b619",
@@ -3017,16 +2550,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE20017CP1",
-   "type_produk": "Jetty and Ramp Slab PS.1; 28MPa; 1767.4450.200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty and Ramp Slab PS.1; 28MPa; 1767.4450.200"
   },
   {
    "id": "db5206bf-2d02-54a3-adb2-902fda4f4c21",
@@ -3040,16 +2564,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE20183CH1",
-   "type_produk": "Trestle Slab PS.1; 28MPa; 1850.3300.200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Trestle Slab PS.1; 28MPa; 1850.3300.200"
   },
   {
    "id": "c01f0725-d912-5002-aca5-8ed597d3bb19",
@@ -3063,16 +2578,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE20183CH2",
-   "type_produk": "Trestle Slab PS.2; K-350; 1850.3300.200",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Trestle Slab PS.2; K-350; 1850.3300.200"
   },
   {
    "id": "5c7c6b35-b52f-5499-a94f-1b1f92b4384a",
@@ -3086,16 +2592,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE40060CP2",
-   "type_produk": "Jetty Beam LB.2; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty Beam LB.2; 28MPa"
   },
   {
    "id": "bf4c5608-b74d-53c4-a31d-8f9b4b65d406",
@@ -3109,16 +2606,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE40090CP4",
-   "type_produk": "Jetty Beam LB.4; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Jetty Beam LB.4; 28MPa"
   },
   {
    "id": "94551f48-f5ee-5c6a-af9c-0474a6b132a0",
@@ -3132,16 +2620,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE62705CH1",
-   "type_produk": "Trestle Beam LB.1A; 28MPa",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Trestle Beam LB.1A; 28MPa"
   },
   {
    "id": "01606db9-d129-590f-a945-f54ae5272fd2",
@@ -3155,16 +2634,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "HE85408CH1",
-   "type_produk": "Trestle HS.1; 28MPa; 400.1850.1850",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "Trestle HS.1; 28MPa; 400.1850.1850"
   },
   {
    "id": "330e95a9-eca1-5115-ad68-894471cf30c9",
@@ -3178,16 +2648,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BC41081E15",
-   "type_produk": "40.40.A.B.08.9,53.S.M.K10",
-   "_dDays": [
-    7,
-    4,
-    0,
-    0,
-    7,
-    7,
-    0
-   ]
+   "type_produk": "40.40.A.B.08.9,53.S.M.K10"
   },
   {
    "id": "7d34d921-88dc-5e7c-a41a-c37474aae745",
@@ -3201,16 +2662,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BC41101E15",
-   "type_produk": "40.40.A.B.10.9,53.S.M.K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.40.A.B.10.9,53.S.M.K10"
   },
   {
    "id": "5a118710-3868-588d-adfd-bdd7ab1aafc5",
@@ -3224,16 +2676,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BC44101E15",
-   "type_produk": "40.40.A.M.10.9,53.S.M.K10",
-   "_dDays": [
-    12,
-    6,
-    0,
-    0,
-    0,
-    12,
-    0
-   ]
+   "type_produk": "40.40.A.M.10.9,53.S.M.K10"
   },
   {
    "id": "61b9a297-0b11-5245-a229-af45be6d651c",
@@ -3247,16 +2690,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BC43061E15",
-   "type_produk": "40.40.A.U.06.9,53.S.M.K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.40.A.U.06.9,53.S.M.K10"
   },
   {
    "id": "6be76786-dcb4-5c4f-ab12-b6f57e385947",
@@ -3270,16 +2704,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BC43081E15",
-   "type_produk": "40.40.A.U.08.9,53.S.M.K10",
-   "_dDays": [
-    7,
-    2,
-    0,
-    0,
-    7,
-    21,
-    0
-   ]
+   "type_produk": "40.40.A.U.08.9,53.S.M.K10"
   },
   {
    "id": "041a0c61-cb9e-5dbe-a332-f0ed2268c453",
@@ -3293,16 +2718,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BC43101E15",
-   "type_produk": "40.40.A.U.10.9,53.S.M.K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.40.A.U.10.9,53.S.M.K10"
   },
   {
    "id": "1ff0c48d-0f65-54f3-a510-3640a7b64f5a",
@@ -3316,16 +2732,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA112PF15",
-   "type_produk": "100.B0.B.12.12,6B K 10",
-   "_dDays": [
-    1,
-    3,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.B0.B.12.12,6B K 10"
   },
   {
    "id": "0ad1057a-2b9e-5b8c-a3ac-9462008a7bc5",
@@ -3339,16 +2746,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA412PF15",
-   "type_produk": "100.B0.M.12.12,6B K 10",
-   "_dDays": [
-    2,
-    6,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.B0.M.12.12,6B K 10"
   },
   {
    "id": "8ae5968d-0a94-5fc2-af15-b4fc48a895e3",
@@ -3362,16 +2760,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA406QF15",
-   "type_produk": "100.C0.M.06.12,6B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.C0.M.06.12,6B K 10"
   },
   {
    "id": "2c6e1577-b44a-5ae8-ab8b-1328a19c70bc",
@@ -3385,16 +2774,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA410QF15",
-   "type_produk": "100.C0.M.10.12,6B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.C0.M.10.12,6B K 10"
   },
   {
    "id": "6602bc56-ee23-55e4-ab89-9f63266b33d6",
@@ -3408,16 +2788,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA412QF15",
-   "type_produk": "100.C0.M.12.12,6B K 10",
-   "_dDays": [
-    2,
-    6,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.C0.M.12.12,6B K 10"
   },
   {
    "id": "21e03104-eb57-5ad1-afab-39e7ae509280",
@@ -3431,16 +2802,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA309QF15",
-   "type_produk": "100.C0.U.09.12,6B K 10",
-   "_dDays": [
-    1,
-    3,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.C0.U.09.12,6B K 10"
   },
   {
    "id": "3cbd6acf-c7ad-58c7-afc8-a1e7b8ee9bbd",
@@ -3454,16 +2816,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA310QF15",
-   "type_produk": "100.C0.U.10.12,6B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.C0.U.10.12,6B K 10"
   },
   {
    "id": "c0d2769c-04d8-504b-a90f-ec413d14e0ab",
@@ -3477,16 +2830,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA112PF15",
-   "type_produk": "100.B0.B.12.12,6B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.B0.B.12.12,6B K 10"
   },
   {
    "id": "40118895-7e01-5fdb-aa9a-5010240adaf1",
@@ -3500,16 +2844,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA412PF15",
-   "type_produk": "100.B0.M.12.12,6B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.B0.M.12.12,6B K 10"
   },
   {
    "id": "d0ee7a08-5c65-572e-a459-57710664880b",
@@ -3523,16 +2858,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA410QF15",
-   "type_produk": "100.C0.M.10.12,6B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.C0.M.10.12,6B K 10"
   },
   {
    "id": "33f4e509-1d13-5d9c-af52-381c5e59d3f7",
@@ -3546,16 +2872,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA412QF15",
-   "type_produk": "100.C0.M.12.12,6B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.C0.M.12.12,6B K 10"
   },
   {
    "id": "d4f647d6-04ff-5031-acdc-3ba826e3ffef",
@@ -3569,16 +2886,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BAA305QF15",
-   "type_produk": "100.C0.U.05 12,6B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "100.C0.U.05 12,6B K 10"
   },
   {
    "id": "42efd3a0-31b8-5301-a81f-f3dbd429c901",
@@ -3592,16 +2900,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8412HF15",
-   "type_produk": "80.B0.M.12 10,7B K 10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.B0.M.12 10,7B K 10"
   },
   {
    "id": "5ed929a5-c800-5d03-a86c-af46e6cbcc9e",
@@ -3615,16 +2914,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8406QG15",
-   "type_produk": "80.C0.M.06.12,6B K10",
-   "_dDays": [
-    0,
-    2,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.M.06.12,6B K10"
   },
   {
    "id": "9bc9a7c8-1358-5668-a761-75ce285e6146",
@@ -3638,16 +2928,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8407QF15",
-   "type_produk": "80.C0.M.07.12,6B K10",
-   "_dDays": [
-    0,
-    4,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.M.07.12,6B K10"
   },
   {
    "id": "996170dc-47c3-5867-a358-51c23d58b4f2",
@@ -3661,16 +2942,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8408QF15",
-   "type_produk": "80.C0.M.08.12,6B K10",
-   "_dDays": [
-    0,
-    2,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.M.08.12,6B K10"
   },
   {
    "id": "465e1232-9c1f-5fde-a94f-8115eae6420e",
@@ -3684,16 +2956,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8312QF15",
-   "type_produk": "80.C0.U.12.12,6B K10 (Spiral 7mm)",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.U.12.12,6B K10 (Spiral 7mm)"
   },
   {
    "id": "2dc91882-aa07-5496-ab90-f380c16d5bb0",
@@ -3707,16 +2970,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6112GF15",
-   "type_produk": "60.B0.B.12.9.B.K10",
-   "_dDays": [
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.B0.B.12.9.B.K10"
   },
   {
    "id": "28b0ac2d-1655-5b46-a998-7cd035a385da",
@@ -3730,16 +2984,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6412GF15",
-   "type_produk": "60.B0.M.12.9.B.K10",
-   "_dDays": [
-    0,
-    2,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.B0.M.12.9.B.K10"
   },
   {
    "id": "8a390864-d3f9-533b-aeb4-68f21a60e815",
@@ -3753,16 +2998,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6408HF15",
-   "type_produk": "60.C0.M.08.9.B.K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.08.9.B.K10"
   },
   {
    "id": "b4a20d3f-adbb-50ca-a343-73576b46bcc8",
@@ -3776,16 +3012,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6410HF15",
-   "type_produk": "60.C0.M.10.9.B.K10",
-   "_dDays": [
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.10.9.B.K10"
   },
   {
    "id": "0af62b79-d0cf-5d47-a19d-fc847ead7f4f",
@@ -3799,16 +3026,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6411HF15",
-   "type_produk": "60.C0.M.11.9.B.K.10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.11.9.B.K.10"
   },
   {
    "id": "a2e29465-c599-509b-a681-e714ddcb0d5f",
@@ -3822,16 +3040,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6412HF15",
-   "type_produk": "60.C0.M.12.9.B.K.10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.12.9.B.K.10"
   },
   {
    "id": "19128ce1-0044-5d4d-ad46-61c7e0c0fe66",
@@ -3845,16 +3054,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6306HF13",
-   "type_produk": "60.C02.U.06.9.B.K8 Upper Khusus C2",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C02.U.06.9.B.K8 Upper Khusus C2"
   },
   {
    "id": "e0638d0e-7149-54c7-a4fa-9cd3fa70f106",
@@ -3868,16 +3068,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8112HF15",
-   "type_produk": "80.B0.B.12 10,7B K 10",
-   "_dDays": [
-    0,
-    4,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.B0.B.12 10,7B K 10"
   },
   {
    "id": "eea477c6-05ae-5360-a6de-19416e7b116b",
@@ -3891,16 +3082,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8412HF15",
-   "type_produk": "80.B0.M.12 10,7B K 10",
-   "_dDays": [
-    0,
-    8,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.B0.M.12 10,7B K 10"
   },
   {
    "id": "98fb1a1a-6f07-5a6a-a2a0-22eee66e613e",
@@ -3914,16 +3096,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8412QF15",
-   "type_produk": "80.C0.M.12 12,6B K 10",
-   "_dDays": [
-    0,
-    5,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.M.12 12,6B K 10"
   },
   {
    "id": "fdefa826-4d5d-5a31-a6ac-bbd9178a7bfb",
@@ -3937,16 +3110,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8307QF15",
-   "type_produk": "80.C0.U.07.12,6B K 10 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.U.07.12,6B K 10 ( Spiral 7 mm )"
   },
   {
    "id": "0118d228-25e1-5bb1-ab60-cc36f3ea06d2",
@@ -3960,16 +3124,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8309QF15",
-   "type_produk": "80.C0.U.09.12,6B K 10 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    2,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.U.09.12,6B K 10 ( Spiral 7 mm )"
   },
   {
    "id": "7c1e73b3-9092-58c4-a9fc-866553fee002",
@@ -3983,16 +3138,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8310QF15",
-   "type_produk": "80.CO.U.10.12,6B K 10 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.CO.U.10.12,6B K 10 ( Spiral 7 mm )"
   },
   {
    "id": "682d729c-dc4e-55b5-a1cf-f51b8b768172",
@@ -4006,16 +3152,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8311QF15",
-   "type_produk": "80.CO.U.11.12,6B K 10 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    2,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.CO.U.11.12,6B K 10 ( Spiral 7 mm )"
   },
   {
    "id": "243b7024-f051-55f0-aebe-0834723cdc7e",
@@ -4029,16 +3166,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8312QF15",
-   "type_produk": "80.C0.U.12.12,6B K 10 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.U.12.12,6B K 10 ( Spiral 7 mm )"
   },
   {
    "id": "e3c67b88-41fe-5510-aab8-43ef7b5d14f5",
@@ -4052,16 +3180,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8412QF15",
-   "type_produk": "80.C0.M.12.12,6B K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80.C0.M.12.12,6B K10"
   },
   {
    "id": "0496d18c-1264-5495-a51c-28685834e5d6",
@@ -4075,16 +3194,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6112GF15",
-   "type_produk": "60.B0.B.12.9.B K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.B0.B.12.9.B K10"
   },
   {
    "id": "0f5dca85-3a84-564e-a8bb-aadbaf496c79",
@@ -4098,16 +3208,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6412GF15",
-   "type_produk": "60.B0.M.12.9.B.K10",
-   "_dDays": [
-    0,
-    9,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.B0.M.12.9.B.K10"
   },
   {
    "id": "068784ff-2d37-5e82-a8f0-0cea693ca73c",
@@ -4121,16 +3222,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6408HF15",
-   "type_produk": "60.C0.M.08.9.B K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.08.9.B K10"
   },
   {
    "id": "7a13a5d0-0f02-5334-a2b4-62b1fec6e4dd",
@@ -4144,16 +3236,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6309HF13",
-   "type_produk": "60.C0.U.09.9,0.B K8 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.09.9,0.B K8 ( Spiral 7 mm )"
   },
   {
    "id": "d851f1f8-1921-5738-acfe-33376064bbdb",
@@ -4167,16 +3250,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6310HF13",
-   "type_produk": "60.C0.U.10.9.B K8 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.10.9.B K8 ( Spiral 7 mm )"
   },
   {
    "id": "0f12388f-f7f3-57b6-a3b6-3bf3ac43f264",
@@ -4190,16 +3264,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6311HF13",
-   "type_produk": "60.C0.U.11.9.B K8 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.11.9.B K8 ( Spiral 7 mm )"
   },
   {
    "id": "8fbf3813-4006-53c8-a488-38ced1030acd",
@@ -4213,16 +3278,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6308HF00",
-   "type_produk": "60.C0.U.08.9,0.B ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.08.9,0.B ( Spiral 7 mm )"
   },
   {
    "id": "879b5708-6936-5ba6-a64e-30d5a1241918",
@@ -4236,16 +3292,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6311HF13",
-   "type_produk": "60.C0.U.11.9.B K8 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    6,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.11.9.B K8 ( Spiral 7 mm )"
   },
   {
    "id": "2861f209-8512-596d-a9b1-3a72540ae9a9",
@@ -4259,16 +3306,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6112GF15",
-   "type_produk": "60.B0.B.12.9.B K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.B0.B.12.9.B K10"
   },
   {
    "id": "bc86e9a8-0d26-5aa1-a648-7ea1b338826a",
@@ -4282,16 +3320,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6412GF15",
-   "type_produk": "60.B0.M.12.9.B.K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.B0.M.12.9.B.K10"
   },
   {
    "id": "c0aa657d-3cc9-550c-ac3e-76828e45479f",
@@ -4305,16 +3334,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6408HF15",
-   "type_produk": "60.C0.M.08.9.B K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.08.9.B K10"
   },
   {
    "id": "388fa850-4fe3-5af3-ac3c-fa066c356a4b",
@@ -4328,16 +3348,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6410HF15",
-   "type_produk": "60.C0.M.10.9.B.K10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.10.9.B.K10"
   },
   {
    "id": "a9a29a61-1844-5b0a-a547-9d1a4f3afa3e",
@@ -4351,16 +3362,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6411HF15",
-   "type_produk": "60.C0.M.11.9.B.K.10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.11.9.B.K.10"
   },
   {
    "id": "a189a7b8-f369-57fe-af99-7d5048b614f1",
@@ -4374,16 +3376,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6412HF15",
-   "type_produk": "60.C0.M.12.9.B.K.10",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.M.12.9.B.K.10"
   },
   {
    "id": "cfb5351d-5b59-5e0a-ae2f-59016ba9a24a",
@@ -4397,16 +3390,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6309HF13",
-   "type_produk": "60.C0.U.09.9.B.K.8 (Spiral 7mm)",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.09.9.B.K.8 (Spiral 7mm)"
   },
   {
    "id": "3372eebc-29e3-57c2-a097-d4dcc2b0430a",
@@ -4420,16 +3404,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6306HF15",
-   "type_produk": "60.C0.U.06.9.B K8 ( Spiral 7 mm )",
-   "_dDays": [
-    0,
-    2,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.06.9.B K8 ( Spiral 7 mm )"
   },
   {
    "id": "5a3dbaba-bbbc-5c2f-acec-b8ae6f7be315",
@@ -4443,16 +3418,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6115AF00",
-   "type_produk": "60.A1.B.15.7.B",
-   "_dDays": [
-    8,
-    8,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A1.B.15.7.B"
   },
   {
    "id": "d2b72849-2cbc-5990-acd7-0115331d2362",
@@ -4466,16 +3432,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6315HF00",
-   "type_produk": "60.C0.U.15.9.B",
-   "_dDays": [
-    8,
-    8,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.15.9.B"
   },
   {
    "id": "33465b1b-9a60-545e-aac6-3e35665a244a",
@@ -4489,16 +3446,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6115AF00",
-   "type_produk": "60.A1.B.15.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A1.B.15.7.B"
   },
   {
    "id": "1cc329f5-84ba-5941-aa45-000097ab2de5",
@@ -4512,16 +3460,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6315HF00",
-   "type_produk": "60.C0.U.15.9.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.C0.U.15.9.B"
   },
   {
    "id": "e93add10-a560-5599-a47c-2c2dae05fdca",
@@ -4535,16 +3474,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF6112AF00",
-   "type_produk": "60.A1.B.12.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A1.B.12.7.1.B HSPD"
   },
   {
    "id": "a8fc07f5-be0d-50c6-a05a-e05deab0ff86",
@@ -4558,16 +3488,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF6410AF00",
-   "type_produk": "60.A1.M.10.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A1.M.10.7.1.B HSPD"
   },
   {
    "id": "9e99071e-3fd4-5071-aca6-cd7f9b1eca4e",
@@ -4581,16 +3502,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF6412AF00",
-   "type_produk": "60.A1.M.12.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A1.M.12.7.1.B HSPD"
   },
   {
    "id": "9d381d52-79f1-5b9e-a83b-517332e97796",
@@ -4604,16 +3516,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF6112AF00",
-   "type_produk": "60.A1.B.12.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A1.B.12.7.1.B HSPD"
   },
   {
    "id": "2e5a322f-68eb-5c20-a13b-fe73f6f2b48b",
@@ -4627,16 +3530,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF6410AF00",
-   "type_produk": "60.A1.M.10.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A1.M.10.7.1.B HSPD"
   },
   {
    "id": "15745b5c-ce1c-58b5-a57e-582c30ec4367",
@@ -4650,16 +3544,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF6412AF00",
-   "type_produk": "60.A1.M.12.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A1.M.12.7.1.B HSPD"
   },
   {
    "id": "70d99ef6-828c-5d6a-a053-497dc8663477",
@@ -4673,16 +3558,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5115DF00",
-   "type_produk": "50.A3.B.15.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A3.B.15.7.B"
   },
   {
    "id": "80073235-55e6-5d37-a710-76088ab7e224",
@@ -4696,16 +3572,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5410DF00",
-   "type_produk": "50.A3.M.10.7.B (Di kirim Ke ISNI)",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A3.M.10.7.B (Di kirim Ke ISNI)"
   },
   {
    "id": "130c9622-da68-5fc7-a319-5ce0dd4e9383",
@@ -4719,16 +3586,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5415DF00",
-   "type_produk": "50.A3.M.15.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A3.M.15.7.B"
   },
   {
    "id": "f134c64f-b6d5-5349-a1b7-cec33ebc6a68",
@@ -4742,16 +3600,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3112BF00",
-   "type_produk": "40.A2.B.12.7.B",
-   "_dDays": [
-    35,
-    0,
-    0,
-    0,
-    27,
-    62,
-    0
-   ]
+   "type_produk": "40.A2.B.12.7.B"
   },
   {
    "id": "521064cc-2f97-5347-a556-6a177105c6ae",
@@ -4765,16 +3614,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3312BF00",
-   "type_produk": "40.A2.U.12.7.B",
-   "_dDays": [
-    36,
-    0,
-    0,
-    0,
-    26,
-    63,
-    0
-   ]
+   "type_produk": "40.A2.U.12.7.B"
   },
   {
    "id": "feda8492-c963-5bb2-a02d-3578ae532198",
@@ -4788,16 +3628,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BB44128F07",
-   "type_produk": "45.45.C0.M.12.7.B.K.3.5",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "45.45.C0.M.12.7.B.K.3.5"
   },
   {
    "id": "523e3cd5-d34a-5626-aa78-acd1b8595843",
@@ -4811,16 +3642,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BB44138F07",
-   "type_produk": "45.45.C0.M.13.9.B K.3.5",
-   "_dDays": [
-    0,
-    20,
-    0,
-    0,
-    20,
-    10,
-    0
-   ]
+   "type_produk": "45.45.C0.M.13.9.B K.3.5"
   },
   {
    "id": "38ee2b5d-21f8-59cd-a56c-8b323b956530",
@@ -4834,16 +3656,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BB44158F07",
-   "type_produk": "45.45.C0.M.15.9.B.K.3.5",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "45.45.C0.M.15.9.B.K.3.5"
   },
   {
    "id": "274fe00c-90a6-565f-ab5e-df8a028bfc7c",
@@ -4857,16 +3670,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BB43138F07",
-   "type_produk": "45.45.C0.U.13.9.B.K.3.5",
-   "_dDays": [
-    0,
-    30,
-    0,
-    0,
-    30,
-    0,
-    0
-   ]
+   "type_produk": "45.45.C0.U.13.9.B.K.3.5"
   },
   {
    "id": "b96a647b-978c-5c6d-a298-8a8e757b9189",
@@ -4880,16 +3684,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BB4315BF07",
-   "type_produk": "45.45.C0.U.15.9.B.K.3.5",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "45.45.C0.U.15.9.B.K.3.5"
   },
   {
    "id": "44e73afb-52a4-5891-a045-32cc5565ccc1",
@@ -4903,16 +3698,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA1105BF07",
-   "type_produk": "30.A2.B.05.7,1.B.K3.5",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    35,
-    0,
-    0
-   ]
+   "type_produk": "30.A2.B.05.7,1.B.K3.5"
   },
   {
    "id": "8673a677-6cb6-5326-a1cc-0bd6d46ce5e6",
@@ -4926,16 +3712,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA1304BF07",
-   "type_produk": "30.A2.U.04.7,1.B.K3.5",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    35,
-    0,
-    0
-   ]
+   "type_produk": "30.A2.U.04.7,1.B.K3.5"
   },
   {
    "id": "e4a5ac78-b6a6-5ac9-abb1-02565d9b7748",
@@ -4949,16 +3726,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6312BF00",
-   "type_produk": "60.A2.U.12.7.1.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.A2.U.12.7.1.B"
   },
   {
    "id": "0ca9aacb-a999-517d-ae14-4e21dcbdc56d",
@@ -4972,16 +3740,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF3112BF00",
-   "type_produk": "40.A2.B.12.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A2.B.12.7.1.B HSPD"
   },
   {
    "id": "d1dc1616-8f65-55bc-a2b0-a5daba4d9825",
@@ -4995,16 +3754,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF3412BF00",
-   "type_produk": "40.A2.M.12.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A2.M.12.7.1.B HSPD"
   },
   {
    "id": "12aab2cd-5f78-5f9d-af98-5bec26f9ea54",
@@ -5018,16 +3768,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA1409BF00",
-   "type_produk": "30 A2 M 09 7 B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "30 A2 M 09 7 B"
   },
   {
    "id": "cf625f53-b769-5c5e-abee-09bbee3b8157",
@@ -5041,16 +3782,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA1208HF00",
-   "type_produk": "30.C0.S.08.9.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    38,
-    0,
-    0
-   ]
+   "type_produk": "30.C0.S.08.9.B"
   },
   {
    "id": "7eadae6f-b36e-5b0e-ae23-a4ff9ea540a5",
@@ -5064,16 +3796,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3112BF00",
-   "type_produk": "40.A2.B.12.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A2.B.12.7.B"
   },
   {
    "id": "c795deef-26c9-5928-ae1c-1e8ff601cc9d",
@@ -5087,16 +3810,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF3112BF00",
-   "type_produk": "40.A2.B.12.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A2.B.12.7.1.B HSPD"
   },
   {
    "id": "4d158e3b-99d6-5416-aa84-089909bdf0f4",
@@ -5110,16 +3824,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3110DH12",
-   "type_produk": "40.A3.B.10.7.B K7",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A3.B.10.7.B K7"
   },
   {
    "id": "a83d666c-ee87-537e-ae04-ae9479a7eeb4",
@@ -5133,16 +3838,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3112DH12",
-   "type_produk": "40.A3.B.12.7.B K7",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A3.B.12.7.B K7"
   },
   {
    "id": "83c2e900-3808-5c9a-a919-7611ca4098b5",
@@ -5156,16 +3852,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3405DH12",
-   "type_produk": "40.A3.M.05.7.B K7",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A3.M.05.7.B K7"
   },
   {
    "id": "ecfb8d41-2291-524d-a0ab-7bbf176cafee",
@@ -5179,16 +3866,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3407DH12",
-   "type_produk": "40.A3.M.07.7.B K7",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A3.M.07.7.B K7"
   },
   {
    "id": "386c15a2-41b6-57fc-a47e-9c3826b01ed3",
@@ -5202,16 +3880,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3307DH12",
-   "type_produk": "40.A3.U.07.7.B K7",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A3.U.07.7.B K7"
   },
   {
    "id": "ef48dcb2-02de-57aa-a56f-79726f7e0e9d",
@@ -5225,16 +3894,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BF3112BF00",
-   "type_produk": "40.A2.B.12.7.1.B HSPD",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    16,
-    0,
-    0
-   ]
+   "type_produk": "40.A2.B.12.7.1.B HSPD"
   },
   {
    "id": "94673a5a-4b66-51fb-a094-b51dea72c6fe",
@@ -5248,16 +3908,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5112BF00",
-   "type_produk": "50.A2.B.12.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A2.B.12.7.B"
   },
   {
    "id": "7f90bb42-85cd-503b-a4ce-c09c50542f2b",
@@ -5271,16 +3922,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5408BF00",
-   "type_produk": "50.A2.M.08.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A2.M.08.7.B"
   },
   {
    "id": "3ca6e1e8-882c-587b-a2cb-1fd46f92097a",
@@ -5294,16 +3936,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5412BF00",
-   "type_produk": "50.A2.M.12.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A2.M.12.7.B"
   },
   {
    "id": "ba1abcb3-ae85-5132-a3f3-226d400b6abe",
@@ -5317,16 +3950,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA6110GF00",
-   "type_produk": "60.B0.B.10.9.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "60.B0.B.10.9.B"
   },
   {
    "id": "87f1cd62-3f05-54d7-a62f-721d358b3c83",
@@ -5340,16 +3964,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3112DF00",
-   "type_produk": "40.A3.B.12.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A3.B.12.7.B"
   },
   {
    "id": "c57b1844-5c96-5422-a0a2-188add56f0b5",
@@ -5363,16 +3978,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA3409DF00",
-   "type_produk": "40.A3.M.09.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "40.A3.M.09.7.B"
   },
   {
    "id": "6735fec8-73d9-59e5-aa5c-aef79f891aee",
@@ -5386,16 +3992,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5110AF00",
-   "type_produk": "50.A1.B.10.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A1.B.10.7.B"
   },
   {
    "id": "99a90373-e71c-505a-a177-fcf1e085cfe3",
@@ -5409,16 +4006,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5310AF00",
-   "type_produk": "50.A1.U.10.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A1.U.10.7.B"
   },
   {
    "id": "163d5b58-089b-532d-a624-86750d69a2aa",
@@ -5432,16 +4020,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA5412AF00",
-   "type_produk": "50.A1.M.12.7.B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "50.A1.M.12.7.B"
   },
   {
    "id": "45472a8c-d9b1-573a-a96a-29bd8b5db1ad",
@@ -5455,16 +4034,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA1112BF00",
-   "type_produk": "30 A2 B 12 7 B",
-   "_dDays": [
-    18,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "30 A2 B 12 7 B"
   },
   {
    "id": "60643063-9904-5ad0-a9b7-f00839f75cd7",
@@ -5478,16 +4048,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA1406BF00",
-   "type_produk": "30 A2 M 06 7 B",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    14,
-    0,
-    0
-   ]
+   "type_produk": "30 A2 M 06 7 B"
   },
   {
    "id": "4ff9ab7d-4e6d-5f7d-a8a3-5c0e29a18f56",
@@ -5501,16 +4062,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA1412BF00",
-   "type_produk": "30 A2 M 12 7 B",
-   "_dDays": [
-    40,
-    0,
-    0,
-    0,
-    20,
-    0,
-    0
-   ]
+   "type_produk": "30 A2 M 12 7 B"
   },
   {
    "id": "abc6f515-c5f7-5728-a363-cae44054ff7f",
@@ -5524,16 +4076,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8115CF07",
-   "type_produk": "80 A2 B 15 9 B K3.5",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80 A2 B 15 9 B K3.5"
   },
   {
    "id": "ecc427f8-3f7f-5f0b-a6c2-9988c5d76af2",
@@ -5547,16 +4090,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "BA8415CF07",
-   "type_produk": "80 A2 M 15 9 B K3.5",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "80 A2 M 15 9 B K3.5"
   },
   {
    "id": "1f5bf9bb-d1d7-539d-af0d-1216a7e113c0",
@@ -5570,16 +4104,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "57df834b-96b3-5fa5-aa0d-d71e847c2eb6",
@@ -5593,16 +4118,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "68438549-05f3-5439-a62a-adb7bef78321",
@@ -5616,16 +4132,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "d3b4a6f1-45bc-5dd3-acc6-1226750e5927",
@@ -5639,16 +4146,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "e40eb305-041b-5ec0-a981-80d4f399cf55",
@@ -5662,16 +4160,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "5bf4c9d5-8381-5499-a485-cdbe7e23d9da",
@@ -5685,16 +4174,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "d9fab184-6a64-5739-a051-f2a321249a19",
@@ -5708,16 +4188,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA11C19ES1",
-   "type_produk": "11 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "11 - 200 - 190 E"
   },
   {
    "id": "fbfa1837-2c3b-5549-a027-d66a7127a703",
@@ -5731,16 +4202,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "3ee849a9-cccf-5233-a426-49ad9ad4ebf9",
@@ -5754,16 +4216,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "7ac67c4a-7b4c-58e2-afd2-1fe8fe946927",
@@ -5777,16 +4230,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA11C19ES1",
-   "type_produk": "11 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "11 - 200 - 190 E"
   },
   {
    "id": "cb942900-9117-5bf3-aa23-78105820ba08",
@@ -5800,16 +4244,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "9ad15dac-7f3c-59a9-a098-73e3cf0f4529",
@@ -5823,16 +4258,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    31,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "9e887707-dd6e-501f-a87d-3de59fc5919d",
@@ -5846,16 +4272,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    29,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "8e2dc37a-ea39-54ae-ab9f-efe183d59134",
@@ -5869,16 +4286,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "e6517f7a-1401-5496-a00c-63409a2b0cad",
@@ -5892,16 +4300,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "13371777-b77d-5ab0-a21a-c01112312ad1",
@@ -5915,16 +4314,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "4400776c-1d3f-51b2-a557-3d08b8446346",
@@ -5938,16 +4328,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "02b6a3ca-50a7-5852-a1fd-cfea66da7cec",
@@ -5961,16 +4342,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "0f553d52-e3ae-5b64-a362-faa440ad8089",
@@ -5984,16 +4356,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14119ES1",
-   "type_produk": "14 - 500 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    22,
-    0
-   ]
+   "type_produk": "14 - 500 - 190 E"
   },
   {
    "id": "43cdafb5-0bd8-5e35-a89a-45380dc50bbe",
@@ -6007,16 +4370,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA11C19ES1",
-   "type_produk": "11 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "11 - 200 - 190 E"
   },
   {
    "id": "29917fbf-bf03-5098-ae05-6f35f79227c3",
@@ -6030,16 +4384,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "622ae662-28bc-585f-a79d-60570ecfa554",
@@ -6053,16 +4398,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "777abeeb-766f-5cab-a4ab-b0a69f66fe6c",
@@ -6076,16 +4412,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    20,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "3af262d9-1cde-55bf-a89d-2a26856ed073",
@@ -6099,16 +4426,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "0e696478-aaff-5a73-a997-378943ceabff",
@@ -6122,16 +4440,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "f4bcf40a-ed97-594e-aaab-b413d80c113f",
@@ -6145,16 +4454,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    7,
-    0,
-    0,
-    0,
-    11,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "223c35f5-3f84-5bfd-ac9e-9afd9de53120",
@@ -6168,16 +4468,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA11F19ES1",
-   "type_produk": "11 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    3,
-    0
-   ]
+   "type_produk": "11 - 350 - 190 E"
   },
   {
    "id": "258ac7d2-7760-5f5a-ae41-d03467b83618",
@@ -6191,16 +4482,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    50,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "9bb8a972-46e7-5ce5-a4ae-fb230403d29d",
@@ -6214,16 +4496,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13119ES1",
-   "type_produk": "13 - 500 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    11,
-    0
-   ]
+   "type_produk": "13 - 500 - 190 E"
   },
   {
    "id": "a350a6ad-a78f-5fa1-af03-43d72acf64f0",
@@ -6237,16 +4510,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    10,
-    5,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "b9efd80f-78cc-5d95-ac58-3eeaab6e5a83",
@@ -6260,16 +4524,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    10,
-    10,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "3051d8a7-b9de-5f16-a536-9a7602d90adb",
@@ -6283,16 +4538,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "a8b4ee1a-69eb-5154-a9d4-304b540f36fe",
@@ -6306,16 +4552,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "82486779-829b-53c5-ad3d-75a25ce3c5ab",
@@ -6329,16 +4566,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "5c493b15-1604-579d-a336-22b8eab29882",
@@ -6352,16 +4580,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "955d9469-55da-58c0-ad28-bd8bd5c2c642",
@@ -6375,16 +4594,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "e0179431-d664-5094-a3c6-89eb83d1dd0e",
@@ -6398,16 +4608,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "d6887d7b-30fa-5dc3-a1ca-6b0da84d313f",
@@ -6421,16 +4622,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "7d82a608-0c8a-57c4-ab96-d0c9bd2dd477",
@@ -6444,16 +4636,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "747a691a-0425-553e-a458-047ae8911ac0",
@@ -6467,16 +4650,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "402b82c7-4326-5865-a9f3-50bfc497c973",
@@ -6490,16 +4664,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "e9938e50-22c8-516e-ae58-86c08c736a35",
@@ -6513,16 +4678,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "197fe6e5-e7a2-5d55-a0d7-a9e0c19907b5",
@@ -6536,16 +4692,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "5191ac4a-40e5-5534-a75f-f97b2654324b",
@@ -6559,16 +4706,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "57571c99-0df3-5343-a1c8-5763c581eeeb",
@@ -6582,16 +4720,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "3f2039d9-5db6-5657-ad4f-fb59f1c0695a",
@@ -6605,16 +4734,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA11C19ES1",
-   "type_produk": "11 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "11 - 200 - 190 E"
   },
   {
    "id": "7338d74c-77d0-549d-a7d2-91afa92e548a",
@@ -6628,16 +4748,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "568f768f-8306-5128-a427-f4ccc7397081",
@@ -6651,16 +4762,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "56a5c4b8-c812-5521-a99b-714886e6d281",
@@ -6674,16 +4776,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "ad9b8863-0619-5610-acf0-5df990f2bd3d",
@@ -6697,16 +4790,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "fbf4e25f-4ef0-586c-a6b0-b9f4b460c35f",
@@ -6720,16 +4804,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "ebfb65ef-5f13-5fed-ac51-f3deaaf2d70a",
@@ -6743,16 +4818,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "ff911b6c-8d76-52b7-a00b-6f182166d2b6",
@@ -6766,16 +4832,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "0405d58c-f203-53cf-a6a8-728e70d4a86b",
@@ -6789,16 +4846,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "d0ce2fd0-7c7e-5840-a10d-9bac49583125",
@@ -6812,16 +4860,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "baa28034-701e-59c1-a8d1-58c00b1a8da0",
@@ -6835,16 +4874,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "dbfae786-1247-5222-a943-bf0506654b03",
@@ -6858,16 +4888,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "6a7fed06-c181-5a3f-a831-41ee57a4730a",
@@ -6881,16 +4902,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "a432631d-fdcf-556a-a2e8-484e3c124727",
@@ -6904,16 +4916,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "8d44cece-cbf2-5e22-a742-dbd0f0cf8d07",
@@ -6927,16 +4930,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "df3e5f23-7c62-52fb-ac5f-fe2ff8a5c2fe",
@@ -6950,16 +4944,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "894cad22-a32d-5698-a6be-225ac21eada2",
@@ -6973,16 +4958,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "b50a6306-e2da-5046-a2d4-ab42a2cc2056",
@@ -6996,16 +4972,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "6ff614dd-6c5e-54e6-a6cb-18efdc9b5129",
@@ -7019,16 +4986,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "66be6886-c606-59ab-accc-f8d298162217",
@@ -7042,16 +5000,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "f8c87281-05bf-560c-a74f-559d5de8cb2a",
@@ -7065,16 +5014,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "7e60d7f8-baf9-5e08-a0f8-4c13c5fc881a",
@@ -7088,16 +5028,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "2d36e58d-8fbb-542d-af4a-93b8a2dc30ec",
@@ -7111,16 +5042,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "bd9c47dc-9fb8-5b32-a9b7-e691a1d721e2",
@@ -7134,16 +5056,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "e32d8bd1-85bb-5deb-a555-eaa7fdc9dc30",
@@ -7157,16 +5070,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "e9ee4f2a-d0f8-5366-a763-f72dfd348b2d",
@@ -7180,16 +5084,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "f1e968a2-07f1-57f7-a53b-5a1fa581b53e",
@@ -7203,16 +5098,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "09d5878d-31e7-5ccb-a726-fc7f8f25cdd9",
@@ -7226,16 +5112,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "1ab60605-91fe-57de-a0f5-f1150369bb03",
@@ -7249,16 +5126,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "2f6cec14-811d-51e9-a3d5-066bcf1f2296",
@@ -7272,16 +5140,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "52c5a8a5-e1c3-5839-adee-ecc4b40d4c31",
@@ -7295,16 +5154,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA13F19ES1",
-   "type_produk": "13 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "13 - 350 - 190 E"
   },
   {
    "id": "13c87ee9-1891-55df-ab7b-f300a1646ebc",
@@ -7318,16 +5168,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "e37ebd52-4caa-5950-aac2-01f00bfb5bf0",
@@ -7341,16 +5182,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "e474c8cd-5bef-5b21-ae5c-0aa10ceafa52",
@@ -7364,16 +5196,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "9f162c09-dc93-5e20-a388-4b457d1f3536",
@@ -7387,16 +5210,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "99353d6a-695e-5808-a52c-a9f7ae2e16fd",
@@ -7410,16 +5224,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "928c0c4d-1757-5a18-a9eb-1c129c7fa3d8",
@@ -7433,16 +5238,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "c69bd82f-de83-57ae-a945-0588bfa9ea40",
@@ -7456,16 +5252,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "71c9c2cd-bc49-52e0-a27e-4febd9a3cfcd",
@@ -7479,16 +5266,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "e41dfc44-082a-5ced-ac82-c8ac2764cfd9",
@@ -7502,16 +5280,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "2ef0a4e1-190f-5b08-acf5-9803751a9f43",
@@ -7525,16 +5294,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "fe9b1ed7-0dfb-52c6-aba1-d941b8606e06",
@@ -7548,16 +5308,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "d04c8c6e-ec8f-56b5-a312-4a12b0364718",
@@ -7571,16 +5322,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "26fd14c1-7379-5457-a26a-a9c1f1bd5c3f",
@@ -7594,16 +5336,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "292c38e9-afbc-52c8-a3a1-2b28ff62c076",
@@ -7617,16 +5350,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "e8537725-b4a2-5061-ada9-78ce88f9b93e",
@@ -7640,16 +5364,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "4b714da2-bed2-5c7e-ad7f-228b7d131e86",
@@ -7663,16 +5378,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "c15d5784-4575-5ee4-a0e6-e55e6b20022c",
@@ -7686,16 +5392,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    16,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "cc8510da-bc84-5c64-a284-4f5a24fad309",
@@ -7709,16 +5406,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "af28bb3b-2332-547c-aa47-c4e6831227ee",
@@ -7732,16 +5420,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "f9f7c6af-a25b-595a-aa14-614223de3f67",
@@ -7755,16 +5434,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "7d0e832f-e95c-5425-a164-006d6bb83fe8",
@@ -7778,16 +5448,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "d622a60e-648f-5403-a56d-961f77a2d032",
@@ -7801,16 +5462,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "7cbbb368-288b-5615-a5fc-ac6fc891ed06",
@@ -7824,16 +5476,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "d202cd5e-05fe-505f-a41b-665a066ba11c",
@@ -7847,16 +5490,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "257b89d1-af0d-54b7-a2ae-32f72ee6174d",
@@ -7870,16 +5504,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "29d12e07-2f64-585e-a411-7ac35c5f0e49",
@@ -7893,16 +5518,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "475ff4ec-66d0-5e8e-a130-98edc01e1561",
@@ -7916,16 +5532,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "1e82cf83-c43d-58af-a601-0d96e61a41eb",
@@ -7939,16 +5546,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "50635c47-e68e-5c11-ad96-a3bbf453a306",
@@ -7962,16 +5560,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "18f50977-bb47-5486-a17a-1f74dd201c0c",
@@ -7985,16 +5574,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "896af32b-5b1a-5621-afb1-20f15ad4fe5a",
@@ -8008,16 +5588,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "16d2504d-1cd1-554d-a4f3-153b63864126",
@@ -8031,16 +5602,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "8834c5e0-098d-5df5-abd7-b79d79c5f376",
@@ -8054,16 +5616,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "d00815a6-2af9-555b-ad56-d1e5159ee882",
@@ -8077,16 +5630,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "19404755-6696-54df-ab88-7b44e2d6b5f6",
@@ -8100,16 +5644,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA14F19ES1",
-   "type_produk": "14 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "14 - 350 - 190 E"
   },
   {
    "id": "9ca6e292-d8c3-5bc9-ac94-9ce8c2bed46c",
@@ -8123,16 +5658,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "698d545a-2f73-5e90-a05d-623535e1afec",
@@ -8146,16 +5672,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "68fdf383-9d13-542b-a840-69eca75d7760",
@@ -8169,16 +5686,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "7fef5d97-4ba0-5592-a7c0-1cb8752a9e92",
@@ -8192,16 +5700,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "3ee88619-4e7e-5e13-a196-f47756595d19",
@@ -8215,16 +5714,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "97894f33-eb05-5993-aa33-b0166113aa56",
@@ -8238,16 +5728,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    8,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "1fc032eb-aeff-506a-a00f-ef5aa06e3038",
@@ -8261,16 +5742,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    21,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "b530edcd-4149-5d33-a8a8-1bf90dc3e65c",
@@ -8284,16 +5756,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "552b9c73-b41d-520f-a4fd-b47768c46f18",
@@ -8307,16 +5770,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "9cb389b0-06fb-52e2-a6c8-500c899a5275",
@@ -8330,16 +5784,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    35,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "7d23f557-c701-504b-ac12-8f8518c031fa",
@@ -8353,16 +5798,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "6f7485c1-06fa-5057-ac25-a14cca4128bb",
@@ -8376,16 +5812,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "21047204-eb4d-508f-a2b1-24ac3b3debb2",
@@ -8399,16 +5826,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "c5fde1a5-ae0c-5c16-aaa4-eebca79329e5",
@@ -8422,16 +5840,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "8c6ebc03-f67d-5c25-a68b-e099121b02a2",
@@ -8445,16 +5854,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "81772cdc-7794-5018-a9a0-9287db146d17",
@@ -8468,16 +5868,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "878d541e-13c1-51d1-a18a-3514d6c4dc36",
@@ -8491,16 +5882,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "4fd5bffa-36cf-5de6-a115-705f5758410d",
@@ -8514,16 +5896,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA09C15ES1",
-   "type_produk": "09-200-157 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "09-200-157 E"
   },
   {
    "id": "a0109d6f-d0a2-57a1-a6c8-f0693017cfb4",
@@ -8537,16 +5910,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "c9c39ae8-cc46-5ec9-aa0f-61cf54096d43",
@@ -8560,16 +5924,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "c11a81c2-ad32-5305-ae71-cc8618d0784d",
@@ -8583,16 +5938,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12C19ES1",
-   "type_produk": "12 - 200 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 200 - 190 E"
   },
   {
    "id": "5b9fba03-c2e8-5cee-a296-7789868625df",
@@ -8606,16 +5952,7 @@
    "keterangan": null,
    "created_at": "2026-11-24T08:00:00.000Z",
    "kode_sumber_daya": "AA12F19ES1",
-   "type_produk": "12 - 350 - 190 E",
-   "_dDays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "type_produk": "12 - 350 - 190 E"
   },
   {
    "id": "ae3b4bf8-63ec-5ef4-a222-d40da5d895b7",
@@ -16744,6 +14081,1430 @@
    "created_at": "2026-11-24T08:00:00.000Z"
   }
  ],
+ "inventory_items": [
+  {
+   "id": "be533f5f-df22-5c6e-a191-d83b97d366d9",
+   "kategori": "MATERIAL",
+   "kode_sd": "121003",
+   "nama_item": "Pc Wire 7 mm",
+   "satuan": "Kg",
+   "stok_awal": 11920.07,
+   "harga_satuan": 14958.01,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "b053311e-b7ca-5202-aecf-d707e4b906ce",
+   "kategori": "MATERIAL",
+   "kode_sd": "121004",
+   "nama_item": "Pc Wire 9 mm",
+   "satuan": "Kg",
+   "stok_awal": 9041.27,
+   "harga_satuan": 15236,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "68bc00b6-14f3-5448-aaae-82a782f7c4bb",
+   "kategori": "MATERIAL",
+   "kode_sd": "122006",
+   "nama_item": "Kawat Spiral 3.2 mm",
+   "satuan": "Kg",
+   "stok_awal": 24248.29,
+   "harga_satuan": 12798.21,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "e65b9404-6fa5-57ad-a9f9-05b39e95546d",
+   "kategori": "MATERIAL",
+   "kode_sd": "122007",
+   "nama_item": "Kawat Spiral 4.0 mm",
+   "satuan": "Kg",
+   "stok_awal": 9542.54,
+   "harga_satuan": 12066.42,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f04ba4f5-5728-58f5-aec4-04dbc0f096c4",
+   "kategori": "MATERIAL",
+   "kode_sd": "122008",
+   "nama_item": "Kawat Spiral 5.0 mm",
+   "satuan": "Kg",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "1ed3a72d-6fe7-5319-a82c-05fada90080e",
+   "kategori": "MATERIAL",
+   "kode_sd": "122009",
+   "nama_item": "Kawat Spiral 6,0 mm",
+   "satuan": "Kg",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "b4fb2ecc-8a36-532d-a526-7dfe4abde7dc",
+   "kategori": "MATERIAL",
+   "kode_sd": "122013",
+   "nama_item": "Kawat Spiral 7.0 mm",
+   "satuan": "Kg",
+   "stok_awal": 71.2,
+   "harga_satuan": 12050,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "4f5e2043-ba74-5bd2-aa5e-a9d73ce366df",
+   "kategori": "MATERIAL",
+   "kode_sd": "123007",
+   "nama_item": "Wiremesh 8 mm",
+   "satuan": "Kg",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "476cd4af-8595-5b0e-a934-aa683bc9d1bb",
+   "kategori": "MATERIAL",
+   "kode_sd": "124001",
+   "nama_item": "Pc Strand 9.53 mm",
+   "satuan": "Kg",
+   "stok_awal": 45080.41,
+   "harga_satuan": 15100,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "373fcc06-c173-5fe5-ae38-7da6684646de",
+   "kategori": "MATERIAL",
+   "kode_sd": "124002",
+   "nama_item": "Pc Strand 12.7 mm",
+   "satuan": "Kg",
+   "stok_awal": 54061.62,
+   "harga_satuan": 15145.38,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "9a64915f-c409-5ebc-aa7a-f79233282d76",
+   "kategori": "MATERIAL",
+   "kode_sd": "124003",
+   "nama_item": "Pc Strand 15.2 mm",
+   "satuan": "Kg",
+   "stok_awal": 6132,
+   "harga_satuan": 15193.9,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "c90e0c27-80bf-5b0d-aa3b-f21fd49e6bb9",
+   "kategori": "MATERIAL",
+   "kode_sd": "130001",
+   "nama_item": "Pc Bar 7.1 mm",
+   "satuan": "Kg",
+   "stok_awal": 113308.9,
+   "harga_satuan": 13992.05,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "d0c5203d-7148-51ae-a714-7f7b84868873",
+   "kategori": "MATERIAL",
+   "kode_sd": "130002",
+   "nama_item": "Pc Bar 9.1 mm",
+   "satuan": "Kg",
+   "stok_awal": 81294.14,
+   "harga_satuan": 13642.47,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "3d796f09-0bf6-5b7a-a820-2d0c9765d78f",
+   "kategori": "MATERIAL",
+   "kode_sd": "130003",
+   "nama_item": "Pc Bar 10,7 mm",
+   "satuan": "Kg",
+   "stok_awal": 19097.86,
+   "harga_satuan": 14008.65,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "9b90e102-cd0b-56fd-a897-648a7e36641d",
+   "kategori": "MATERIAL",
+   "kode_sd": "130004",
+   "nama_item": "Pc Bar 12.6 mm",
+   "satuan": "Kg",
+   "stok_awal": 18603.77,
+   "harga_satuan": 14144.24,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "d337a068-4ddc-5df4-aff5-29e53fffb5f8",
+   "kategori": "MATERIAL",
+   "kode_sd": "125001",
+   "nama_item": "Besi Beton 6 mm",
+   "satuan": "Kg",
+   "stok_awal": 0.004,
+   "harga_satuan": 10000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "fe16d52c-3900-5e40-a14d-8e04efa27353",
+   "kategori": "MATERIAL",
+   "kode_sd": "125002",
+   "nama_item": "Besi Beton 8 mm",
+   "satuan": "Kg",
+   "stok_awal": 2837.22,
+   "harga_satuan": 10275.85,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "ca5ef169-51b3-5262-a0f9-b2ae7ba8ee07",
+   "kategori": "MATERIAL",
+   "kode_sd": "125003",
+   "nama_item": "Besi Beton 10 mm",
+   "satuan": "Kg",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "c3fafcd1-bd33-5c74-aee5-54f9ef22c8d4",
+   "kategori": "MATERIAL",
+   "kode_sd": "125005",
+   "nama_item": "Besi Beton 16 mm",
+   "satuan": "Kg",
+   "stok_awal": 11307.978,
+   "harga_satuan": 9900.17,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "9ceafd38-eaaa-57d7-a8b2-6182786af65f",
+   "kategori": "MATERIAL",
+   "kode_sd": "126001",
+   "nama_item": "Besi Ulir 10 mm",
+   "satuan": "Kg",
+   "stok_awal": 13124.648,
+   "harga_satuan": 8970.21,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "d6173554-6a0b-51e9-ac18-0e4efb549aa1",
+   "kategori": "MATERIAL",
+   "kode_sd": "126002",
+   "nama_item": "Besi Ulir 13 mm",
+   "satuan": "Kg",
+   "stok_awal": 47270.124,
+   "harga_satuan": 11250,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "498bf659-c341-5113-a047-9bd39b5a9b36",
+   "kategori": "MATERIAL",
+   "kode_sd": "126003",
+   "nama_item": "Besi Ulir 16 mm",
+   "satuan": "Kg",
+   "stok_awal": 769.407,
+   "harga_satuan": 9189.04,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "9ecdb73c-a64b-5ad0-adb9-4c01fe37dbd4",
+   "kategori": "MATERIAL",
+   "kode_sd": "126004",
+   "nama_item": "Besi Ulir 19 mm",
+   "satuan": "Kg",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "9774e629-a320-5a05-a2cd-fb32511c354c",
+   "kategori": "MATERIAL",
+   "kode_sd": "126005",
+   "nama_item": "Besi Ulir 22 mm",
+   "satuan": "Kg",
+   "stok_awal": 0.002,
+   "harga_satuan": 9150,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "1d35aa1b-c7ca-5da5-af55-420f4d0aae00",
+   "kategori": "MATERIAL",
+   "kode_sd": "126006",
+   "nama_item": "Besi Ulir 25 mm",
+   "satuan": "Kg",
+   "stok_awal": 58553.352,
+   "harga_satuan": 9500,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "39003985-597e-5619-a99a-648a5f913acf",
+   "kategori": "MATERIAL",
+   "kode_sd": "126007",
+   "nama_item": "Besi Ulir 29 mm",
+   "satuan": "Kg",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "28bfa432-d159-545b-a11d-8585d197e933",
+   "kategori": "MATERIAL",
+   "kode_sd": "126008",
+   "nama_item": "Besi Ulir 32 mm",
+   "satuan": "Kg",
+   "stok_awal": 6488.984,
+   "harga_satuan": 9516.93,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "ef97fa75-b3c7-5505-a572-76f8d2b636bc",
+   "kategori": "MATERIAL",
+   "kode_sd": "126039",
+   "nama_item": "Besi Ulir 8 mm",
+   "satuan": "Kg",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "15b95b01-8d27-50d9-a04d-3f22376a3ac6",
+   "kategori": "MATERIAL",
+   "kode_sd": "111001",
+   "nama_item": "Pasir",
+   "satuan": "m3",
+   "stok_awal": 3643.88,
+   "harga_satuan": 215692.55,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "fd037a44-512b-515e-a907-048834e7cc97",
+   "kategori": "MATERIAL",
+   "kode_sd": "112002",
+   "nama_item": "Split",
+   "satuan": "m3",
+   "stok_awal": 1925.784,
+   "harga_satuan": 238704.93,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "702087df-9334-5c3a-aa85-723ce3e44036",
+   "kategori": "MATERIAL",
+   "kode_sd": "132001",
+   "nama_item": "Semen",
+   "satuan": "m3",
+   "stok_awal": 481548.71,
+   "harga_satuan": 805,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "a66186da-b65a-53f3-a9f8-053bc28bb4e9",
+   "kategori": "MATERIAL",
+   "kode_sd": "127101",
+   "nama_item": "Plat Sambung 30 A2",
+   "satuan": "Bh",
+   "stok_awal": 23,
+   "harga_satuan": 126658.31,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "e53fabab-ef68-51a5-a39a-cbfa5fb2d570",
+   "kategori": "MATERIAL",
+   "kode_sd": "127101",
+   "nama_item": "Plat Sambung 30 A3",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 126658.31,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "59919726-177b-5d2f-acc3-5e3ad7e42fc7",
+   "kategori": "MATERIAL",
+   "kode_sd": "127101",
+   "nama_item": "Plat Sambung 30 BO",
+   "satuan": "Bh",
+   "stok_awal": 9,
+   "harga_satuan": 126658.31,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "b31a089d-5354-54bb-a44b-fc8ad3397f08",
+   "kategori": "MATERIAL",
+   "kode_sd": "127201",
+   "nama_item": "Plat Sambung 30 C0",
+   "satuan": "Bh",
+   "stok_awal": 4,
+   "harga_satuan": 126658.31,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "6e02dff4-0e79-5813-a6b5-0716d4200326",
+   "kategori": "MATERIAL",
+   "kode_sd": "127102",
+   "nama_item": "Plat Sambung 35 A1",
+   "satuan": "Bh",
+   "stok_awal": 25,
+   "harga_satuan": 159100,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "2f064fcd-76d3-5453-a328-7cc535f60529",
+   "kategori": "MATERIAL",
+   "kode_sd": "127203",
+   "nama_item": "Plat Sambung 35 A3 BARU",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 284044.21,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "848af07e-cf29-5f3a-a463-48f726e67fb2",
+   "kategori": "MATERIAL",
+   "kode_sd": "127102",
+   "nama_item": "Plat Sambung 35 CO",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 159100,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "76cec83f-3206-5456-a85b-0278a80d7107",
+   "kategori": "MATERIAL",
+   "kode_sd": "127102",
+   "nama_item": "Plat Sambung 35 BO",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 159100,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "5378bd1c-45d6-5504-a50e-6840ae6d308d",
+   "kategori": "MATERIAL",
+   "kode_sd": "127103",
+   "nama_item": "Plat Sambung 40 A3",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 212800,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "866946cf-8481-5c4a-af47-1fd039f1ddd2",
+   "kategori": "MATERIAL",
+   "kode_sd": "127203",
+   "nama_item": "Plat Sambung 40 CO",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 284044.21,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "c7a26151-b449-5477-adc5-2baaa84c5235",
+   "kategori": "MATERIAL",
+   "kode_sd": "127203",
+   "nama_item": "Plat Sambung 40 CO LAMA",
+   "satuan": "Bh",
+   "stok_awal": 2,
+   "harga_satuan": 284044.21,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "38aeafa3-67f5-5b0d-a9e5-c0bdddbc0c3d",
+   "kategori": "MATERIAL",
+   "kode_sd": "127103",
+   "nama_item": "Plat Sambung 40 BO",
+   "satuan": "Bh",
+   "stok_awal": 54,
+   "harga_satuan": 212800,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "ed574821-dcb1-575b-a339-208dbbd587e9",
+   "kategori": "MATERIAL",
+   "kode_sd": "127104",
+   "nama_item": "Plat Sambung 45 A1",
+   "satuan": "Bh",
+   "stok_awal": 140,
+   "harga_satuan": 265756.13,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "65c7204a-652c-5a47-a021-38e9fdbdee6a",
+   "kategori": "MATERIAL",
+   "kode_sd": "127104",
+   "nama_item": "Plat Sambung 45 A1 LAMA",
+   "satuan": "Bh",
+   "stok_awal": 13,
+   "harga_satuan": 265756.13,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "27452c66-3c66-5efd-a03d-ff13a8fbe82c",
+   "kategori": "MATERIAL",
+   "kode_sd": "127104",
+   "nama_item": "Plat Sambung 45 A2 BARU",
+   "satuan": "Bh",
+   "stok_awal": 10,
+   "harga_satuan": 265756.13,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f70af8c3-9aaf-5058-ada2-678880803175",
+   "kategori": "MATERIAL",
+   "kode_sd": "127104",
+   "nama_item": "Plat Sambung 45 B0",
+   "satuan": "Bh",
+   "stok_awal": 65,
+   "harga_satuan": 265756.13,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "793111ad-d6ed-5997-ae06-49a34f6f6791",
+   "kategori": "MATERIAL",
+   "kode_sd": "127204",
+   "nama_item": "Plat Sambung 45 CO",
+   "satuan": "Bh",
+   "stok_awal": 211,
+   "harga_satuan": 318497.72,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "9171bd63-05e4-585a-a940-0a68ce9078ba",
+   "kategori": "MATERIAL",
+   "kode_sd": "127105",
+   "nama_item": "Plat Sambung 50 A1",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 314846.97,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "40465537-7927-52e1-a1d6-a001c4332950",
+   "kategori": "MATERIAL",
+   "kode_sd": "127105",
+   "nama_item": "Plat Sambung 50 A2 BARU",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 314846.97,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "2fe18a6b-0bad-525f-ab7a-a95af466d873",
+   "kategori": "MATERIAL",
+   "kode_sd": "127105",
+   "nama_item": "Plat Sambung 50 A2 LAMA",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 314846.97,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "4e6aa7e3-daa9-5973-a4eb-3e17412d4e78",
+   "kategori": "MATERIAL",
+   "kode_sd": "127105",
+   "nama_item": "Plat Sambung 50 A3",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 314846.97,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "fcdff707-59d7-5d54-ae20-5e4d3f987a42",
+   "kategori": "MATERIAL",
+   "kode_sd": "127205",
+   "nama_item": "Plat Sambung 50 CO",
+   "satuan": "Bh",
+   "stok_awal": 192,
+   "harga_satuan": 388168.84,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "a0e26817-61ac-50fd-acf6-9bd9d6ea3f3a",
+   "kategori": "MATERIAL",
+   "kode_sd": "127105",
+   "nama_item": "Plat Sambung 50 BO",
+   "satuan": "Bh",
+   "stok_awal": 169,
+   "harga_satuan": 314846.97,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "ac3b5ce5-30a6-5f5f-a4b6-a8e6a98d4bcf",
+   "kategori": "MATERIAL",
+   "kode_sd": "127106",
+   "nama_item": "Plat Sambung 60 A1",
+   "satuan": "Bh",
+   "stok_awal": 25,
+   "harga_satuan": 401900,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "379b869c-fa83-570a-a96f-91742426b88c",
+   "kategori": "MATERIAL",
+   "kode_sd": "127106",
+   "nama_item": "Plat Sambung 60 A2",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 401900,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "aa2920a1-912e-507c-aaf3-76d6238bd6e8",
+   "kategori": "MATERIAL",
+   "kode_sd": "127106",
+   "nama_item": "Plat Sambung 60 A3",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 401900,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "a643e6fa-fb80-5f70-a323-d5a141645036",
+   "kategori": "MATERIAL",
+   "kode_sd": "127206",
+   "nama_item": "Plat Sambung 60 CO",
+   "satuan": "Bh",
+   "stok_awal": 76,
+   "harga_satuan": 514955.62,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "70243591-60fe-5339-a63a-8f68ded7a44d",
+   "kategori": "MATERIAL",
+   "kode_sd": "127206",
+   "nama_item": "Plat Sambung 60 CO LAMA",
+   "satuan": "Bh",
+   "stok_awal": 19,
+   "harga_satuan": 514955.62,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "3c0ce524-0984-5e45-a4f3-66a7ef965987",
+   "kategori": "MATERIAL",
+   "kode_sd": "127206",
+   "nama_item": "Plat Sambung 60 BO",
+   "satuan": "Bh",
+   "stok_awal": 116,
+   "harga_satuan": 514955.62,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "28dbbc8a-621e-5c26-a864-efa051311dcb",
+   "kategori": "MATERIAL",
+   "kode_sd": "127208",
+   "nama_item": "Plat Sambung 80 A1",
+   "satuan": "Bh",
+   "stok_awal": 4,
+   "harga_satuan": 1410000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "19ceb452-984f-5c5b-a28f-f43ca8672a0f",
+   "kategori": "MATERIAL",
+   "kode_sd": "127306",
+   "nama_item": "Plat Sambung 80 BO",
+   "satuan": "Bh",
+   "stok_awal": 190,
+   "harga_satuan": 1637497.3,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "81269b1b-39a9-56a5-ae37-82b8ca4f662c",
+   "kategori": "MATERIAL",
+   "kode_sd": "127311",
+   "nama_item": "Plat Sambung 80 CO",
+   "satuan": "Bh",
+   "stok_awal": 85,
+   "harga_satuan": 1624900,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "622af5a6-c9d4-571e-ab83-2d3beb777591",
+   "kategori": "MATERIAL",
+   "kode_sd": "127318",
+   "nama_item": "Plat Sambung 100 A2",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 2376536.53,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "76a0c1c1-4484-50ed-a872-3a6dc75f5d96",
+   "kategori": "MATERIAL",
+   "kode_sd": "127318",
+   "nama_item": "Plat Sambung 100 C0",
+   "satuan": "Bh",
+   "stok_awal": 94,
+   "harga_satuan": 2376536.53,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "cf512124-ee67-55f1-a13c-a54418a5b05a",
+   "kategori": "MATERIAL",
+   "kode_sd": "127318",
+   "nama_item": "Plat Sambung 100 B0",
+   "satuan": "Bh",
+   "stok_awal": 17,
+   "harga_satuan": 2376536.53,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "ad37e5b3-0494-59de-a0f1-e9f8d205608d",
+   "kategori": "MATERIAL",
+   "kode_sd": "-",
+   "nama_item": "Plat Sambung 100 B0 JEBOL",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "03137153-9fa3-5db4-a5bd-e497ba9905d1",
+   "kategori": "MATERIAL",
+   "kode_sd": "144001",
+   "nama_item": "Selubung 30",
+   "satuan": "Bh",
+   "stok_awal": 129,
+   "harga_satuan": 25000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "9783e8d0-021f-5aae-ad89-83a4830893ad",
+   "kategori": "MATERIAL",
+   "kode_sd": "144002",
+   "nama_item": "Selubung 35",
+   "satuan": "Bh",
+   "stok_awal": 19,
+   "harga_satuan": 26695,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "050e75de-6738-5e28-a16f-849ab9910d61",
+   "kategori": "MATERIAL",
+   "kode_sd": "144003",
+   "nama_item": "Selubung 40",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 42000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "01c0d04c-8675-5393-aeba-b76f7a7ab9f4",
+   "kategori": "MATERIAL",
+   "kode_sd": "144004",
+   "nama_item": "Selubung 45",
+   "satuan": "Bh",
+   "stok_awal": 281,
+   "harga_satuan": 47000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "22a474f9-b46d-5ab3-a2cb-4bfa5f5ed97f",
+   "kategori": "MATERIAL",
+   "kode_sd": "144004",
+   "nama_item": "Selubung 45 LAMA",
+   "satuan": "Bh",
+   "stok_awal": 69,
+   "harga_satuan": 47000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "181b1663-b99d-53a3-ab3c-648675d08cb1",
+   "kategori": "MATERIAL",
+   "kode_sd": "144005",
+   "nama_item": "Selubung 50",
+   "satuan": "Bh",
+   "stok_awal": 208,
+   "harga_satuan": 52000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "75e0e4a8-3dcb-575a-aae0-0728ca8b612c",
+   "kategori": "MATERIAL",
+   "kode_sd": "144005",
+   "nama_item": "Selubung 50 LAMA",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": 52000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "6f455342-f0ea-52ce-a9fe-c3655c44af5e",
+   "kategori": "MATERIAL",
+   "kode_sd": "144006",
+   "nama_item": "Selubung 60",
+   "satuan": "Bh",
+   "stok_awal": 200,
+   "harga_satuan": 66781.22,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f3a3de7d-d3ff-5285-a9c5-693efb826c65",
+   "kategori": "MATERIAL",
+   "kode_sd": "-",
+   "nama_item": "MAMIRA 60",
+   "satuan": "Bh",
+   "stok_awal": 0,
+   "harga_satuan": null,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f9c8bc9a-a245-53a9-acad-8db9f54a12e2",
+   "kategori": "MATERIAL",
+   "kode_sd": "144008",
+   "nama_item": "Selubung 80",
+   "satuan": "Bh",
+   "stok_awal": 27,
+   "harga_satuan": 200000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "df1943d2-29b4-5405-add3-b472735303ed",
+   "kategori": "MATERIAL",
+   "kode_sd": "144010",
+   "nama_item": "Selubung 100",
+   "satuan": "Bh",
+   "stok_awal": 74,
+   "harga_satuan": 330000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f7753f88-c536-5415-ab71-d796922c5ebf",
+   "kategori": "SUKU_CADANG",
+   "kode_sd": "SC-6310",
+   "nama_item": "Bearing 6310 SKF (Spinning Machine)",
+   "satuan": "Pcs",
+   "stok_awal": 24,
+   "harga_satuan": 285000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "d9be198b-fa36-5157-a8b9-22574802840a",
+   "kategori": "SUKU_CADANG",
+   "kode_sd": "SC-VB72",
+   "nama_item": "V-Belt B-72 Mitsuboshi",
+   "satuan": "Pcs",
+   "stok_awal": 18,
+   "harga_satuan": 92000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "c086efc5-ca79-5de2-ac34-ef38c739ccf2",
+   "kategori": "SUKU_CADANG",
+   "kode_sd": "SC-SHJ1",
+   "nama_item": "Seal Hidrolik Jack Stressing 150T",
+   "satuan": "Set",
+   "stok_awal": 8,
+   "harga_satuan": 460000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "c1bd67c9-bbfe-5d64-a285-54b5fa6c7d41",
+   "kategori": "SUKU_CADANG",
+   "kode_sd": "SC-BM16",
+   "nama_item": "Baut Moulding M16 x 60 HTB 8.8",
+   "satuan": "Bh",
+   "stok_awal": 320,
+   "harga_satuan": 8500,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f49f3b5d-9945-54fd-a62a-0f247e98a34a",
+   "kategori": "SUKU_CADANG",
+   "kode_sd": "SC-KL26",
+   "nama_item": "Kawat Las RB-26 3.2 mm (Kobe Steel)",
+   "satuan": "Kg",
+   "stok_awal": 45,
+   "harga_satuan": 44000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "74280875-fa9b-5901-a888-2b507af0b735",
+   "kategori": "SUKU_CADANG",
+   "kode_sd": "SC-OH68",
+   "nama_item": "Oli Hidrolik ISO VG 68",
+   "satuan": "Liter",
+   "stok_awal": 180,
+   "harga_satuan": 48500,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "27147e62-f095-51d7-a488-bfbb49ae052d",
+   "kategori": "SUKU_CADANG",
+   "kode_sd": "SC-FL04",
+   "nama_item": "Filter Solar Racor R90P (Crane / Loader)",
+   "satuan": "Pcs",
+   "stok_awal": 6,
+   "harga_satuan": 215000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "29551ac8-30a1-51b4-af3d-2f8b8b022970",
+   "kategori": "BBM",
+   "kode_sd": "BBM-HSD",
+   "nama_item": "Solar Industri HSD / B35",
+   "satuan": "Liter",
+   "stok_awal": 4850,
+   "harga_satuan": 15200,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "30087157-ce20-5b04-a8e8-a28490138479",
+   "kategori": "BBM",
+   "kode_sd": "BBM-PTL",
+   "nama_item": "Pertalite Operasional Plant",
+   "satuan": "Liter",
+   "stok_awal": 240,
+   "harga_satuan": 10000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "203bdb7b-261b-55c4-a881-6301703dd3a1",
+   "kategori": "BBM",
+   "kode_sd": "BBM-O15",
+   "nama_item": "Oli Mesin Diesel SAE 15W-40",
+   "satuan": "Liter",
+   "stok_awal": 165,
+   "harga_satuan": 56000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "e8ed1226-5916-50db-afdf-1932a8b7291a",
+   "kategori": "BBM",
+   "kode_sd": "BBM-GRS",
+   "nama_item": "Grease Industrial NLGI-2 (High Temp)",
+   "satuan": "Kg",
+   "stok_awal": 68,
+   "harga_satuan": 64000,
+   "created_at": "2026-11-24T08:00:00.000Z",
+   "updated_at": "2026-11-24T08:00:00.000Z"
+  }
+ ],
+ "inventory_transactions": [
+  {
+   "id": "cdd355af-b602-5112-a2de-aa27684fe2ae",
+   "item_id": "be533f5f-df22-5c6e-a191-d83b97d366d9",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 2103.37,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "11708fa4-3076-5111-a48f-828248f74878",
+   "item_id": "68bc00b6-14f3-5448-aaae-82a782f7c4bb",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 559.28,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "1aab8314-e35d-5c19-a00b-409117277e68",
+   "item_id": "e65b9404-6fa5-57ad-a9f9-05b39e95546d",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 2578.49,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "15b2bf7d-d9b4-5333-aaa9-e981743c59be",
+   "item_id": "f04ba4f5-5728-58f5-aec4-04dbc0f096c4",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 2833.2,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "78ed4b2c-a3df-55ea-a5cb-929648ebd86a",
+   "item_id": "476cd4af-8595-5b0e-a934-aa683bc9d1bb",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 1953.83,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "4dd246a0-60ff-5d9b-a3d5-1d2fdab7b45f",
+   "item_id": "373fcc06-c173-5fe5-ae38-7da6684646de",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 1230.91,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "a145e653-0411-5b61-a3d1-6e9c1f4b8b97",
+   "item_id": "c90e0c27-80bf-5b0d-aa3b-f21fd49e6bb9",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 6977.04,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "2ae3363b-0962-51d8-af75-727d675d5478",
+   "item_id": "d0c5203d-7148-51ae-a714-7f7b84868873",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 7864.62,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "6795c253-ffd4-55c4-acdf-a73079a994b5",
+   "item_id": "3d796f09-0bf6-5b7a-a820-2d0c9765d78f",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 2157.13,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "0173a04b-dd8a-5e03-aed1-8e5c54d2d1b1",
+   "item_id": "9b90e102-cd0b-56fd-a897-648a7e36641d",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 2504.573,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "88884f92-9ff4-5c91-a88d-204e1d12e8bd",
+   "item_id": "d337a068-4ddc-5df4-aff5-29e53fffb5f8",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 211.42,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "966113d6-2bd7-5d83-a9ea-735d701746b5",
+   "item_id": "fe16d52c-3900-5e40-a14d-8e04efa27353",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 326.95,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "0a6f72e3-2798-5d91-adf8-9c6afbf0e2ba",
+   "item_id": "c3fafcd1-bd33-5c74-aee5-54f9ef22c8d4",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 594.66,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "eb5f3c37-92ae-5624-a6ba-67335d6d07fe",
+   "item_id": "9ceafd38-eaaa-57d7-a8b2-6182786af65f",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 449.16,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "6b039f09-f2a3-599f-a663-19de3a597684",
+   "item_id": "d6173554-6a0b-51e9-ac18-0e4efb549aa1",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 2947.67,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "0101091b-aee8-5540-a801-a34ac6e3d0ab",
+   "item_id": "498bf659-c341-5113-a047-9bd39b5a9b36",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 217.66,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "c6b84901-ea93-5ca2-a9d0-46a26ff4764d",
+   "item_id": "1d35aa1b-c7ca-5da5-af55-420f4d0aae00",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 1863.59,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "1e004a8b-a2d9-5f4e-aeca-baa3e0308541",
+   "item_id": "15b95b01-8d27-50d9-a04d-3f22376a3ac6",
+   "tanggal": "2026-11-24",
+   "pendatangan": 264.88,
+   "pemakaian": 193.02,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "6b43cdc1-2d21-504d-a5d8-492d3592a796",
+   "item_id": "fd037a44-512b-515e-a907-048834e7cc97",
+   "tanggal": "2026-11-24",
+   "pendatangan": 164.39,
+   "pemakaian": 326.69,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f00d98a3-7f1a-5580-a99f-db77e26b00ce",
+   "item_id": "702087df-9334-5c3a-aa85-723ce3e44036",
+   "tanggal": "2026-11-24",
+   "pendatangan": 71860,
+   "pemakaian": 179410.47,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "ac5d9fff-658d-5fce-a156-c25892f3e09f",
+   "item_id": "a66186da-b65a-53f3-a9f8-053bc28bb4e9",
+   "tanggal": "2026-11-24",
+   "pendatangan": 70,
+   "pemakaian": 29,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "7c3fa0d7-eb6d-51e1-aadb-32480fdf99fb",
+   "item_id": "59919726-177b-5d2f-acc3-5e3ad7e42fc7",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 6,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "91ea0b0b-f988-5b10-af11-29b790214516",
+   "item_id": "38aeafa3-67f5-5b0d-a9e5-c0bdddbc0c3d",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 17,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "3052428d-13ec-5b39-a686-3b9ccda85e0d",
+   "item_id": "4e6aa7e3-daa9-5973-a4eb-3e17412d4e78",
+   "tanggal": "2026-11-24",
+   "pendatangan": 50,
+   "pemakaian": 50,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "b67583c6-c02f-5182-a341-9847279670ad",
+   "item_id": "fcdff707-59d7-5d54-ae20-5e4d3f987a42",
+   "tanggal": "2026-11-24",
+   "pendatangan": 75,
+   "pemakaian": 60,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "569a8c3c-b259-51e1-a83a-f1018e3d547d",
+   "item_id": "a0e26817-61ac-50fd-acf6-9bd9d6ea3f3a",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 52,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "5b821d9c-7b28-5b2f-ac43-e7e1fe972224",
+   "item_id": "3c0ce524-0984-5e45-a4f3-66a7ef965987",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 13,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "634481d4-ec0c-519c-a0ca-8d094b89d1ff",
+   "item_id": "19ceb452-984f-5c5b-a28f-f43ca8672a0f",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 16,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "9ec2426b-2381-5b96-a0bb-809e74caa427",
+   "item_id": "81269b1b-39a9-56a5-ae37-82b8ca4f662c",
+   "tanggal": "2026-11-24",
+   "pendatangan": 6,
+   "pemakaian": 12,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "c7a6977d-992f-525e-abd8-30642df5737d",
+   "item_id": "03137153-9fa3-5db4-a5bd-e497ba9905d1",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 5,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "ebcb5d34-1737-5202-a920-f21d30c2bfa5",
+   "item_id": "050e75de-6738-5e28-a16f-849ab9910d61",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 8,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "d4bb2589-2582-53ec-aee8-1797a4a7eb13",
+   "item_id": "181b1663-b99d-53a3-ab3c-648675d08cb1",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 18,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "955bf14c-a769-5fef-aeea-960e9c888246",
+   "item_id": "f9c8bc9a-a245-53a9-acad-8db9f54a12e2",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 4,
+   "jalur_pemakaian": "Produksi Plant 2F",
+   "keterangan": "Data harian MATGIS (Update)",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "b4a8f79b-12d8-5bce-a332-0f4ebe17a306",
+   "item_id": "f7753f88-c536-5415-ab71-d796922c5ebf",
+   "tanggal": "2026-11-24",
+   "pendatangan": 6,
+   "pemakaian": 2,
+   "jalur_pemakaian": "Jalur 1",
+   "keterangan": "Penggantian rutin roller spinning",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "fc426a95-f653-53b3-a452-5fa387532cfa",
+   "item_id": "d9be198b-fa36-5157-a8b9-22574802840a",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 4,
+   "jalur_pemakaian": "Jalur 2",
+   "keterangan": "Penggantian belt motor penggerak",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "8ddc74df-bbfc-5426-a04a-e373f7f0aefd",
+   "item_id": "c086efc5-ca79-5de2-ac34-ef38c739ccf2",
+   "tanggal": "2026-11-24",
+   "pendatangan": 2,
+   "pemakaian": 2,
+   "jalur_pemakaian": "Jalur 3",
+   "keterangan": "Perawatan berkala jack stressing",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "3b6ae843-44cc-5e4a-ab6c-91a402607402",
+   "item_id": "c1bd67c9-bbfe-5d64-a285-54b5fa6c7d41",
+   "tanggal": "2026-11-24",
+   "pendatangan": 100,
+   "pemakaian": 45,
+   "jalur_pemakaian": "Jalur 4",
+   "keterangan": "Pengencangan cetakan TP & Pracetak",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "7086b991-79c8-5a55-ad9e-6d04e8ef80dc",
+   "item_id": "f49f3b5d-9945-54fd-a62a-0f247e98a34a",
+   "tanggal": "2026-11-24",
+   "pendatangan": 20,
+   "pemakaian": 15,
+   "jalur_pemakaian": "Workshop",
+   "keterangan": "Perbaikan cetakan & rak curing",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "81493c7b-0047-5b03-a298-3dea118325de",
+   "item_id": "74280875-fa9b-5901-a888-2b507af0b735",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 25,
+   "jalur_pemakaian": "Workshop",
+   "keterangan": "Top-up tangki hidrolik batching plant",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "84f10841-2ef5-5c8a-a574-e27111d49e08",
+   "item_id": "27147e62-f095-51d7-a488-bfbb49ae052d",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 2,
+   "jalur_pemakaian": "Workshop",
+   "keterangan": "Servis berkala wheel loader",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f68e2eef-6882-56c2-a77f-ea6a72e8fdd1",
+   "item_id": "29551ac8-30a1-51b4-af3d-2f8b8b022970",
+   "tanggal": "2026-11-24",
+   "pendatangan": 2000,
+   "pemakaian": 1450,
+   "jalur_pemakaian": "Workshop",
+   "keterangan": "Genset, boiler curing, gantry & loader",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "148b430b-0fd1-52d6-a7e8-1a9d8a85ce44",
+   "item_id": "30087157-ce20-5b04-a8e8-a28490138479",
+   "tanggal": "2026-11-24",
+   "pendatangan": 100,
+   "pemakaian": 45,
+   "jalur_pemakaian": "Proyek",
+   "keterangan": "Kendaraan operasional & patroli yard",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "f658a9fe-7c28-5ff7-a9e0-b5085453ccb6",
+   "item_id": "203bdb7b-261b-55c4-a881-6301703dd3a1",
+   "tanggal": "2026-11-24",
+   "pendatangan": 0,
+   "pemakaian": 38,
+   "jalur_pemakaian": "Workshop",
+   "keterangan": "Ganti oli forklift & crane yard",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  },
+  {
+   "id": "810902ca-65a1-5b7c-ac4e-deaeb16a5fb1",
+   "item_id": "e8ed1226-5916-50db-afdf-1932a8b7291a",
+   "tanggal": "2026-11-24",
+   "pendatangan": 20,
+   "pemakaian": 12,
+   "jalur_pemakaian": "Jalur 1",
+   "keterangan": "Pelumasan bearing & roda gantry crane",
+   "created_at": "2026-11-24T08:00:00.000Z"
+  }
+ ],
+ "audit_logs": [],
  "sync_logs": [],
  "proyek_berjalan": [
   {

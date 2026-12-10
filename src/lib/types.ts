@@ -3,6 +3,8 @@ export type KategoriSheet = "TL" | "TP_BULAT" | "TP_KOTAK" | "PRACETAK";
 export type Shift = "P" | "S" | "M";
 export type StatusApproval = "DRAFT" | "DIPERIKSA" | "DISETUJUI";
 export type JenisStok = "AKTIF" | "TITIPAN";
+export type InventoryKategori = "MATERIAL" | "SUKU_CADANG" | "BBM";
+export type AuditAksi = "CREATE" | "UPDATE" | "DELETE";
 
 export interface Order {
   id: string;
@@ -84,6 +86,37 @@ export interface StockTitipan {
   created_at: string;
 }
 
+export interface InventoryItem {
+  id: string;
+  kategori: InventoryKategori;
+  kode_sd: string;
+  nama_item: string;
+  satuan: string;
+  stok_awal: number;
+  harga_satuan: number | null;
+  created_at?: string;
+  updated_at: string;
+}
+
+export interface InventoryTransaction {
+  id: string;
+  item_id: string;
+  tanggal: string;
+  pendatangan: number;
+  pemakaian: number;
+  jalur_pemakaian: string | null;
+  keterangan: string | null;
+  created_at: string;
+}
+
+export interface AuditLog {
+  id: string;
+  modul: string;
+  aksi: AuditAksi;
+  ringkasan: string;
+  created_at: string;
+}
+
 export interface SyncLog {
   id: string;
   target: "GOOGLE_SHEETS" | "EXCEL_EXPORT";
@@ -127,6 +160,9 @@ export interface Dataset {
   production_logs: ProductionLog[];
   distribution_logs: DistributionLog[];
   stock_titipan: StockTitipan[];
+  inventory_items: InventoryItem[];
+  inventory_transactions: InventoryTransaction[];
+  audit_logs: AuditLog[];
   sync_logs: SyncLog[];
   proyek_berjalan: ProyekBerjalanRow[];
 }
@@ -139,13 +175,30 @@ export interface Snapshot extends Dataset {
 
 export type Mutation =
   | { op: "createOrder"; order: Omit<Order, "id" | "created_at" | "updated_at">; items: Omit<OrderItem, "id" | "order_id" | "created_at">[] }
+  | {
+      op: "updateOrder";
+      id: string;
+      order: Partial<Omit<Order, "id" | "created_at" | "updated_at">>;
+      items?: { id?: string; kode_sumber_daya: string; type_produk: string; qty_spprb: number; prod_sd_minggu_lalu?: number; dist_sd_minggu_lalu?: number }[];
+    }
   | { op: "deleteOrder"; id: string }
   | { op: "addProductionLogs"; logs: Omit<ProductionLog, "id" | "created_at" | "selisih">[] }
+  | { op: "updateProductionLog"; id: string; patch: Partial<Pick<ProductionLog, "tanggal" | "jalur" | "shift" | "order_item_id" | "ra_rencana" | "ri_realisasi" | "keterangan" | "nama_kkr">> }
   | { op: "setProductionStatus"; tanggal: string; jalur: string; status: StatusApproval; nama?: string }
   | { op: "deleteProductionLogs"; ids: string[] }
   | { op: "addDistributionLogs"; logs: Omit<DistributionLog, "id" | "created_at">[] }
+  | { op: "updateDistributionLog"; id: string; patch: Partial<Pick<DistributionLog, "tanggal" | "order_item_id" | "jenis_stok" | "nomor_rit" | "qty_batang" | "nomor_bat" | "no_polisi_truk" | "keterangan">> }
   | { op: "deleteDistributionLogs"; ids: string[] }
   | { op: "addStockTitipan"; records: Omit<StockTitipan, "id" | "created_at">[] }
-  | { op: "mergeDataset"; dataset: Partial<Dataset> }
+  | { op: "updateStockTitipan"; id: string; patch: Partial<Pick<StockTitipan, "nomor_bat" | "tanggal_bat" | "qty_awal" | "volume_m3" | "nilai_rp">> }
+  | { op: "deleteStockTitipan"; ids: string[] }
+  | { op: "createInventoryItem"; item: Omit<InventoryItem, "id" | "created_at" | "updated_at"> }
+  | { op: "updateInventoryItem"; id: string; patch: Partial<Omit<InventoryItem, "id" | "created_at" | "updated_at">> }
+  | { op: "deleteInventoryItem"; id: string }
+  | { op: "addInventoryTransaction"; tx: Omit<InventoryTransaction, "id" | "created_at"> }
+  | { op: "updateInventoryTransaction"; id: string; patch: Partial<Omit<InventoryTransaction, "id" | "created_at">> }
+  | { op: "deleteInventoryTransaction"; id: string }
+  | { op: "mergeInventory"; items: InventoryItem[]; transactions: InventoryTransaction[]; mode?: "append" | "upsert" }
+  | { op: "mergeDataset"; dataset: Partial<Dataset>; mode?: "append" | "upsert" }
   | { op: "updateSettings"; settings: Partial<Settings> }
   | { op: "resetDemo" };

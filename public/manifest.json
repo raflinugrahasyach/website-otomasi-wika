@@ -1,7 +1,7 @@
 {
-  "name": "WIKA Beton — Command Center PPB Pasuruan",
-  "short_name": "WIKA PPB",
-  "description": "Produksi & distribusi terintegrasi PPB Pasuruan (Plant 2F)",
+  "name": "PCP - PSR - PEP • Command Center Plant 2F Pasuruan",
+  "short_name": "PCP-PSR-PEP",
+  "description": "Sistem Otomasi Produksi, Distribusi & Material — Plant 2F Pasuruan",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",

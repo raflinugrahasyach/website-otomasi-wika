@@ -1,45 +1,48 @@
 "use client";
 import * as React from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ClipboardList, Package, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ClipboardList, Package, Pencil, Plus, Save, Sparkles, Trash2 } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { DataTable } from "@/components/data-table";
 import {
-  Badge, Button, Card, CardBody, CardHeader, CardTitle, Combobox, Dialog, Field, Input, NumInput, PageHeader, Segmented, Select, type ComboOption,
+  Badge, Button, Card, Combobox, Dialog, Field, Input, NumInput, PageHeader, Segmented, Select, type ComboOption,
 } from "@/components/ui/ui";
 import { fmtDate, fmtDec, fmtNum, fmtRp } from "@/lib/format";
 import { KATEGORI_LABEL, KLASIFIKASI, parseKodeFromSpprb, WILAYAH_OPTIONS } from "@/lib/wika";
 import { titipanRows } from "@/lib/reports";
-import type { KategoriSheet, KodeKlasifikasi, Order } from "@/lib/types";
+import type { KategoriSheet, KodeKlasifikasi, Order, StockTitipan } from "@/lib/types";
 
 type Tab = "SPPRB" | "TITIPAN";
 
 interface ItemDraft {
+  id?: string;
   key: string;
   kode_sumber_daya: string;
   type_produk: string;
   qty_spprb: string;
-  volume_m3: string;
-  harga_satuan: string;
+  prod_sd_minggu_lalu: string;
+  dist_sd_minggu_lalu: string;
 }
 
 let itemSeq = 1;
 const emptyItem = (key?: string): ItemDraft => ({
-  key: key ?? `item-${++itemSeq}`,
+  key: key ?? `item-${Date.now()}-${++itemSeq}`,
   kode_sumber_daya: "",
   type_produk: "",
   qty_spprb: "",
-  volume_m3: "",
-  harga_satuan: "",
+  prod_sd_minggu_lalu: "0",
+  dist_sd_minggu_lalu: "0",
 });
 
-export default function PesananPage() {
+export default function KoranPage() {
   const { snap, dispatch, toast } = useData();
   const [tab, setTab] = React.useState<Tab>("SPPRB");
   const [openOrder, setOpenOrder] = React.useState(false);
+  const [editingOrder, setEditingOrder] = React.useState<Order | null>(null);
   const [openBat, setOpenBat] = React.useState(false);
+  const [editingBat, setEditingBat] = React.useState<StockTitipan | null>(null);
 
-  // Smart SPPrB Order Creator state
+  // SPPrB Order Creator / Editor state
   const [noNpp, setNoNpp] = React.useState("");
   const [noSpprb, setNoSpprb] = React.useState("");
   const [pelanggan, setPelanggan] = React.useState("");
@@ -52,10 +55,10 @@ export default function PesananPage() {
   const [items, setItems] = React.useState<ItemDraft[]>(() => [emptyItem("item-0")]);
   const [savingOrder, setSavingOrder] = React.useState(false);
 
-  // Auto-classifier from No. SPPrB
+  // Auto-classifier from No. SPPrB (when creating new)
   const detectedKode = React.useMemo(() => parseKodeFromSpprb(noSpprb), [noSpprb]);
   React.useEffect(() => {
-    if (!detectedKode) return;
+    if (!detectedKode || editingOrder) return;
     setKodeKlas(detectedKode);
     const info = KLASIFIKASI[detectedKode];
     if (info.sheetDefault) {
@@ -63,9 +66,9 @@ export default function PesananPage() {
     } else if (detectedKode === "PI" && kategori !== "TP_BULAT" && kategori !== "TP_KOTAK") {
       setKategori("TP_BULAT");
     }
-  }, [detectedKode, kategori]);
+  }, [detectedKode, kategori, editingOrder]);
 
-  // Add BAT modal state
+  // Add / Edit BAT modal state
   const [batItemId, setBatItemId] = React.useState("");
   const [batNomor, setBatNomor] = React.useState("");
   const [batTanggal, setBatTanggal] = React.useState("2026-11-24");
@@ -112,72 +115,193 @@ export default function PesananPage() {
     return { green, amber, red, totalSisa };
   }, [titipanData]);
 
+  function openCreateOrderModal() {
+    setEditingOrder(null);
+    setNoNpp("");
+    setNoSpprb("");
+    setPelanggan("");
+    setProyek("");
+    setWilayah(WILAYAH_OPTIONS[0]);
+    setTanggalTerima("2026-11-24");
+    setJalurDefault("");
+    setKodeKlas("RT");
+    setKategori("PRACETAK");
+    setItems([emptyItem()]);
+    setOpenOrder(true);
+  }
+
+  const openEditOrderModal = React.useCallback(
+    (ord: Order) => {
+      const ordItems = (snap?.order_items ?? []).filter((i) => i.order_id === ord.id);
+      setEditingOrder(ord);
+      setNoNpp(ord.no_npp);
+      setNoSpprb(ord.no_spprb);
+      setPelanggan(ord.pelanggan);
+      setProyek(ord.proyek);
+      setWilayah(ord.wilayah_penjualan ?? WILAYAH_OPTIONS[0]);
+      setTanggalTerima(ord.tanggal_penerimaan_spprb ?? "2026-11-24");
+      setJalurDefault(ord.jalur_default ?? "");
+      setKodeKlas((ord.kode_klasifikasi in KLASIFIKASI ? ord.kode_klasifikasi : "OT") as KodeKlasifikasi);
+      setKategori(ord.kategori_sheet);
+      setItems(
+        ordItems.length
+          ? ordItems.map((i) => ({
+              id: i.id,
+              key: i.id,
+              kode_sumber_daya: i.kode_sumber_daya,
+              type_produk: i.type_produk,
+              qty_spprb: String(i.qty_spprb),
+              prod_sd_minggu_lalu: String(i.prod_sd_minggu_lalu),
+              dist_sd_minggu_lalu: String(i.dist_sd_minggu_lalu),
+            }))
+          : [emptyItem()],
+      );
+      setOpenOrder(true);
+    },
+    [snap?.order_items],
+  );
+
+  function openCreateBatModal() {
+    setEditingBat(null);
+    setBatItemId("");
+    setBatNomor("");
+    setBatTanggal("2026-11-24");
+    setBatQty("");
+    setBatVol("");
+    setBatNilai("");
+    setOpenBat(true);
+  }
+
+  const openEditBatModal = React.useCallback((rec: StockTitipan) => {
+    setEditingBat(rec);
+    setBatItemId(rec.order_item_id);
+    setBatNomor(rec.nomor_bat);
+    setBatTanggal(rec.tanggal_bat);
+    setBatQty(String(rec.qty_awal));
+    setBatVol(rec.volume_m3 !== null ? String(rec.volume_m3) : "");
+    setBatNilai(rec.nilai_rp !== null ? String(rec.nilai_rp) : "");
+    setOpenBat(true);
+  }, []);
+
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
-    const validItems = items.filter((i) => i.type_produk.trim() && (Number(i.qty_spprb) || 0) > 0);
-    if (!noNpp.trim() || !noSpprb.trim() || !pelanggan.trim() || !validItems.length) {
-      toast("Lengkapi No. NPP, No. SPPrB, Pelanggan, dan minimal 1 Type Produk dengan Qty > 0.", "err");
+    const validItems = items.filter((i) => i.type_produk.trim() && (Number(i.qty_spprb) || 0) >= 0);
+    if (!noNpp.trim() || !pelanggan.trim() || !validItems.length) {
+      toast("Lengkapi No. NPP, Pelanggan, dan minimal 1 Type Produk.", "err");
       return;
     }
     setSavingOrder(true);
-    const ok = await dispatch(
-      {
-        op: "createOrder",
-        order: {
-          no_npp: noNpp.trim(),
-          no_spprb: noSpprb.trim(),
-          pelanggan: pelanggan.trim(),
-          proyek: proyek.trim(),
-          wilayah_penjualan: wilayah,
-          kode_klasifikasi: kodeKlas,
-          kategori_sheet: kategori,
-          tanggal_penerimaan_spprb: tanggalTerima || null,
-          jalur_default: jalurDefault.trim() || null,
+    let ok = false;
+    if (editingOrder) {
+      ok = await dispatch(
+        {
+          op: "updateOrder",
+          id: editingOrder.id,
+          order: {
+            no_npp: noNpp.trim(),
+            no_spprb: noSpprb.trim(),
+            pelanggan: pelanggan.trim(),
+            proyek: proyek.trim(),
+            wilayah_penjualan: wilayah,
+            kode_klasifikasi: kodeKlas,
+            kategori_sheet: kategori,
+            tanggal_penerimaan_spprb: tanggalTerima || null,
+            jalur_default: jalurDefault.trim() || null,
+          },
+          items: validItems.map((i) => ({
+            id: i.id,
+            kode_sumber_daya: i.kode_sumber_daya.trim() || "-",
+            type_produk: i.type_produk.trim(),
+            qty_spprb: Math.round(Number(i.qty_spprb) || 0),
+            prod_sd_minggu_lalu: Math.round(Number(i.prod_sd_minggu_lalu) || 0),
+            dist_sd_minggu_lalu: Math.round(Number(i.dist_sd_minggu_lalu) || 0),
+          })),
         },
-        items: validItems.map((i) => ({
-          kode_sumber_daya: i.kode_sumber_daya.trim() || "-",
-          type_produk: i.type_produk.trim(),
-          qty_spprb: Math.round(Number(i.qty_spprb) || 0),
-          prod_sd_minggu_lalu: 0,
-          dist_sd_minggu_lalu: 0,
-          volume_m3_per_unit: i.volume_m3 ? Number(i.volume_m3) : null,
-          harga_satuan: i.harga_satuan ? Number(i.harga_satuan) : null,
-        })),
-      },
-      `Pesanan SPPrB ${noSpprb.trim()} ditambahkan ke kategori ${KATEGORI_LABEL[kategori]}.`,
-    );
+        `Pesanan ${noSpprb.trim() || noNpp.trim()} berhasil diperbarui & Monitoring terkalkulasi ulang.`,
+      );
+    } else {
+      ok = await dispatch(
+        {
+          op: "createOrder",
+          order: {
+            no_npp: noNpp.trim(),
+            no_spprb: noSpprb.trim(),
+            pelanggan: pelanggan.trim(),
+            proyek: proyek.trim(),
+            wilayah_penjualan: wilayah,
+            kode_klasifikasi: kodeKlas,
+            kategori_sheet: kategori,
+            tanggal_penerimaan_spprb: tanggalTerima || null,
+            jalur_default: jalurDefault.trim() || null,
+          },
+          items: validItems.map((i) => ({
+            kode_sumber_daya: i.kode_sumber_daya.trim() || "-",
+            type_produk: i.type_produk.trim(),
+            qty_spprb: Math.round(Number(i.qty_spprb) || 0),
+            prod_sd_minggu_lalu: Math.round(Number(i.prod_sd_minggu_lalu) || 0),
+            dist_sd_minggu_lalu: Math.round(Number(i.dist_sd_minggu_lalu) || 0),
+            volume_m3_per_unit: null,
+            harga_satuan: null,
+          })),
+        },
+        `Pesanan SPPrB ${noSpprb.trim()} ditambahkan ke kategori ${KATEGORI_LABEL[kategori]}.`,
+      );
+    }
     setSavingOrder(false);
     if (ok) {
       setOpenOrder(false);
-      setNoNpp(""); setNoSpprb(""); setPelanggan(""); setProyek(""); setJalurDefault(""); setItems([emptyItem()]);
+      setEditingOrder(null);
     }
   }
 
   async function submitBat(e: React.FormEvent) {
     e.preventDefault();
-    if (!batItemId || !batNomor.trim() || !(Number(batQty) > 0)) {
-      toast("Pilih produk, isi Nomor BAT, dan Qty Awal > 0.", "err");
+    if (!batNomor.trim() || !(Number(batQty) >= 0)) {
+      toast("Isi Nomor BAT dan Qty Awal.", "err");
       return;
     }
     setSavingBat(true);
-    const ok = await dispatch(
-      {
-        op: "addStockTitipan",
-        records: [{
-          order_item_id: batItemId,
-          nomor_bat: batNomor.trim(),
-          tanggal_bat: batTanggal,
-          qty_awal: Math.round(Number(batQty)),
-          volume_m3: batVol ? Number(batVol) : null,
-          nilai_rp: batNilai ? Number(batNilai) : null,
-        }],
-      },
-      `Stock Titipan ${batNomor.trim()} tersimpan.`,
-    );
+    let ok = false;
+    if (editingBat) {
+      ok = await dispatch(
+        {
+          op: "updateStockTitipan",
+          id: editingBat.id,
+          patch: {
+            nomor_bat: batNomor.trim(),
+            tanggal_bat: batTanggal,
+            qty_awal: Math.round(Number(batQty) || 0),
+            volume_m3: batVol !== "" ? Number(batVol) : null,
+            nilai_rp: batNilai !== "" ? Number(batNilai) : null,
+          },
+        },
+        `Stock Titipan ${batNomor.trim()} berhasil diperbarui.`,
+      );
+    } else {
+      if (!batItemId) {
+        toast("Pilih item produk terlebih dahulu.", "err");
+        setSavingBat(false);
+        return;
+      }
+      ok = await dispatch(
+        {
+          op: "addStockTitipan",
+          records: [{
+            order_item_id: batItemId,
+            nomor_bat: batNomor.trim(),
+            tanggal_bat: batTanggal,
+            qty_awal: Math.round(Number(batQty) || 0),
+            volume_m3: batVol ? Number(batVol) : null,
+            nilai_rp: batNilai ? Number(batNilai) : null,
+          }],
+        },
+        `Stock Titipan ${batNomor.trim()} tersimpan.`,
+      );
+    }
     setSavingBat(false);
     if (ok) {
       setOpenBat(false);
-      setBatItemId(""); setBatNomor(""); setBatQty(""); setBatVol(""); setBatNilai("");
+      setEditingBat(null);
     }
   }
 
@@ -218,24 +342,36 @@ export default function PesananPage() {
         ),
       },
       {
-        id: "act", header: "", enableSorting: false,
+        id: "act", header: "Aksi", enableSorting: false,
         cell: ({ row }) => (
-          <button
-            type="button"
-            onClick={() => {
-              if (confirm(`Hapus pesanan ${row.original.no_npp} beserta seluruh itemnya?`)) {
-                dispatch({ op: "deleteOrder", id: row.original.id }, "Pesanan dihapus.");
-              }
-            }}
-            className="rounded p-1.5 text-muted hover:bg-alert-soft hover:text-alert"
-            aria-label="Hapus pesanan"
-          >
-            <Trash2 className="size-3.5" />
-          </button>
+          <div className="flex items-center justify-end gap-1">
+            <button
+              type="button"
+              onClick={() => openEditOrderModal(row.original)}
+              className="rounded p-1.5 text-muted hover:bg-wika-soft hover:text-wika-dark"
+              title="Edit pesanan & item"
+              aria-label="Edit pesanan"
+            >
+              <Pencil className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm(`Hapus pesanan ${row.original.no_npp} beserta seluruh itemnya?`)) {
+                  dispatch({ op: "deleteOrder", id: row.original.id }, "Pesanan dihapus.");
+                }
+              }}
+              className="rounded p-1.5 text-muted hover:bg-alert-soft hover:text-alert"
+              title="Hapus pesanan"
+              aria-label="Hapus pesanan"
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          </div>
         ),
       },
     ],
-    [itemsByOrder, dispatch],
+    [itemsByOrder, dispatch, openEditOrderModal],
   );
 
   type TitRow = (typeof titipanData)[number];
@@ -271,8 +407,35 @@ export default function PesananPage() {
           );
         },
       },
+      {
+        id: "act", header: "Aksi", enableSorting: false,
+        cell: ({ row }) => (
+          <div className="flex items-center justify-end gap-1">
+            <button
+              type="button"
+              onClick={() => openEditBatModal(row.original.rec)}
+              className="rounded p-1.5 text-muted hover:bg-wika-soft hover:text-wika-dark"
+              title="Edit BAT Titipan"
+            >
+              <Pencil className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm(`Hapus catatan Stock Titipan ${row.original.rec.nomor_bat}?`)) {
+                  dispatch({ op: "deleteStockTitipan", ids: [row.original.rec.id] }, "Catatan BAT Titipan dihapus.");
+                }
+              }}
+              className="rounded p-1.5 text-muted hover:bg-alert-soft hover:text-alert"
+              title="Hapus BAT Titipan"
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          </div>
+        ),
+      },
     ],
-    [],
+    [dispatch, openEditBatModal],
   );
 
   const klasInfo = KLASIFIKASI[kodeKlas];
@@ -280,12 +443,12 @@ export default function PesananPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Master Pesanan (SPPrB) & Stock Titipan (BAT)"
-        subtitle="Auto-classifier kode produk WIKA Beton (PO/PI/RT/HD/BR/RY/MR/OT) & pelacakan aging Stock Titipan."
+        title="KORAN"
+        subtitle="Master Pesanan (SPPrB), Auto-Classifier kode produk (PO/PI/RT/HD/BR/RY/MR/OT), & pelacakan aging Stock Titipan (BAT)."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setOpenBat(true)}><Package className="size-4" /> Catat BAT Titipan</Button>
-            <Button variant="primary" onClick={() => setOpenOrder(true)}><Plus className="size-4" /> Buat Pesanan SPPrB</Button>
+            <Button variant="outline" onClick={openCreateBatModal}><Package className="size-4" /> Catat BAT Titipan</Button>
+            <Button variant="primary" onClick={openCreateOrderModal}><Plus className="size-4" /> Buat Pesanan SPPrB</Button>
           </div>
         }
       />
@@ -296,7 +459,7 @@ export default function PesananPage() {
             value={tab}
             onChange={setTab}
             options={[
-              { value: "SPPRB", label: "Master Pesanan (SPPrB)", count: snap?.orders.length ?? 0 },
+              { value: "SPPRB", label: "KORAN — Pesanan (SPPrB)", count: snap?.orders.length ?? 0 },
               { value: "TITIPAN", label: "Stock Titipan (BAT)", count: titipanData.length },
             ]}
           />
@@ -333,30 +496,29 @@ export default function PesananPage() {
         )}
       </Card>
 
-      {/* Create SPPrB Order Dialog with Auto-Classifier */}
+      {/* Create / Edit SPPrB Order Dialog */}
       <Dialog
         open={openOrder}
-        onOpenChange={setOpenOrder}
-        title="Buat Pesanan SPPrB Baru"
-        description="Ketik No. SPPrB untuk mendeteksi kode klasifikasi produk & routing sheet otomatis."
+        onOpenChange={(o) => { setOpenOrder(o); if (!o) setEditingOrder(null); }}
+        title={editingOrder ? `Edit Pesanan SPPrB — ${editingOrder.no_npp}` : "Buat Pesanan SPPrB Baru"}
+        description={editingOrder ? "Ubah detail pesanan & item produk langsung dari web." : "Ketik No. SPPrB untuk mendeteksi kode klasifikasi produk & routing sheet otomatis."}
         className="max-w-3xl"
       >
         <form onSubmit={submitOrder} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="No. SPPrB *" hint="Contoh: 160/RT/SPPRB/VI/WP-V/2026/P04 atau 103/PI/SPPRB/X/SA-V/2026/P02">
-              <Input value={noSpprb} onChange={(e) => setNoSpprb(e.target.value)} placeholder="160/RT/SPPRB/VI/WP-V/2026/P04" className="num" required />
+            <Field label="No. SPPrB" hint="Contoh: 160/RT/SPPRB/VI/WP-V/2026/P04 atau 103/PI/SPPRB/X/SA-V/2026/P02">
+              <Input value={noSpprb} onChange={(e) => setNoSpprb(e.target.value)} placeholder="160/RT/SPPRB/VI/WP-V/2026/P04" className="num" />
             </Field>
             <Field label="No. NPP *">
               <Input value={noNpp} onChange={(e) => setNoNpp(e.target.value)} placeholder="26.1E.1480.BF" className="num" required />
             </Field>
           </div>
 
-          {/* Smart Auto-Classifier Banner */}
           <div className="rounded-md border border-wika/30 bg-wika-soft/60 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-wika-dark">
                 <Sparkles className="size-4" />
-                {detectedKode ? `Auto-Classifier Terdeteksi: Kode ${detectedKode}` : "Klasifikasi Produk WIKA Beton"}
+                {detectedKode ? `Auto-Classifier Terdeteksi: Kode ${detectedKode}` : "Klasifikasi Produk Plant 2F"}
               </div>
               <Badge tone="navy">{klasInfo.nama}</Badge>
             </div>
@@ -373,7 +535,7 @@ export default function PesananPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Routing Sheet Monitoring" hint={kodeKlas === "PI" ? "Untuk PI (PC Piles), pilih TP Bulat atau TP Kotak." : "Otomatis sesuai aturan klasifikasi WIKA."}>
+              <Field label="Routing Sheet Monitoring" hint={kodeKlas === "PI" ? "Untuk PI (PC Piles), pilih TP Bulat atau TP Kotak." : "Otomatis sesuai kode klasifikasi."}>
                 <Select value={kategori} onChange={(e) => setKategori(e.target.value as KategoriSheet)} disabled={klasInfo.sheetOptions.length === 1}>
                   {klasInfo.sheetOptions.map((s) => <option key={s} value={s}>{KATEGORI_LABEL[s]}</option>)}
                 </Select>
@@ -382,21 +544,20 @@ export default function PesananPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Pelanggan *"><Input value={pelanggan} onChange={(e) => setPelanggan(e.target.value)} placeholder="PT WIJAYA KARYA / CRBC-WIKA-PP-JO" required /></Field>
+            <Field label="Pelanggan *"><Input value={pelanggan} onChange={(e) => setPelanggan(e.target.value)} placeholder="Nama Pelanggan / JO" required /></Field>
             <Field label="Wilayah Penjualan">
               <Select value={wilayah} onChange={(e) => setWilayah(e.target.value)}>
-                {WILAYAH_OPTIONS.map((w) => <option key={w} value={w}>{w}</option>)}
+                {(WILAYAH_OPTIONS.includes(wilayah) ? WILAYAH_OPTIONS : [wilayah, ...WILAYAH_OPTIONS]).map((w) => <option key={w} value={w}>{w}</option>)}
               </Select>
             </Field>
           </div>
-          <Field label="Nama Proyek"><Input value={proyek} onChange={(e) => setProyek(e.target.value)} placeholder="Toll Semarang Demak Seksi 1B" /></Field>
+          <Field label="Nama Proyek"><Input value={proyek} onChange={(e) => setProyek(e.target.value)} placeholder="Nama Proyek" /></Field>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tanggal Penerimaan SPPrB"><Input type="date" value={tanggalTerima} onChange={(e) => setTanggalTerima(e.target.value)} /></Field>
             <Field label="Jalur Default (opsional)"><Input value={jalurDefault} onChange={(e) => setJalurDefault(e.target.value)} placeholder="Mis. JL 8" /></Field>
           </div>
 
-          {/* Multi-item builder */}
           <div className="space-y-2 border-t border-line pt-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wide text-navy">Daftar Item Produk (SPPrB)</span>
@@ -404,14 +565,20 @@ export default function PesananPage() {
             </div>
             {items.map((it, idx) => (
               <div key={it.key} className="grid grid-cols-12 items-end gap-2 rounded-md border border-line bg-slate-50/70 p-2.5">
-                <Field label={`Kode SD #${idx + 1}`} className="col-span-4 sm:col-span-3">
+                <Field label={`Kode SD #${idx + 1}`} className="col-span-4 sm:col-span-2">
                   <Input value={it.kode_sumber_daya} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, kode_sumber_daya: e.target.value } : x)))} placeholder="BAA112PF15" className="num min-h-9" />
                 </Field>
-                <Field label="Type Produk *" className="col-span-8 sm:col-span-5">
+                <Field label="Type Produk *" className="col-span-8 sm:col-span-4">
                   <Input value={it.type_produk} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, type_produk: e.target.value } : x)))} placeholder="W.500.A.1000.L-18" className="num min-h-9" required />
                 </Field>
-                <Field label="Qty SPPrB *" className="col-span-10 sm:col-span-3">
+                <Field label="Qty SPPrB" className="col-span-4 sm:col-span-2">
                   <NumInput value={it.qty_spprb} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, qty_spprb: e.target.value } : x)))} placeholder="100" className="min-h-9" required />
+                </Field>
+                <Field label="Prod LL" className="col-span-3 sm:col-span-1">
+                  <NumInput value={it.prod_sd_minggu_lalu} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, prod_sd_minggu_lalu: e.target.value } : x)))} className="min-h-9 px-1.5" />
+                </Field>
+                <Field label="Dist LL" className="col-span-3 sm:col-span-2">
+                  <NumInput value={it.dist_sd_minggu_lalu} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, dist_sd_minggu_lalu: e.target.value } : x)))} className="min-h-9 px-1.5" />
                 </Field>
                 <div className="col-span-2 flex justify-end sm:col-span-1">
                   {items.length > 1 ? (
@@ -426,22 +593,27 @@ export default function PesananPage() {
 
           <div className="flex justify-end gap-2 border-t border-line pt-3">
             <Button type="button" variant="outline" onClick={() => setOpenOrder(false)}>Batal</Button>
-            <Button type="submit" disabled={savingOrder}><ClipboardList className="size-4" /> {savingOrder ? "Menyimpan…" : "Simpan Pesanan SPPrB"}</Button>
+            <Button type="submit" disabled={savingOrder}>
+              {editingOrder ? <Save className="size-4" /> : <ClipboardList className="size-4" />}
+              {savingOrder ? "Menyimpan…" : editingOrder ? "Simpan Perubahan" : "Simpan Pesanan SPPrB"}
+            </Button>
           </div>
         </form>
       </Dialog>
 
-      {/* Add Stock Titipan BAT Dialog */}
+      {/* Add / Edit Stock Titipan BAT Dialog */}
       <Dialog
         open={openBat}
-        onOpenChange={setOpenBat}
-        title="Catat Stock Titipan (BAT Baru)"
-        description="Registrasi Berita Acara Penitipan barang jadi di yard PPB Pasuruan."
+        onOpenChange={(o) => { setOpenBat(o); if (!o) setEditingBat(null); }}
+        title={editingBat ? `Edit Stock Titipan — ${editingBat.nomor_bat}` : "Catat Stock Titipan (BAT Baru)"}
+        description="Registrasi atau koreksi Berita Acara Penitipan barang jadi di yard Plant 2F Pasuruan."
       >
         <form onSubmit={submitBat} className="space-y-3">
-          <Field label="Item Produk *">
-            <Combobox options={itemComboOptions} value={batItemId} onChange={setBatItemId} placeholder="Cari Type Produk, NPP, atau Pelanggan…" />
-          </Field>
+          {!editingBat ? (
+            <Field label="Item Produk *">
+              <Combobox options={itemComboOptions} value={batItemId} onChange={setBatItemId} placeholder="Cari Type Produk, NPP, atau Pelanggan…" />
+            </Field>
+          ) : null}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Nomor BAT *"><Input value={batNomor} onChange={(e) => setBatNomor(e.target.value)} placeholder="033/BAT/1E/11/2026" className="num" required /></Field>
             <Field label="Tanggal BAT *"><Input type="date" value={batTanggal} onChange={(e) => setBatTanggal(e.target.value)} required /></Field>
@@ -453,7 +625,10 @@ export default function PesananPage() {
           </div>
           <div className="flex justify-end gap-2 border-t border-line pt-3">
             <Button type="button" variant="outline" onClick={() => setOpenBat(false)}>Batal</Button>
-            <Button type="submit" disabled={savingBat}><Package className="size-4" /> {savingBat ? "Menyimpan…" : "Simpan BAT"}</Button>
+            <Button type="submit" disabled={savingBat}>
+              {editingBat ? <Save className="size-4" /> : <Package className="size-4" />}
+              {savingBat ? "Menyimpan…" : editingBat ? "Simpan Perubahan" : "Simpan BAT"}
+            </Button>
           </div>
         </form>
       </Dialog>
