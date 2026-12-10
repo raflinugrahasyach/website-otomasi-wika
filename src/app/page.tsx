@@ -1,151 +1,163 @@
 "use client";
 import * as React from "react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Boxes, Factory, Package, Target, Timer, Truck } from "lucide-react";
-import { useData } from "@/components/providers/data-provider";
-import { ExportButton, SyncPill, WeekSelector } from "@/components/controls";
-import { MonitoringSection } from "@/components/monitoring-table";
-import { Card, CardBody, CardHeader, CardTitle, PageHeader, ProgressBar } from "@/components/ui/ui";
-import { fmtNum, fmtPct, safeDiv, dayMonthShort } from "@/lib/format";
-import { KATEGORI_LABEL, KATEGORI_ORDER, weekLabel } from "@/lib/wika";
-import { cn } from "@/lib/cn";
+import Link from "next/link";
+import {
+  ArrowRight, Boxes, ClipboardList, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, PackageCheck, Truck, Wrench,
+} from "lucide-react";
 
-function Kpi({ icon: Icon, label, value, sub, tone = "blue", children }: {
-  icon: typeof Target; label: string; value: string; sub?: React.ReactNode; tone?: "blue" | "green" | "red" | "amber" | "navy"; children?: React.ReactNode;
-}) {
-  const t = { blue: "text-wika bg-wika-soft", green: "text-ok bg-ok-soft", red: "text-alert bg-alert-soft", amber: "text-warn bg-warn-soft", navy: "text-white bg-navy" }[tone];
+const MODULES = [
+  {
+    href: "/monitoring",
+    title: "Monitoring",
+    desc: "Dashboard real-time target, realisasi produksi, distribusi & stok.",
+    icon: Gauge,
+    accent: "bg-navy text-white",
+    tag: "Executive",
+  },
+  {
+    href: "/spprb",
+    title: "Input SPPrB",
+    desc: "Registrasi pesanan baru SPPrB & klasifikasi produk otomatis.",
+    icon: FilePlus2,
+    accent: "bg-wika text-white",
+    tag: "Pesanan Baru",
+  },
+  {
+    href: "/produksi",
+    title: "Produksi P2 dan BA",
+    desc: "Input laporan harian jalur produksi P-2, validasi & cetak form.",
+    icon: Factory,
+    accent: "bg-wika-dark text-white",
+    tag: "Lapangan",
+  },
+  {
+    href: "/distribusi",
+    title: "Distribusi & Rit",
+    desc: "Pencatatan ritase truk keluar & pemotongan stok aktif yard.",
+    icon: Truck,
+    accent: "bg-ok text-white",
+    tag: "Logistik",
+  },
+  {
+    href: "/koran",
+    title: "KORAN",
+    desc: "Monitoring seluruh pesanan aktif, sisa produksi & stock titipan (BAT).",
+    icon: ClipboardList,
+    accent: "bg-amber-600 text-white",
+    tag: "ADPROD",
+  },
+  {
+    href: "/integrasi",
+    title: "Integrasi & Export",
+    desc: "Sinkronisasi Google Sheets, upload Excel & unduh laporan.",
+    icon: FileSpreadsheet,
+    accent: "bg-slate-800 text-white",
+    tag: "Cloud & Excel",
+  },
+] as const;
+
+const PENERIMAAN = [
+  { href: "/penerimaan/material", label: "Material", desc: "Semen, agregat, besi & bahan baku", icon: Boxes },
+  { href: "/penerimaan/suku-cadang", label: "Suku Cadang", desc: "Sparepart mesin & peralatan jalur", icon: Wrench },
+  { href: "/penerimaan/bbm", label: "BBM", desc: "Solar, oli & bahan bakar operasional", icon: Fuel },
+] as const;
+
+export default function PortalHomePage() {
   return (
-    <Card className="p-3.5">
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] font-bold uppercase leading-tight tracking-wide text-muted">{label}</span>
-        <span className={cn("grid size-7 shrink-0 place-items-center rounded-md", t)}><Icon className="size-4" /></span>
-      </div>
-      <div className="num mt-2 text-2xl font-bold leading-none text-navy">{value}</div>
-      {sub ? <div className="mt-1.5 text-[11px] text-muted">{sub}</div> : null}
-      {children}
-    </Card>
-  );
-}
-
-export default function DashboardPage() {
-  const { computed, loading, error, minggu, snap } = useData();
-
-  const analytics = React.useMemo(() => {
-    if (!computed || !snap) return null;
-    const t = computed.totals;
-    const pct = safeDiv(t.achievement, t.qty) * 100;
-    const nBat = snap.stock_titipan.length;
-    const activeOrderItems = computed.rows.filter((r) => r.qty > 0).length;
-    const chart = computed.days.map((d, i) => ({
-      hari: dayMonthShort(d).replace(/ \w{3}$/, ""),
-      Produksi: t.prodDays[i],
-      Distribusi: t.distDays[i],
-    }));
-    const hasData = chart.some((c) => c.Produksi > 0 || c.Distribusi > 0);
-    return { t, pct, nBat, activeOrderItems, chart, hasData };
-  }, [computed, snap]);
-
-  if (loading && !computed) return <SkeletonPage />;
-  if (error && !computed) return <div className="rounded-lg border border-alert/30 bg-alert-soft p-4 text-sm text-alert">Gagal memuat data: {error}</div>;
-  if (!computed || !snap || !analytics) return null;
-  const { t, pct, nBat, activeOrderItems, chart, hasData } = analytics;
-
-  return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Executive Command Center"
-        subtitle="Monitoring produksi, distribusi & stock real-time — menggantikan workbook ADPROD (MG) 38 sheet."
-      />
-      {/* control bar */}
-      <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between">
-        <WeekSelector className="md:max-w-xl" />
-        <div className="flex flex-wrap items-center gap-2">
-          <SyncPill />
-          <ExportButton />
-        </div>
+    <div className="mx-auto max-w-6xl py-4 md:py-8">
+      {/* Header Portal */}
+      <div className="mb-8 text-center">
+        <span className="num inline-flex items-center gap-2 rounded-full border border-wika/30 bg-wika-soft px-3.5 py-1 text-[11px] font-bold tracking-wider text-wika-dark">
+          PCP - PSR - PEP • PLANT 2F PASURUAN
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
+          Portal Sistem Otomasi Produksi &amp; Distribusi
+        </h1>
+        <p className="mt-1.5 text-sm text-muted">
+          Pilih modul operasional di bawah ini untuk memulai
+        </p>
       </div>
 
-      {/* KPI strip */}
-      <section aria-label="Indikator kinerja utama" className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
-        <Kpi icon={Target} label="Total Target SPPrB" value={fmtNum(t.qty)} sub={<>batang · <span className="num">{fmtNum(activeOrderItems)}</span> item pesanan</>} tone="navy" />
-        <Kpi icon={Factory} label="Realisasi Produksi s/d Hari Ini" value={fmtNum(t.prodIni)} sub={<span className="num font-semibold text-wika-dark">{fmtPct(pct)} pencapaian</span>}>
-          <ProgressBar className="mt-2" value={pct} tone={pct >= 80 ? "green" : "blue"} />
-        </Kpi>
-        <Kpi icon={Timer} label="Sisa Produksi (Backlog)" value={fmtNum(t.backlog)} sub="batang belum terproduksi" tone={t.backlog > 0 ? "red" : "green"} />
-        <Kpi icon={Truck} label="Realisasi Distribusi" value={fmtNum(t.distMinggu)} sub={<><span className="num font-semibold text-navy">{fmtNum(t.totalRit)}</span> rit · minggu ini</>} />
-        <Kpi icon={Boxes} label="Posisi Stock Aktif" value={fmtNum(t.stockAktif)} sub="ready di yard" tone="green" />
-        <Kpi icon={Package} label="Posisi Stock Titipan" value={fmtNum(t.stockTitipan)} sub={<><span className="num">{fmtNum(nBat)}</span> BAT tercatat</>} tone="amber" />
-      </section>
+      {/* Grid Kartu Menu Utama */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {MODULES.map((m) => {
+          const Icon = m.icon;
+          return (
+            <Link
+              key={m.href}
+              href={m.href}
+              prefetch={true}
+              className="group flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white/80 p-5 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0077C8] hover:bg-white hover:shadow-lg"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${m.accent}`}>
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="num rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                    {m.tag}
+                  </span>
+                </div>
+                <h2 className="mt-4 text-base font-extrabold text-navy group-hover:text-wika">
+                  {m.title}
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  {m.desc}
+                </p>
+              </div>
+              <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-wika">
+                <span>Buka Modul</span>
+                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          );
+        })}
+      </div>
 
-      {/* analytics */}
-      <section className="grid gap-3 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Produksi vs Distribusi Harian (Kamis–Rabu)</CardTitle>
-            <span className="num text-[11px] text-muted">{weekLabel(minggu).split("•")[0]}</span>
-          </CardHeader>
-          <CardBody>
-            <div className="h-64 w-full" role="img" aria-label="Grafik batang produksi versus distribusi harian">
-              {hasData ? (
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart data={chart} margin={{ top: 6, right: 6, left: -12, bottom: 0 }} barGap={3}>
-                    <CartesianGrid vertical={false} stroke="#E2E8F0" />
-                    <XAxis dataKey="hari" tickLine={false} axisLine={{ stroke: "#E2E8F0" }} tick={{ fontSize: 11, fill: "#64748b" }} />
-                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => fmtNum(v)} />
-                    <Tooltip cursor={{ fill: "#F1F5F9" }} formatter={(v) => `${fmtNum(Number(v))} btg`} contentStyle={{ borderRadius: 6, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }} />
-                    <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="Produksi" fill="#0077C8" radius={[3, 3, 0, 0]} maxBarSize={28} />
-                    <Bar dataKey="Distribusi" fill="#0B1F3A" radius={[3, 3, 0, 0]} maxBarSize={28} />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">Belum ada realisasi pada minggu ini.</div>
-              )}
+      {/* Kartu Pendatangan & Penerimaan (3 Sub-Modul Langsung) */}
+      <div className="mt-4 rounded-xl border border-slate-200/80 bg-white/80 p-5 backdrop-blur-md">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-wika-soft text-wika">
+              <PackageCheck className="size-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-extrabold text-navy">Pendatangan &amp; Penerimaan</h2>
+              <p className="text-xs text-muted">
+                Pencatatan pendatangan, pemakaian harian, saldo akhir &amp; umur stok gudang.
+              </p>
             </div>
-          </CardBody>
-        </Card>
+          </div>
+          <span className="num rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+            Gudang &amp; MATGIS
+          </span>
+        </div>
 
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>Progress Pencapaian per Kategori Produk</CardTitle></CardHeader>
-          <CardBody className="space-y-4">
-            {(["TP_BULAT", "TP_KOTAK", "TL", "PRACETAK"] as const).map((k) => {
-              const c = computed.byKategori[k];
-              const p = safeDiv(c.achievement, c.qty) * 100;
-              return (
-                <div key={k}>
-                  <div className="mb-1 flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-ink">{KATEGORI_LABEL[k]}</span>
-                    <span className="num text-sm font-bold text-navy">{fmtPct(p)}</span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={Math.round(p)} aria-valuemin={0} aria-valuemax={100} aria-label={`Progres ${KATEGORI_LABEL[k]}`}>
-                    <div className={cn("h-full rounded-full", p >= 80 ? "bg-ok" : p >= 50 ? "bg-wika" : "bg-warn")} style={{ width: `${Math.min(100, p)}%` }} />
-                  </div>
-                  <div className="num mt-1 flex justify-between text-[11px] text-muted">
-                    <span>{fmtNum(c.achievement)} / {fmtNum(c.qty)} btg</span>
-                    <span>Backlog {fmtNum(c.backlog)} · Stock {fmtNum(c.stockAktif)}</span>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {PENERIMAAN.map((sub) => {
+            const SubIcon = sub.icon;
+            return (
+              <Link
+                key={sub.href}
+                href={sub.href}
+                prefetch={true}
+                className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition-all hover:border-[#0077C8] hover:bg-wika-soft/50 hover:shadow-sm"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-md bg-white text-wika shadow-xs">
+                    <SubIcon className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-navy group-hover:text-wika-dark">{sub.label}</div>
+                    <div className="truncate text-[11px] text-muted">{sub.desc}</div>
                   </div>
                 </div>
-              );
-            })}
-          </CardBody>
-        </Card>
-      </section>
-
-      <MonitoringSection />
-    </div>
-  );
-}
-
-function SkeletonPage() {
-  return (
-    <div className="space-y-4" aria-busy="true">
-      <div className="h-8 w-64 animate-pulse rounded bg-slate-200" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
-        {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-lg bg-slate-200/70" />)}
+                <ArrowRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-wika" />
+              </Link>
+            );
+          })}
+        </div>
       </div>
-      <div className="h-72 animate-pulse rounded-lg bg-slate-200/70" />
     </div>
   );
 }
-export { SkeletonPage };
-void KATEGORI_ORDER;

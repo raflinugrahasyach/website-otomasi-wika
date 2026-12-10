@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowUpRight, Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
+  Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, LayoutGrid, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { AUTH_USER } from "@/lib/auth";
@@ -21,7 +21,8 @@ type NavEntry =
   | { kind: "dropdown"; key: string; prefix: string; label: string; short: string; icon: typeof PackageCheck; children: typeof PENERIMAAN_ITEMS };
 
 const NAV: NavEntry[] = [
-  { kind: "link", href: "/", label: "Monitoring", short: "Monitor", icon: Gauge },
+  { kind: "link", href: "/", label: "Beranda / Menu Utama", short: "Menu", icon: LayoutGrid },
+  { kind: "link", href: "/monitoring", label: "Monitoring", short: "Monitor", icon: Gauge },
   { kind: "link", href: "/spprb", label: "Input SPPrB", short: "SPPrB", icon: FilePlus2 },
   { kind: "link", href: "/produksi", label: "Produksi P2 dan BA", short: "P2 & BA", icon: Factory },
   { kind: "link", href: "/distribusi", label: "Distribusi & Rit", short: "Distribusi", icon: Truck },
@@ -31,10 +32,10 @@ const NAV: NavEntry[] = [
 ];
 
 export const MODES: Record<DemoMode, { label: string; short: string; icon: typeof Layers; home: string; allowed: string[]; primary: string[]; desc: string }> = {
-  full: { label: "Semua Modul (Full System)", short: "Semua Modul", icon: Layers, home: "/", allowed: ["/", "/spprb", "/produksi", "/distribusi", "/koran", "/penerimaan", "/integrasi"], primary: [], desc: "Seluruh modul terbuka." },
-  p2: { label: "Lapangan: Operator P-2 (Mobile View)", short: "Operator P-2", icon: Smartphone, home: "/produksi", allowed: ["/spprb", "/produksi", "/", "/penerimaan"], primary: ["/produksi"], desc: "KKR / Koord. Jalur: input Form P-2 dari ponsel." },
-  dist: { label: "Lapangan: Tim Distribusi", short: "Tim Distribusi", icon: Users, home: "/distribusi", allowed: ["/distribusi", "/koran", "/", "/penerimaan"], primary: ["/distribusi"], desc: "Input ritase & cek stock aktif / titipan." },
-  exec: { label: "Eksekutif: Manajer & ADPROD", short: "Eksekutif", icon: Eye, home: "/", allowed: ["/", "/spprb", "/koran", "/integrasi", "/produksi", "/penerimaan"], primary: ["/", "/integrasi"], desc: "Monitoring, persetujuan P-2, ekspor & integrasi." },
+  full: { label: "Semua Modul (Full System)", short: "Semua Modul", icon: Layers, home: "/", allowed: ["/", "/monitoring", "/spprb", "/produksi", "/distribusi", "/koran", "/penerimaan", "/integrasi"], primary: [], desc: "Seluruh modul terbuka." },
+  p2: { label: "Lapangan: Operator P-2 (Mobile View)", short: "Operator P-2", icon: Smartphone, home: "/produksi", allowed: ["/", "/spprb", "/produksi", "/monitoring", "/penerimaan"], primary: ["/produksi"], desc: "KKR / Koord. Jalur: input Form P-2 dari ponsel." },
+  dist: { label: "Lapangan: Tim Distribusi", short: "Tim Distribusi", icon: Users, home: "/distribusi", allowed: ["/", "/distribusi", "/koran", "/monitoring", "/penerimaan"], primary: ["/distribusi"], desc: "Input ritase & cek stock aktif / titipan." },
+  exec: { label: "Eksekutif: Manajer & ADPROD", short: "Eksekutif", icon: Eye, home: "/monitoring", allowed: ["/", "/monitoring", "/spprb", "/koran", "/integrasi", "/produksi", "/penerimaan"], primary: ["/monitoring", "/integrasi"], desc: "Monitoring, persetujuan P-2, ekspor & integrasi." },
 };
 
 function ModeSwitcher() {
@@ -95,11 +96,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const m = MODES[mode];
-  const phone = mode === "p2";
+  const isPortal = pathname === "/";
+  const phone = mode === "p2" && !isPortal;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const mobileItems = mode === "full"
+  const mobileItems = (mode === "full"
     ? NAV
-    : NAV.filter((i) => m.allowed.includes(i.kind === "link" ? i.href : i.prefix));
+    : NAV.filter((i) => m.allowed.includes(i.kind === "link" ? i.href : i.prefix))
+  ).filter((i) => !(i.kind === "link" && i.href === "/"));
 
   const openSidebarDropdown = () => {
     if (!isFinePointer()) return;
@@ -191,8 +194,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {/* sidebar */}
-        {!phone ? (
+        {/* sidebar (disembunyikan di halaman Portal Menu Utama `/`) */}
+        {!phone && !isPortal ? (
           <aside className="no-print sticky top-14 z-20 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-4 md:flex">
             <nav className="flex flex-1 flex-col gap-1">
               {NAV.map((it) => {
@@ -241,19 +244,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 key={sub.href}
                                 href={sub.href}
                                 prefetch={true}
-                                target={subActive ? undefined : "_blank"}
-                                rel={subActive ? undefined : "noopener noreferrer"}
                                 onClick={() => setPenerimaanOpen(false)}
                                 className={cn(
-                                  "group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
+                                  "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
                                   subActive
                                     ? "bg-wika text-white shadow-sm"
                                     : "text-navy hover:bg-wika-soft/90 hover:text-wika-dark",
                                 )}
                               >
                                 <SubIcon className="size-3.5 shrink-0" />
-                                <span className="flex-1">{sub.label}</span>
-                                {!subActive ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-50" /> : null}
+                                <span>{sub.label}</span>
                               </Link>
                             );
                           })}
@@ -268,16 +268,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 key={sub.href}
                                 href={sub.href}
                                 prefetch={true}
-                                target={subActive ? undefined : "_blank"}
-                                rel={subActive ? undefined : "noopener noreferrer"}
                                 className={cn(
-                                  "group flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                                  "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
                                   subActive ? "bg-wika text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
                                 )}
                               >
                                 <SubIcon className="size-3.5 shrink-0" />
-                                <span className="flex-1">{sub.label}</span>
-                                {!subActive ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-50" /> : null}
+                                <span>{sub.label}</span>
                               </Link>
                             );
                           })}
@@ -289,7 +286,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                 const allowed = m.allowed.includes(it.href);
                 const primary = m.primary.includes(it.href);
-                const current = pathname === it.href;
                 const Icon = it.icon;
                 const cls = cn(
                   "group flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-semibold transition-colors",
@@ -299,26 +295,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <>
                     <Icon className={cn("size-4 shrink-0", primary && "text-sky-300")} />
                     <span className="flex-1 truncate">{it.label}</span>
-                    {!allowed ? (
-                      <Lock className="size-3.5" />
-                    ) : (
-                      <>
-                        {primary ? <span className="size-1.5 rounded-full bg-sky-300" /> : null}
-                        {!current ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-50" /> : null}
-                      </>
-                    )}
+                    {!allowed ? <Lock className="size-3.5" /> : primary ? <span className="size-1.5 rounded-full bg-sky-300" /> : null}
                   </>
                 );
                 return allowed ? (
-                  <Link
-                    key={it.href}
-                    href={it.href}
-                    prefetch={true}
-                    target={current ? undefined : "_blank"}
-                    rel={current ? undefined : "noopener noreferrer"}
-                    className={cls}
-                    aria-current={isActive(it.href) ? "page" : undefined}
-                  >
+                  <Link key={it.href} href={it.href} prefetch={true} className={cls} aria-current={isActive(it.href) ? "page" : undefined}>
                     {inner}
                   </Link>
                 ) : (
@@ -369,7 +350,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
 
-      {/* mobile bottom nav */}
+      {/* mobile bottom nav (disembunyikan di halaman Portal Menu Utama `/`) */}
+      {!isPortal ? (
       <nav
         className={cn("no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]", !phone && "md:hidden", phone && "mx-auto max-w-[480px]")}
         aria-label="Navigasi utama"
@@ -409,6 +391,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </ul>
       </nav>
+      ) : null}
     </div>
   );
 }
