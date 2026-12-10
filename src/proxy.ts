@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIE, AUTH_TOKEN } from "@/lib/auth";
 
-const PROTECTED_PREFIXES = ["/spprb", "/produksi", "/distribusi", "/pesanan", "/penerimaan", "/integrasi"];
+const PROTECTED_PREFIXES = ["/spprb", "/produksi", "/distribusi", "/koran", "/pesanan", "/penerimaan", "/integrasi"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

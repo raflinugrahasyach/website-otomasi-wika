@@ -25,16 +25,16 @@ const NAV: NavEntry[] = [
   { kind: "link", href: "/spprb", label: "Input SPPrB", short: "SPPrB", icon: FilePlus2 },
   { kind: "link", href: "/produksi", label: "Produksi P2 dan BA", short: "P2 & BA", icon: Factory },
   { kind: "link", href: "/distribusi", label: "Distribusi & Rit", short: "Distribusi", icon: Truck },
-  { kind: "link", href: "/pesanan", label: "KORAN", short: "KORAN", icon: ClipboardList },
+  { kind: "link", href: "/koran", label: "KORAN", short: "KORAN", icon: ClipboardList },
   { kind: "dropdown", key: "penerimaan", prefix: "/penerimaan", label: "PENDATANGAN & PENERIMAAN", short: "Penerimaan", icon: PackageCheck, children: PENERIMAAN_ITEMS },
   { kind: "link", href: "/integrasi", label: "Integrasi & Export", short: "Integrasi", icon: FileSpreadsheet },
 ];
 
 export const MODES: Record<DemoMode, { label: string; short: string; icon: typeof Layers; home: string; allowed: string[]; primary: string[]; desc: string }> = {
-  full: { label: "Semua Modul (Full System)", short: "Semua Modul", icon: Layers, home: "/", allowed: ["/", "/spprb", "/produksi", "/distribusi", "/pesanan", "/penerimaan", "/integrasi"], primary: [], desc: "Seluruh modul terbuka." },
+  full: { label: "Semua Modul (Full System)", short: "Semua Modul", icon: Layers, home: "/", allowed: ["/", "/spprb", "/produksi", "/distribusi", "/koran", "/penerimaan", "/integrasi"], primary: [], desc: "Seluruh modul terbuka." },
   p2: { label: "Lapangan: Operator P-2 (Mobile View)", short: "Operator P-2", icon: Smartphone, home: "/produksi", allowed: ["/spprb", "/produksi", "/", "/penerimaan"], primary: ["/produksi"], desc: "KKR / Koord. Jalur: input Form P-2 dari ponsel." },
-  dist: { label: "Lapangan: Tim Distribusi", short: "Tim Distribusi", icon: Users, home: "/distribusi", allowed: ["/distribusi", "/pesanan", "/", "/penerimaan"], primary: ["/distribusi"], desc: "Input ritase & cek stock aktif / titipan." },
-  exec: { label: "Eksekutif: Manajer & ADPROD", short: "Eksekutif", icon: Eye, home: "/", allowed: ["/", "/spprb", "/pesanan", "/integrasi", "/produksi", "/penerimaan"], primary: ["/", "/integrasi"], desc: "Monitoring, persetujuan P-2, ekspor & integrasi." },
+  dist: { label: "Lapangan: Tim Distribusi", short: "Tim Distribusi", icon: Users, home: "/distribusi", allowed: ["/distribusi", "/koran", "/", "/penerimaan"], primary: ["/distribusi"], desc: "Input ritase & cek stock aktif / titipan." },
+  exec: { label: "Eksekutif: Manajer & ADPROD", short: "Eksekutif", icon: Eye, home: "/", allowed: ["/", "/spprb", "/koran", "/integrasi", "/produksi", "/penerimaan"], primary: ["/", "/integrasi"], desc: "Monitoring, persetujuan P-2, ekspor & integrasi." },
 };
 
 function ModeSwitcher() {
@@ -72,6 +72,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     setMobileMenuOpen(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }, [pathname]);
 
   React.useEffect(() => () => {
@@ -112,6 +115,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Subtle Top Route Progress Bar */}
+      <div
+        key={`bar-${pathname}`}
+        className="no-print route-bar pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-gradient-to-r from-wika via-sky-400 to-ok"
+        aria-hidden="true"
+      />
       {/* top bar */}
       <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
         <div className="flex h-14 items-center justify-between gap-2 px-3 md:px-5">
@@ -303,7 +312,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : null}
 
         <main className={cn("min-w-0 flex-1 px-3 pb-24 pt-4 md:px-6 md:pb-10", phone && "mx-auto w-full max-w-[480px] border-x border-line bg-canvas")}>
-          {children}
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
         </main>
       </div>
 
