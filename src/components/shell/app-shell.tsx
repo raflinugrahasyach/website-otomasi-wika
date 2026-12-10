@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
+  ArrowUpRight, Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { AUTH_USER } from "@/lib/auth";
@@ -241,16 +241,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 key={sub.href}
                                 href={sub.href}
                                 prefetch={true}
+                                target={subActive ? undefined : "_blank"}
+                                rel={subActive ? undefined : "noopener noreferrer"}
                                 onClick={() => setPenerimaanOpen(false)}
                                 className={cn(
-                                  "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
+                                  "group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
                                   subActive
                                     ? "bg-wika text-white shadow-sm"
                                     : "text-navy hover:bg-wika-soft/90 hover:text-wika-dark",
                                 )}
                               >
                                 <SubIcon className="size-3.5 shrink-0" />
-                                <span>{sub.label}</span>
+                                <span className="flex-1">{sub.label}</span>
+                                {!subActive ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-50" /> : null}
                               </Link>
                             );
                           })}
@@ -265,13 +268,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 key={sub.href}
                                 href={sub.href}
                                 prefetch={true}
+                                target={subActive ? undefined : "_blank"}
+                                rel={subActive ? undefined : "noopener noreferrer"}
                                 className={cn(
-                                  "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                                  "group flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
                                   subActive ? "bg-wika text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
                                 )}
                               >
                                 <SubIcon className="size-3.5 shrink-0" />
-                                <span>{sub.label}</span>
+                                <span className="flex-1">{sub.label}</span>
+                                {!subActive ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-50" /> : null}
                               </Link>
                             );
                           })}
@@ -283,6 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                 const allowed = m.allowed.includes(it.href);
                 const primary = m.primary.includes(it.href);
+                const current = pathname === it.href;
                 const Icon = it.icon;
                 const cls = cn(
                   "group flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-semibold transition-colors",
@@ -292,11 +299,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <>
                     <Icon className={cn("size-4 shrink-0", primary && "text-sky-300")} />
                     <span className="flex-1 truncate">{it.label}</span>
-                    {!allowed ? <Lock className="size-3.5" /> : primary ? <span className="size-1.5 rounded-full bg-sky-300" /> : null}
+                    {!allowed ? (
+                      <Lock className="size-3.5" />
+                    ) : (
+                      <>
+                        {primary ? <span className="size-1.5 rounded-full bg-sky-300" /> : null}
+                        {!current ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-50" /> : null}
+                      </>
+                    )}
                   </>
                 );
                 return allowed ? (
-                  <Link key={it.href} href={it.href} prefetch={true} className={cls} aria-current={isActive(it.href) ? "page" : undefined}>{inner}</Link>
+                  <Link
+                    key={it.href}
+                    href={it.href}
+                    prefetch={true}
+                    target={current ? undefined : "_blank"}
+                    rel={current ? undefined : "noopener noreferrer"}
+                    className={cls}
+                    aria-current={isActive(it.href) ? "page" : undefined}
+                  >
+                    {inner}
+                  </Link>
                 ) : (
                   <span key={it.href} className={cls} title="Di luar peran pada mode tampilan ini">{inner}</span>
                 );

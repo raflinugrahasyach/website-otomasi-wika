@@ -89,7 +89,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     } catch { /* ignore */ }
   }, []);
 
-  // Fetch ONCE on initial mount + listen to cross-tab BroadcastChannel (no background polling loop)
+  // Fetch ONCE on initial mount + listen to cross-tab BroadcastChannel + silent refresh on tab focus/visibility
   React.useEffect(() => {
     if (!initialized.current) {
       initialized.current = true;
@@ -99,7 +99,26 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       bc.current = new BroadcastChannel("wika-sync");
       bc.current.onmessage = () => refresh();
     } catch { /* unsupported */ }
-    return () => { bc.current?.close(); };
+
+    let lastFocusSync = 0;
+    const silentSync = () => {
+      const now = Date.now();
+      if (now - lastFocusSync < 1500) return;
+      lastFocusSync = now;
+      refresh(false);
+    };
+    const onFocus = () => silentSync();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") silentSync();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      bc.current?.close();
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [refresh]);
 
   // Supabase Realtime (only when env configured)
