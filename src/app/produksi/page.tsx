@@ -1,7 +1,8 @@
 "use client";
 import * as React from "react";
+import Link from "next/link";
 import {
-  CheckCheck, CheckCircle2, ChevronDown, ChevronUp, ClipboardCheck, ClipboardList, Factory, Pencil, Plus, Printer, RotateCcw, Save, ShieldCheck, Sparkles, Trash2,
+  CheckCheck, CheckCircle2, ClipboardCheck, Factory, FilePlus2, Pencil, Plus, Printer, RotateCcw, Save, ShieldCheck, Trash2,
 } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton } from "@/components/controls";
@@ -10,8 +11,8 @@ import {
 } from "@/components/ui/ui";
 import { FormP2PrintSheet, type P2PrintGroup } from "@/components/form-p2-print";
 import { dayName, fmtDate, fmtNum, fmtSigned } from "@/lib/format";
-import { KATEGORI_LABEL, KLASIFIKASI, parseKodeFromSpprb, weekOf, WILAYAH_OPTIONS } from "@/lib/wika";
-import type { KategoriSheet, KodeKlasifikasi, ProductionLog, Shift, StatusApproval } from "@/lib/types";
+import { weekOf } from "@/lib/wika";
+import type { ProductionLog, Shift, StatusApproval } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
 const DRAFT_KEY = "pcp-p2-draft-v2";
@@ -36,13 +37,6 @@ interface DraftState {
   lines: DraftLine[];
 }
 
-interface QuickSpprbItem {
-  key: string;
-  kode_sumber_daya: string;
-  type_produk: string;
-  qty_spprb: string;
-}
-
 let lineSeq = 1;
 const emptyLine = (key?: string): DraftLine => ({
   key: key ?? `line-${Date.now()}-${++lineSeq}`,
@@ -52,14 +46,6 @@ const emptyLine = (key?: string): DraftLine => ({
   ra: "",
   ri: "",
   keterangan: "",
-});
-
-let spprbItemSeq = 1;
-const emptySpprbItem = (key?: string): QuickSpprbItem => ({
-  key: key ?? `si-${++spprbItemSeq}`,
-  kode_sumber_daya: "",
-  type_produk: "",
-  qty_spprb: "",
 });
 
 const defaultDraft = (): DraftState => ({
@@ -87,18 +73,6 @@ export default function ProduksiPage() {
   const [printGroup, setPrintGroup] = React.useState<P2PrintGroup | null>(null);
   const hydrated = React.useRef(false);
 
-  // Collapsible Panel: Input SPPrB Baru
-  const [spprbOpen, setSpprbOpen] = React.useState(false);
-  const [newNoSpprb, setNewNoSpprb] = React.useState("");
-  const [newNoNpp, setNewNoNpp] = React.useState("");
-  const [newPelanggan, setNewPelanggan] = React.useState("");
-  const [newProyek, setNewProyek] = React.useState("");
-  const [newWilayah, setNewWilayah] = React.useState(WILAYAH_OPTIONS[0]);
-  const [newKodeKlas, setNewKodeKlas] = React.useState<KodeKlasifikasi>("RT");
-  const [newKategori, setNewKategori] = React.useState<KategoriSheet>("PRACETAK");
-  const [newSpprbItems, setNewSpprbItems] = React.useState<QuickSpprbItem[]>([emptySpprbItem("si-0")]);
-  const [savingSpprb, setSavingSpprb] = React.useState(false);
-
   // Historical Edit Modal state
   const [editingLog, setEditingLog] = React.useState<ProductionLog | null>(null);
   const [editTanggal, setEditTanggal] = React.useState("");
@@ -109,19 +83,6 @@ export default function ProduksiPage() {
   const [editKet, setEditKet] = React.useState("");
   const [editKkr, setEditKkr] = React.useState("");
   const [savingEdit, setSavingEdit] = React.useState(false);
-
-  // Auto-classifier from No. SPPrB (Klasifikasi dan Penjelasan Produk)
-  const detectedKode = React.useMemo(() => parseKodeFromSpprb(newNoSpprb), [newNoSpprb]);
-  React.useEffect(() => {
-    if (!detectedKode) return;
-    setNewKodeKlas(detectedKode);
-    const info = KLASIFIKASI[detectedKode];
-    if (info.sheetDefault) {
-      setNewKategori(info.sheetDefault);
-    } else if (detectedKode === "PI" && newKategori !== "TP_BULAT" && newKategori !== "TP_KOTAK") {
-      setNewKategori("TP_BULAT");
-    }
-  }, [detectedKode, newKategori]);
 
   // Restore draft from localStorage
   React.useEffect(() => {
@@ -295,51 +256,6 @@ export default function ProduksiPage() {
     toast("Draft Produksi P2 & BA dikosongkan", "info");
   };
 
-  async function handleSaveQuickSpprb(e: React.FormEvent) {
-    e.preventDefault();
-    const validItems = newSpprbItems.filter((i) => i.type_produk.trim() && (Number(i.qty_spprb) || 0) > 0);
-    if (!newNoSpprb.trim() || !newNoNpp.trim() || !newPelanggan.trim() || !validItems.length) {
-      toast("Lengkapi No. SPPrB, No. NPP, Pelanggan, dan minimal 1 Type Produk dengan Qty > 0.", "err");
-      return;
-    }
-    setSavingSpprb(true);
-    const ok = await dispatch(
-      {
-        op: "createOrder",
-        order: {
-          no_npp: newNoNpp.trim(),
-          no_spprb: newNoSpprb.trim(),
-          pelanggan: newPelanggan.trim(),
-          proyek: newProyek.trim() || newPelanggan.trim(),
-          wilayah_penjualan: newWilayah,
-          kode_klasifikasi: newKodeKlas,
-          kategori_sheet: newKategori,
-          tanggal_penerimaan_spprb: draft.tanggal || "2026-11-24",
-          jalur_default: `JL ${draft.jalurBase}`,
-        },
-        items: validItems.map((i) => ({
-          kode_sumber_daya: i.kode_sumber_daya.trim() || "-",
-          type_produk: i.type_produk.trim(),
-          qty_spprb: Math.round(Number(i.qty_spprb) || 0),
-          prod_sd_minggu_lalu: 0,
-          dist_sd_minggu_lalu: 0,
-          volume_m3_per_unit: null,
-          harga_satuan: null,
-        })),
-      },
-      `SPPrB ${newNoSpprb.trim()} (${KATEGORI_LABEL[newKategori]}) tersimpan & langsung siap dipilih di Form P2!`,
-    );
-    setSavingSpprb(false);
-    if (ok) {
-      setNewNoSpprb("");
-      setNewNoNpp("");
-      setNewPelanggan("");
-      setNewProyek("");
-      setNewSpprbItems([emptySpprbItem()]);
-      setSpprbOpen(false);
-    }
-  }
-
   const totalRa = draft.lines.reduce((a, l) => a + (Number(l.ra) || 0), 0);
   const totalRi = draft.lines.reduce((a, l) => a + (Number(l.ri) || 0), 0);
   const totalDiff = totalRi - totalRa;
@@ -457,158 +373,30 @@ export default function ProduksiPage() {
     if (ok) setEditingLog(null);
   }
 
-  const spprbKlasInfo = KLASIFIKASI[newKodeKlas];
-
   return (
     <div className="space-y-4">
       <PageHeader
         title="Produksi P2 dan BA"
-        subtitle="Input SPPrB baru, pencatatan rencana vs realisasi produksi harian horizontal, dan verifikasi 3 tingkat."
+        subtitle="Pencatatan rencana vs realisasi produksi harian horizontal dan verifikasi 3 tingkat."
         actions={
-          draftSavedAt ? (
-            <span className="num inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[11px] text-muted">
-              <Save className="size-3.5 text-ok" /> Draft tersimpan {draftSavedAt}
-            </span>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {draftSavedAt ? (
+              <span className="num inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-[11px] text-muted">
+                <Save className="size-3.5 text-ok" /> Draft tersimpan {draftSavedAt}
+              </span>
+            ) : null}
+            <Link
+              href="/spprb"
+              prefetch={true}
+              className="focus-ring inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-wika/30 bg-wika-soft px-3 py-1.5 text-xs font-semibold text-wika-dark transition-colors hover:bg-sky-100"
+            >
+              <FilePlus2 className="size-3.5" /> + SPPrB belum terdaftar? Input di menu Input SPPrB
+            </Link>
+          </div>
         }
       />
 
-      {/* PANEL 1: INPUT SPPrB BARU (Collapsible Quick-Form di Paling Atas) */}
-      <Card className="border-wika/30">
-        <button
-          type="button"
-          onClick={() => setSpprbOpen((o) => !o)}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-wika-soft/40"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-md bg-wika-soft text-wika">
-              <ClipboardList className="size-4" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-navy">Input SPPrB Baru</span>
-                <Badge tone="blue" className="text-[10px]"><Sparkles className="size-3" /> Auto-Klasifikasi Produk</Badge>
-              </div>
-              <p className="text-xs text-muted">
-                Tambahkan SPPrB &amp; produk baru langsung di sini — otomatis tersedia pada form Produksi P2 &amp; BA di bawah tanpa refresh.
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-navy">
-            {spprbOpen ? "Tutup Form" : "+ Input SPPrB Baru"}
-            {spprbOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-          </span>
-        </button>
-
-        {spprbOpen ? (
-          <CardBody className="border-t border-line bg-slate-50/50">
-            <form onSubmit={handleSaveQuickSpprb} className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Field label="No. SPPrB *" hint="Auto-deteksi PO/PI/RT/HD/BR/RY/MR/OT">
-                  <Input value={newNoSpprb} onChange={(e) => setNewNoSpprb(e.target.value)} placeholder="160/RT/SPPRB/VI/WP-V/2026/P04" className="num" required />
-                </Field>
-                <Field label="No. NPP *">
-                  <Input value={newNoNpp} onChange={(e) => setNewNoNpp(e.target.value)} placeholder="26.1E.1480.BF" className="num" required />
-                </Field>
-                <Field label="Pelanggan *">
-                  <Input value={newPelanggan} onChange={(e) => setNewPelanggan(e.target.value)} placeholder="Nama Pelanggan / JO" required />
-                </Field>
-                <Field label="Proyek *">
-                  <Input value={newProyek} onChange={(e) => setNewProyek(e.target.value)} placeholder="Nama Proyek" required />
-                </Field>
-              </div>
-
-              <div className="grid gap-3 rounded-lg border border-wika/25 bg-wika-soft/50 p-3 sm:grid-cols-3">
-                <Field label="Kode Klasifikasi">
-                  <Select
-                    value={newKodeKlas}
-                    onChange={(e) => {
-                      const k = e.target.value as KodeKlasifikasi;
-                      setNewKodeKlas(k);
-                      if (KLASIFIKASI[k].sheetDefault) setNewKategori(KLASIFIKASI[k].sheetDefault!);
-                      else if (newKategori !== "TP_BULAT" && newKategori !== "TP_KOTAK") setNewKategori("TP_BULAT");
-                    }}
-                  >
-                    {(Object.keys(KLASIFIKASI) as KodeKlasifikasi[]).map((k) => (
-                      <option key={k} value={k}>{k} — {KLASIFIKASI[k].nama}</option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Kategori Sheet Monitoring" hint={detectedKode ? `Terdeteksi otomatis dari SPPrB (${detectedKode})` : "Pilih kategori produk"}>
-                  <Select value={newKategori} onChange={(e) => setNewKategori(e.target.value as KategoriSheet)} disabled={spprbKlasInfo.sheetOptions.length === 1}>
-                    {spprbKlasInfo.sheetOptions.map((s) => <option key={s} value={s}>{KATEGORI_LABEL[s]}</option>)}
-                  </Select>
-                </Field>
-                <Field label="Wilayah Penjualan">
-                  <Select value={newWilayah} onChange={(e) => setNewWilayah(e.target.value)}>
-                    {WILAYAH_OPTIONS.map((w) => <option key={w} value={w}>{w}</option>)}
-                  </Select>
-                </Field>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wide text-navy">Daftar Item Produk SPPrB</span>
-                  <Button type="button" variant="soft" size="sm" onClick={() => setNewSpprbItems((p) => [...p, emptySpprbItem()])}>
-                    <Plus className="size-3.5" /> Tambah Item Produk
-                  </Button>
-                </div>
-                {newSpprbItems.map((it, idx) => (
-                  <div key={it.key} className="grid grid-cols-12 items-end gap-2 rounded-md border border-line bg-surface p-2.5">
-                    <Field label={`Kode Sumber Daya #${idx + 1}`} className="col-span-4 sm:col-span-3">
-                      <Input
-                        value={it.kode_sumber_daya}
-                        onChange={(e) => setNewSpprbItems((p) => p.map((x) => (x.key === it.key ? { ...x, kode_sumber_daya: e.target.value } : x)))}
-                        placeholder="BAA112PF15"
-                        className="num min-h-9"
-                      />
-                    </Field>
-                    <Field label="Type Produk *" className="col-span-8 sm:col-span-5">
-                      <Input
-                        value={it.type_produk}
-                        onChange={(e) => setNewSpprbItems((p) => p.map((x) => (x.key === it.key ? { ...x, type_produk: e.target.value } : x)))}
-                        placeholder="W.500.A.1000.L-18"
-                        className="num min-h-9"
-                        required
-                      />
-                    </Field>
-                    <Field label="Qty SPPrB *" className="col-span-10 sm:col-span-3">
-                      <NumInput
-                        value={it.qty_spprb}
-                        onChange={(e) => setNewSpprbItems((p) => p.map((x) => (x.key === it.key ? { ...x, qty_spprb: e.target.value } : x)))}
-                        placeholder="100"
-                        className="min-h-9"
-                        required
-                      />
-                    </Field>
-                    <div className="col-span-2 flex justify-end sm:col-span-1">
-                      {newSpprbItems.length > 1 ? (
-                        <button
-                          type="button"
-                          onClick={() => setNewSpprbItems((p) => p.filter((x) => x.key !== it.key))}
-                          className="rounded p-2 text-muted hover:bg-alert-soft hover:text-alert"
-                          aria-label="Hapus item"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex justify-end gap-2 border-t border-line pt-3">
-                <Button type="button" variant="outline" onClick={() => setSpprbOpen(false)}>Batal</Button>
-                <Button type="submit" disabled={savingSpprb}>
-                  <CheckCheck className="size-4" /> {savingSpprb ? "Menyimpan…" : "Simpan SPPrB Baru"}
-                </Button>
-              </div>
-            </form>
-          </CardBody>
-        ) : null}
-      </Card>
-
-      {/* PANEL 2: FORM INPUT PRODUKSI P2 & BA — WIDE HORIZONTAL GRID */}
+      {/* FORM INPUT PRODUKSI P2 & BA — WIDE HORIZONTAL GRID */}
       <Card>
         <CardHeader className="flex-wrap">
           <div>

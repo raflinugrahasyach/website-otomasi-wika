@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
+  Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { AUTH_USER } from "@/lib/auth";
@@ -22,6 +22,7 @@ type NavEntry =
 
 const NAV: NavEntry[] = [
   { kind: "link", href: "/", label: "Monitoring", short: "Monitor", icon: Gauge },
+  { kind: "link", href: "/spprb", label: "Input SPPrB", short: "SPPrB", icon: FilePlus2 },
   { kind: "link", href: "/produksi", label: "Produksi P2 dan BA", short: "P2 & BA", icon: Factory },
   { kind: "link", href: "/distribusi", label: "Distribusi & Rit", short: "Distribusi", icon: Truck },
   { kind: "link", href: "/pesanan", label: "KORAN", short: "KORAN", icon: ClipboardList },
@@ -30,10 +31,10 @@ const NAV: NavEntry[] = [
 ];
 
 export const MODES: Record<DemoMode, { label: string; short: string; icon: typeof Layers; home: string; allowed: string[]; primary: string[]; desc: string }> = {
-  full: { label: "Semua Modul (Full System)", short: "Semua Modul", icon: Layers, home: "/", allowed: ["/", "/produksi", "/distribusi", "/pesanan", "/penerimaan", "/integrasi"], primary: [], desc: "Seluruh modul terbuka." },
-  p2: { label: "Lapangan: Operator P-2 (Mobile View)", short: "Operator P-2", icon: Smartphone, home: "/produksi", allowed: ["/produksi", "/", "/penerimaan"], primary: ["/produksi"], desc: "KKR / Koord. Jalur: input Form P-2 dari ponsel." },
+  full: { label: "Semua Modul (Full System)", short: "Semua Modul", icon: Layers, home: "/", allowed: ["/", "/spprb", "/produksi", "/distribusi", "/pesanan", "/penerimaan", "/integrasi"], primary: [], desc: "Seluruh modul terbuka." },
+  p2: { label: "Lapangan: Operator P-2 (Mobile View)", short: "Operator P-2", icon: Smartphone, home: "/produksi", allowed: ["/spprb", "/produksi", "/", "/penerimaan"], primary: ["/produksi"], desc: "KKR / Koord. Jalur: input Form P-2 dari ponsel." },
   dist: { label: "Lapangan: Tim Distribusi", short: "Tim Distribusi", icon: Users, home: "/distribusi", allowed: ["/distribusi", "/pesanan", "/", "/penerimaan"], primary: ["/distribusi"], desc: "Input ritase & cek stock aktif / titipan." },
-  exec: { label: "Eksekutif: Manajer & ADPROD", short: "Eksekutif", icon: Eye, home: "/", allowed: ["/", "/pesanan", "/integrasi", "/produksi", "/penerimaan"], primary: ["/", "/integrasi"], desc: "Monitoring, persetujuan P-2, ekspor & integrasi." },
+  exec: { label: "Eksekutif: Manajer & ADPROD", short: "Eksekutif", icon: Eye, home: "/", allowed: ["/", "/spprb", "/pesanan", "/integrasi", "/produksi", "/penerimaan"], primary: ["/", "/integrasi"], desc: "Monitoring, persetujuan P-2, ekspor & integrasi." },
 };
 
 function ModeSwitcher() {
