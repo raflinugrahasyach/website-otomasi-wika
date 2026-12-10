@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, LayoutGrid, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
+  Boxes, ChevronDown, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { AUTH_USER } from "@/lib/auth";
@@ -21,7 +21,6 @@ type NavEntry =
   | { kind: "dropdown"; key: string; prefix: string; label: string; short: string; icon: typeof PackageCheck; children: typeof PENERIMAAN_ITEMS };
 
 const NAV: NavEntry[] = [
-  { kind: "link", href: "/", label: "Beranda / Menu Utama", short: "Menu", icon: LayoutGrid },
   { kind: "link", href: "/monitoring", label: "Monitoring", short: "Monitor", icon: Gauge },
   { kind: "link", href: "/spprb", label: "Input SPPrB", short: "SPPrB", icon: FilePlus2 },
   { kind: "link", href: "/produksi", label: "Produksi P2 dan BA", short: "P2 & BA", icon: Factory },
@@ -96,13 +95,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const m = MODES[mode];
-  const isPortal = pathname === "/";
-  const phone = mode === "p2" && !isPortal;
+  const phone = mode === "p2";
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const mobileItems = (mode === "full"
+  const mobileItems = mode === "full"
     ? NAV
-    : NAV.filter((i) => m.allowed.includes(i.kind === "link" ? i.href : i.prefix))
-  ).filter((i) => !(i.kind === "link" && i.href === "/"));
+    : NAV.filter((i) => m.allowed.includes(i.kind === "link" ? i.href : i.prefix));
 
   const openSidebarDropdown = () => {
     if (!isFinePointer()) return;
@@ -194,8 +191,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {/* sidebar (disembunyikan di halaman Portal Menu Utama `/`) */}
-        {!phone && !isPortal ? (
+        {/* sidebar */}
+        {!phone ? (
           <aside className="no-print sticky top-14 z-20 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-4 md:flex">
             <nav className="flex flex-1 flex-col gap-1">
               {NAV.map((it) => {
@@ -350,8 +347,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
 
-      {/* mobile bottom nav (disembunyikan di halaman Portal Menu Utama `/`) */}
-      {!isPortal ? (
+      {/* mobile bottom nav */}
       <nav
         className={cn("no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]", !phone && "md:hidden", phone && "mx-auto max-w-[480px]")}
         aria-label="Navigasi utama"
@@ -391,7 +387,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </ul>
       </nav>
-      ) : null}
     </div>
   );
 }
