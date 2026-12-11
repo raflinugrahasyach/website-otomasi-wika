@@ -4,6 +4,7 @@ import { addSyncLog, applyMutation, type State } from "./mutations";
 import { localStore, seedDataset } from "./server/local-store";
 import { supabaseConfigured, supabaseStore } from "./server/supabase-store";
 import { pushToGoogleSheets, sheetsConfigured, type SyncResult } from "./server/sheets-sync";
+import { computeItemSaldoAkhir, syncMatgisExternal } from "./server/matgis-sync";
 import { weekOf } from "./wika";
 
 /**
@@ -52,6 +53,23 @@ export async function mutate(m: Mutation): Promise<Snapshot> {
   const { state: next, changes } = applyMutation(state, m, seedDataset);
   await s.save(next, changes);
   if (SHEETS_TRIGGER_OPS.has(m.op) && next.settings.auto_sync) scheduleAutoSync();
+
+  // Non-blocking sync to Opname Pasuruan Spreadsheet & Material Strategis Apps Script
+  if (m.op === "addInventoryTransaction" || m.op === "updateInventoryTransaction") {
+    const tx =
+      m.op === "addInventoryTransaction"
+        ? next.data.inventory_transactions[0]
+        : next.data.inventory_transactions.find((t) => t.id === m.id);
+    if (tx) {
+      const item = next.data.inventory_items.find((i) => i.id === tx.item_id);
+      if (item && item.kategori === "MATERIAL") {
+        const saldoAkhir = computeItemSaldoAkhir(next.data, item.id);
+        const type = tx.pemakaian > 0 && tx.pendatangan === 0 ? "pemakaian" : "pendatangan";
+        void syncMatgisExternal({ type, item, tx, saldoAkhir }).catch(() => undefined);
+      }
+    }
+  }
+
   return getSnapshot();
 }
 

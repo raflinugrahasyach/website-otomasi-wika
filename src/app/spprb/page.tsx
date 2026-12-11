@@ -39,7 +39,6 @@ export default function InputSpprbPage() {
   const [proyek, setProyek] = React.useState("");
   const [wilayah, setWilayah] = React.useState(WILAYAH_OPTIONS[0]);
   const [tanggalTerima, setTanggalTerima] = React.useState("2026-11-24");
-  const [jalurDefault, setJalurDefault] = React.useState("");
   const [kodeKlas, setKodeKlas] = React.useState<KodeKlasifikasi>("RT");
   const [kategori, setKategori] = React.useState<KategoriSheet>("PRACETAK");
   const [items, setItems] = React.useState<SpprbItemDraft[]>(() => [emptyItem("spprb-item-0")]);
@@ -53,7 +52,6 @@ export default function InputSpprbPage() {
   const [editProyek, setEditProyek] = React.useState("");
   const [editWilayah, setEditWilayah] = React.useState(WILAYAH_OPTIONS[0]);
   const [editTanggalTerima, setEditTanggalTerima] = React.useState("");
-  const [editJalurDefault, setEditJalurDefault] = React.useState("");
   const [editKodeKlas, setEditKodeKlas] = React.useState<KodeKlasifikasi>("RT");
   const [editKategori, setEditKategori] = React.useState<KategoriSheet>("PRACETAK");
   const [editItems, setEditItems] = React.useState<SpprbItemDraft[]>([]);
@@ -102,7 +100,6 @@ export default function InputSpprbPage() {
     setProyek("");
     setWilayah(WILAYAH_OPTIONS[0]);
     setTanggalTerima("2026-11-24");
-    setJalurDefault("");
     setKodeKlas("RT");
     setKategori("PRACETAK");
     setItems([emptyItem()]);
@@ -128,7 +125,7 @@ export default function InputSpprbPage() {
           kode_klasifikasi: kodeKlas,
           kategori_sheet: kategori,
           tanggal_penerimaan_spprb: tanggalTerima || null,
-          jalur_default: jalurDefault.trim() || null,
+          jalur_default: null,
         },
         items: validItems.map((i) => ({
           kode_sumber_daya: i.kode_sumber_daya.trim() || "-",
@@ -156,7 +153,6 @@ export default function InputSpprbPage() {
       setEditProyek(ord.proyek);
       setEditWilayah(ord.wilayah_penjualan || WILAYAH_OPTIONS[0]);
       setEditTanggalTerima(ord.tanggal_penerimaan_spprb || "");
-      setEditJalurDefault(ord.jalur_default || "");
       setEditKodeKlas((ord.kode_klasifikasi as KodeKlasifikasi) || "RT");
       setEditKategori(ord.kategori_sheet);
       setEditItems(
@@ -198,7 +194,6 @@ export default function InputSpprbPage() {
           kode_klasifikasi: editKodeKlas,
           kategori_sheet: editKategori,
           tanggal_penerimaan_spprb: editTanggalTerima || null,
-          jalur_default: editJalurDefault.trim() || null,
         },
         items: validItems.map((i) => ({
           id: i.id,
@@ -360,12 +355,6 @@ export default function InputSpprbPage() {
               </Field>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Jalur Default (opsional)" hint="Contoh: JL 8 atau JL 4">
-                <Input value={jalurDefault} onChange={(e) => setJalurDefault(e.target.value)} placeholder="JL 8" />
-              </Field>
-            </div>
-
             {/* Multi-Item Builder */}
             <div className="space-y-2 border-t border-line pt-3">
               <div className="flex items-center justify-between">
@@ -500,10 +489,7 @@ export default function InputSpprbPage() {
           </div>
           <Field label="Nama Proyek *"><Input value={editProyek} onChange={(e) => setEditProyek(e.target.value)} required /></Field>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Tanggal Penerimaan SPPrB"><Input type="date" value={editTanggalTerima} onChange={(e) => setEditTanggalTerima(e.target.value)} /></Field>
-            <Field label="Jalur Default"><Input value={editJalurDefault} onChange={(e) => setEditJalurDefault(e.target.value)} placeholder="JL 8" /></Field>
-          </div>
+          <Field label="Tanggal Penerimaan SPPrB"><Input type="date" value={editTanggalTerima} onChange={(e) => setEditTanggalTerima(e.target.value)} /></Field>
 
           <div className="space-y-2 border-t border-line pt-3">
             <div className="flex items-center justify-between">

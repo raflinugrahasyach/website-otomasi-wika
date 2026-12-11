@@ -67,7 +67,7 @@ const ALLOWED_COLUMNS: Record<string, readonly string[]> = {
   ],
   inventory_transactions: [
     "id", "item_id", "tanggal", "pendatangan", "pemakaian",
-    "jalur_pemakaian", "keterangan", "created_at",
+    "total_rupiah", "harga_satuan", "jalur_pemakaian", "keterangan", "created_at",
   ],
   audit_logs: [
     "id", "modul", "aksi", "ringkasan", "created_at",

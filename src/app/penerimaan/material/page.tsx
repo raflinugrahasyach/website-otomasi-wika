@@ -1,5 +1,5 @@
-import { PenerimaanView } from "@/components/penerimaan-view";
+import { redirect } from "next/navigation";
 
-export default function PenerimaanMaterialPage() {
-  return <PenerimaanView kategori="MATERIAL" />;
+export default function PenerimaanMaterialIndexPage() {
+  redirect("/penerimaan/material/pendatangan");
 }

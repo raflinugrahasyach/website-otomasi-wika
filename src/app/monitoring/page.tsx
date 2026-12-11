@@ -1,17 +1,38 @@
 "use client";
 import * as React from "react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Boxes, Factory, Package, Target, Timer, Truck } from "lucide-react";
+import {
+  Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from "recharts";
+import { CheckCircle2, ClipboardCheck, Factory, FileCheck2, Gauge, TrendingUp } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton, SyncPill, WeekSelector } from "@/components/controls";
-import { MonitoringSection } from "@/components/monitoring-table";
-import { Card, CardBody, CardHeader, CardTitle, PageHeader, ProgressBar } from "@/components/ui/ui";
-import { fmtNum, fmtPct, safeDiv, dayMonthShort } from "@/lib/format";
-import { KATEGORI_LABEL, KATEGORI_ORDER, weekLabel } from "@/lib/wika";
+import { Badge, Card, CardBody, CardHeader, CardTitle, EmptyState, Input, PageHeader, ProgressBar, Segmented } from "@/components/ui/ui";
+import { dayMonthShort, dayName, fmtDate, fmtNum, fmtPct, fmtSigned, safeDiv } from "@/lib/format";
+import { KATEGORI_LABEL, weekDays, weekLabel } from "@/lib/wika";
+import type { KategoriSheet, StatusApproval } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
-function Kpi({ icon: Icon, label, value, sub, tone = "blue", children }: {
-  icon: typeof Target; label: string; value: string; sub?: React.ReactNode; tone?: "blue" | "green" | "red" | "amber" | "navy"; children?: React.ReactNode;
+const PIE_COLORS: Record<KategoriSheet, string> = {
+  TP_BULAT: "#0077C8",
+  TP_KOTAK: "#0B1F3A",
+  TL: "#10B981",
+  PRACETAK: "#D97706",
+};
+
+const STATUS_COLORS: Record<StatusApproval, string> = {
+  DISETUJUI: "#10B981",
+  DIPERIKSA: "#0077C8",
+  DRAFT: "#D97706",
+};
+
+const STATUS_LABEL: Record<StatusApproval, string> = {
+  DISETUJUI: "Disetujui",
+  DIPERIKSA: "Diperiksa",
+  DRAFT: "Draft",
+};
+
+function StatCard({ icon: Icon, label, value, sub, tone = "blue", children }: {
+  icon: typeof Factory; label: string; value: string; sub?: React.ReactNode; tone?: "blue" | "green" | "red" | "amber" | "navy"; children?: React.ReactNode;
 }) {
   const t = { blue: "text-wika bg-wika-soft", green: "text-ok bg-ok-soft", red: "text-alert bg-alert-soft", amber: "text-warn bg-warn-soft", navy: "text-white bg-navy" }[tone];
   return (
@@ -27,125 +48,297 @@ function Kpi({ icon: Icon, label, value, sub, tone = "blue", children }: {
   );
 }
 
-export default function DashboardPage() {
-  const { computed, loading, error, minggu, snap } = useData();
+export default function MonitoringProduksiPage() {
+  const { snap, loading, error, minggu, weekStart } = useData();
+  const [barMode, setBarMode] = React.useState<"JALUR" | "HARIAN">("JALUR");
+  const [pieMode, setPieMode] = React.useState<"KATEGORI" | "STATUS">("KATEGORI");
+  const [filterDate, setFilterDate] = React.useState("");
+
+  const days = React.useMemo(() => weekDays(weekStart), [weekStart]);
+  const weekEnd = days[6];
 
   const analytics = React.useMemo(() => {
-    if (!computed || !snap) return null;
-    const t = computed.totals;
-    const pct = safeDiv(t.achievement, t.qty) * 100;
-    const nBat = snap.stock_titipan.length;
-    const activeOrderItems = computed.rows.filter((r) => r.qty > 0).length;
-    const chart = computed.days.map((d, i) => ({
-      hari: dayMonthShort(d).replace(/ \w{3}$/, ""),
-      Produksi: t.prodDays[i],
-      Distribusi: t.distDays[i],
-    }));
-    const hasData = chart.some((c) => c.Produksi > 0 || c.Distribusi > 0);
-    return { t, pct, nBat, activeOrderItems, chart, hasData };
-  }, [computed, snap]);
+    if (!snap) return null;
+    const orderMap = new Map(snap.orders.map((o) => [o.id, o]));
+    const itemMap = new Map(snap.order_items.map((i) => [i.id, i]));
 
-  if (loading && !computed) return <SkeletonPage />;
-  if (error && !computed) return <div className="rounded-lg border border-alert/30 bg-alert-soft p-4 text-sm text-alert">Gagal memuat data: {error}</div>;
-  if (!computed || !snap || !analytics) return null;
-  const { t, pct, nBat, activeOrderItems, chart, hasData } = analytics;
+    const weekLogs = snap.production_logs.filter((l) => {
+      if (filterDate) return l.tanggal === filterDate;
+      return l.tanggal >= weekStart && l.tanggal <= weekEnd;
+    });
+
+    let totalRa = 0;
+    let totalRi = 0;
+    const byJalur = new Map<string, { label: string; Rencana: number; Realisasi: number }>();
+    const byDay = new Map<string, { label: string; Rencana: number; Realisasi: number }>(
+      days.map((d) => [d, { label: dayMonthShort(d).replace(/ \w{3}$/, ""), Rencana: 0, Realisasi: 0 }]),
+    );
+    const byKat: Record<KategoriSheet, number> = { TP_KOTAK: 0, TP_BULAT: 0, TL: 0, PRACETAK: 0 };
+    const byStatus: Record<StatusApproval, number> = { DISETUJUI: 0, DIPERIKSA: 0, DRAFT: 0 };
+
+    for (const l of weekLogs) {
+      totalRa += l.ra_rencana || 0;
+      totalRi += l.ri_realisasi || 0;
+
+      const baseJalur = l.jalur === "ADPROD" ? "ADPROD" : `Jalur ${l.jalur.split("/")[0]}`;
+      const j = byJalur.get(baseJalur) ?? { label: baseJalur, Rencana: 0, Realisasi: 0 };
+      j.Rencana += l.ra_rencana || 0;
+      j.Realisasi += l.ri_realisasi || 0;
+      byJalur.set(baseJalur, j);
+
+      const dRow = byDay.get(l.tanggal);
+      if (dRow) {
+        dRow.Rencana += l.ra_rencana || 0;
+        dRow.Realisasi += l.ri_realisasi || 0;
+      }
+
+      const it = itemMap.get(l.order_item_id);
+      const ord = it ? orderMap.get(it.order_id) : undefined;
+      if (ord) {
+        byKat[ord.kategori_sheet] = (byKat[ord.kategori_sheet] ?? 0) + (l.ri_realisasi || 0);
+      }
+      byStatus[l.status_approval] = (byStatus[l.status_approval] ?? 0) + 1;
+    }
+
+    const jalurData = Array.from(byJalur.values()).sort((a, b) => a.label.localeCompare(b.label));
+    const dayData = Array.from(byDay.values());
+    const katPie = (["TP_KOTAK", "TP_BULAT", "TL", "PRACETAK"] as KategoriSheet[])
+      .map((k) => ({ name: KATEGORI_LABEL[k], value: byKat[k], color: PIE_COLORS[k] }))
+      .filter((x) => x.value > 0);
+    const statusPie = (["DISETUJUI", "DIPERIKSA", "DRAFT"] as StatusApproval[])
+      .map((s) => ({ name: STATUS_LABEL[s], value: byStatus[s], color: STATUS_COLORS[s] }))
+      .filter((x) => x.value > 0);
+
+    const recentLogs = [...weekLogs].sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.created_at.localeCompare(a.created_at));
+    const selisih = totalRi - totalRa;
+    const pct = safeDiv(totalRi, totalRa) * 100;
+
+    return {
+      orderMap, itemMap, totalRa, totalRi, selisih, pct, count: weekLogs.length,
+      jalurData, dayData, katPie, statusPie, recentLogs,
+    };
+  }, [snap, weekStart, weekEnd, days, filterDate]);
+
+  if (loading && !snap) {
+    return (
+      <div className="space-y-4" aria-busy="true">
+        <div className="h-8 w-64 animate-pulse rounded bg-slate-200" />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-lg bg-slate-200/70" />)}
+        </div>
+        <div className="h-72 animate-pulse rounded-lg bg-slate-200/70" />
+      </div>
+    );
+  }
+  if (error && !snap) return <div className="rounded-lg border border-alert/30 bg-alert-soft p-4 text-sm text-alert">Gagal memuat data: {error}</div>;
+  if (!analytics) return null;
+
+  const barData = barMode === "JALUR" ? analytics.jalurData : analytics.dayData;
+  const pieData = pieMode === "KATEGORI" ? analytics.katPie : analytics.statusPie;
 
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Executive Command Center"
-        subtitle="Monitoring produksi, distribusi & stock real-time — menggantikan workbook ADPROD (MG) 38 sheet."
+        title="Dashboard Produksi Harian (Monitoring P-2)"
+        subtitle="Analitik real-time Rencana (Ra) vs Realisasi (Ri) yang terhubung langsung dengan input Produksi P2 dan BA."
       />
-      {/* control bar */}
+
+      {/* Control Bar */}
       <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between">
-        <WeekSelector className="md:max-w-xl" />
+        <div className="flex flex-wrap items-center gap-2">
+          <WeekSelector />
+          <div className="flex items-center gap-1.5">
+            <Input
+              type="date"
+              aria-label="Filter tanggal spesifik"
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              className="min-h-9 w-auto text-xs"
+            />
+            {filterDate ? (
+              <button
+                type="button"
+                onClick={() => setFilterDate("")}
+                className="rounded border border-line px-2 py-1.5 text-xs font-semibold text-muted hover:bg-hover hover:text-ink"
+              >
+                Reset Tgl
+              </button>
+            ) : null}
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <SyncPill />
-          <ExportButton />
+          <ExportButton type="produksi" tanggal={filterDate || undefined} label="Export Rekap P-2 (.xlsx)" variant="navy" />
         </div>
       </div>
 
-      {/* KPI strip */}
-      <section aria-label="Indikator kinerja utama" className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
-        <Kpi icon={Target} label="Total Target SPPrB" value={fmtNum(t.qty)} sub={<>batang · <span className="num">{fmtNum(activeOrderItems)}</span> item pesanan</>} tone="navy" />
-        <Kpi icon={Factory} label="Realisasi Produksi s/d Hari Ini" value={fmtNum(t.prodIni)} sub={<span className="num font-semibold text-wika-dark">{fmtPct(pct)} pencapaian</span>}>
-          <ProgressBar className="mt-2" value={pct} tone={pct >= 80 ? "green" : "blue"} />
-        </Kpi>
-        <Kpi icon={Timer} label="Sisa Produksi (Backlog)" value={fmtNum(t.backlog)} sub="batang belum terproduksi" tone={t.backlog > 0 ? "red" : "green"} />
-        <Kpi icon={Truck} label="Realisasi Distribusi" value={fmtNum(t.distMinggu)} sub={<><span className="num font-semibold text-navy">{fmtNum(t.totalRit)}</span> rit · minggu ini</>} />
-        <Kpi icon={Boxes} label="Posisi Stock Aktif" value={fmtNum(t.stockAktif)} sub="ready di yard" tone="green" />
-        <Kpi icon={Package} label="Posisi Stock Titipan" value={fmtNum(t.stockTitipan)} sub={<><span className="num">{fmtNum(nBat)}</span> BAT tercatat</>} tone="amber" />
+      {/* 5 Summary Cards */}
+      <section aria-label="Ringkasan produksi harian" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <StatCard icon={Gauge} label="Total Rencana (Ra)" value={fmtNum(analytics.totalRa)} sub="batang ditargetkan" tone="navy" />
+        <StatCard icon={Factory} label="Total Realisasi (Ri)" value={fmtNum(analytics.totalRi)} sub="batang terproduksi" tone="blue" />
+        <StatCard icon={TrendingUp} label="Tingkat Pencapaian" value={fmtPct(analytics.pct)} sub="Ri terhadap Ra" tone={analytics.pct >= 95 ? "green" : "amber"}>
+          <ProgressBar className="mt-2" value={analytics.pct} tone={analytics.pct >= 95 ? "green" : analytics.pct >= 75 ? "blue" : "amber"} />
+        </StatCard>
+        <StatCard
+          icon={CheckCircle2}
+          label="Selisih Deviasi (+/-)"
+          value={fmtSigned(analytics.selisih)}
+          sub={analytics.selisih >= 0 ? "Target tercapai" : "Di bawah rencana"}
+          tone={analytics.selisih >= 0 ? "green" : "red"}
+        />
+        <StatCard icon={FileCheck2} label="Total Laporan P-2" value={fmtNum(analytics.count)} sub={filterDate ? fmtDate(filterDate) : weekLabel(minggu).split("•")[0]} tone="blue" />
       </section>
 
-      {/* analytics */}
-      <section className="grid gap-3 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Produksi vs Distribusi Harian (Kamis–Rabu)</CardTitle>
-            <span className="num text-[11px] text-muted">{weekLabel(minggu).split("•")[0]}</span>
+      {/* 2 Interactive Charts */}
+      <section className="grid gap-4 lg:grid-cols-12">
+        {/* Chart 1: Bar Chart Ra vs Ri */}
+        <Card className="lg:col-span-7">
+          <CardHeader className="flex-wrap">
+            <CardTitle>Perbandingan Rencana (Ra) vs Realisasi (Ri)</CardTitle>
+            <Segmented<"JALUR" | "HARIAN">
+              value={barMode}
+              onChange={setBarMode}
+              options={[
+                { value: "JALUR", label: "Per Jalur Produksi" },
+                { value: "HARIAN", label: "Per Hari (Kam–Rab)" },
+              ]}
+            />
           </CardHeader>
           <CardBody>
-            <div className="h-64 w-full" role="img" aria-label="Grafik batang produksi versus distribusi harian">
-              {hasData ? (
+            <div className="h-72 w-full" role="img" aria-label="Diagram batang rencana versus realisasi produksi">
+              {barData.length > 0 && barData.some((d) => d.Rencana > 0 || d.Realisasi > 0) ? (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart data={chart} margin={{ top: 6, right: 6, left: -12, bottom: 0 }} barGap={3}>
+                  <BarChart data={barData} margin={{ top: 8, right: 10, left: -12, bottom: 0 }} barGap={4}>
                     <CartesianGrid vertical={false} stroke="#E2E8F0" />
-                    <XAxis dataKey="hari" tickLine={false} axisLine={{ stroke: "#E2E8F0" }} tick={{ fontSize: 11, fill: "#64748b" }} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#E2E8F0" }} tick={{ fontSize: 11, fill: "#64748b" }} />
                     <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => fmtNum(v)} />
-                    <Tooltip cursor={{ fill: "#F1F5F9" }} formatter={(v) => `${fmtNum(Number(v))} btg`} contentStyle={{ borderRadius: 6, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }} />
+                    <Tooltip
+                      cursor={{ fill: "#F1F5F9" }}
+                      formatter={(v) => `${fmtNum(Number(v))} btg`}
+                      contentStyle={{ borderRadius: 6, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }}
+                    />
                     <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="Produksi" fill="#0077C8" radius={[3, 3, 0, 0]} maxBarSize={28} />
-                    <Bar dataKey="Distribusi" fill="#0B1F3A" radius={[3, 3, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="Rencana" name="Rencana (Ra)" fill="#0B1F3A" radius={[3, 3, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="Realisasi" name="Realisasi (Ri)" fill="#0077C8" radius={[3, 3, 0, 0]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">Belum ada realisasi pada minggu ini.</div>
+                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data produksi pada periode ini.</div>
               )}
             </div>
           </CardBody>
         </Card>
 
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>Progress Pencapaian per Kategori Produk</CardTitle></CardHeader>
-          <CardBody className="space-y-4">
-            {(["TP_BULAT", "TP_KOTAK", "TL", "PRACETAK"] as const).map((k) => {
-              const c = computed.byKategori[k];
-              const p = safeDiv(c.achievement, c.qty) * 100;
-              return (
-                <div key={k}>
-                  <div className="mb-1 flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-ink">{KATEGORI_LABEL[k]}</span>
-                    <span className="num text-sm font-bold text-navy">{fmtPct(p)}</span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={Math.round(p)} aria-valuemin={0} aria-valuemax={100} aria-label={`Progres ${KATEGORI_LABEL[k]}`}>
-                    <div className={cn("h-full rounded-full", p >= 80 ? "bg-ok" : p >= 50 ? "bg-wika" : "bg-warn")} style={{ width: `${Math.min(100, p)}%` }} />
-                  </div>
-                  <div className="num mt-1 flex justify-between text-[11px] text-muted">
-                    <span>{fmtNum(c.achievement)} / {fmtNum(c.qty)} btg</span>
-                    <span>Backlog {fmtNum(c.backlog)} · Stock {fmtNum(c.stockAktif)}</span>
-                  </div>
-                </div>
-              );
-            })}
+        {/* Chart 2: Donut / Pie Chart Kategori & Status Approval */}
+        <Card className="lg:col-span-5">
+          <CardHeader className="flex-wrap">
+            <CardTitle>Proporsi Produksi P-2</CardTitle>
+            <Segmented<"KATEGORI" | "STATUS">
+              value={pieMode}
+              onChange={setPieMode}
+              options={[
+                { value: "KATEGORI", label: "Kategori Produk" },
+                { value: "STATUS", label: "Status Approval" },
+              ]}
+            />
+          </CardHeader>
+          <CardBody>
+            <div className="h-72 w-full" role="img" aria-label="Diagram lingkaran proporsi produksi">
+              {pieData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="46%"
+                      innerRadius={56}
+                      outerRadius={92}
+                      paddingAngle={2}
+                    >
+                      {pieData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(v) => `${fmtNum(Number(v))} ${pieMode === "KATEGORI" ? "btg" : "log"}`}
+                      contentStyle={{ borderRadius: 6, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }}
+                    />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data pada periode ini.</div>
+              )}
+            </div>
           </CardBody>
         </Card>
       </section>
 
-      <MonitoringSection />
+      {/* Tabel Ringkasan Log Produksi P-2 Harian Terbaru */}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Ringkasan Log Produksi P-2 Harian Terbaru</CardTitle>
+            <p className="mt-0.5 text-xs text-muted">
+              Menampilkan inputan langsung dari modul Produksi P2 dan BA ({filterDate ? fmtDate(filterDate) : weekLabel(minggu)}).
+            </p>
+          </div>
+          <Badge tone="navy" className="num">{fmtNum(analytics.recentLogs.length)} baris</Badge>
+        </CardHeader>
+        <div className="overflow-x-auto">
+          {analytics.recentLogs.length === 0 ? (
+            <EmptyState icon={<Factory className="size-8" />} title="Belum ada log produksi pada periode ini" hint="Pilih minggu/tanggal lain atau input data di menu Produksi P2 dan BA." />
+          ) : (
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-line bg-slate-50 text-[11px] uppercase text-muted">
+                  <th className="px-3 py-2 text-left font-bold">Tanggal</th>
+                  <th className="px-2 py-2 text-left font-bold">Jalur</th>
+                  <th className="px-2 py-2 text-left font-bold">Pelanggan &amp; Proyek</th>
+                  <th className="px-2 py-2 text-left font-bold">Type Produk</th>
+                  <th className="px-2 py-2 text-right font-bold">Ra</th>
+                  <th className="px-2 py-2 text-right font-bold">Ri</th>
+                  <th className="px-2 py-2 text-right font-bold">+/-</th>
+                  <th className="px-3 py-2 text-left font-bold">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {analytics.recentLogs.slice(0, 60).map((l) => {
+                  const it = analytics.itemMap.get(l.order_item_id);
+                  const ord = it ? analytics.orderMap.get(it.order_id) : undefined;
+                  return (
+                    <tr key={l.id} className="border-b border-line/60 hover:bg-hover">
+                      <td className="num whitespace-nowrap px-3 py-2">{dayName(l.tanggal).slice(0, 3)}, {fmtDate(l.tanggal)}</td>
+                      <td className="px-2 py-2"><Badge tone="navy" className="num">{l.jalur}</Badge></td>
+                      <td className="max-w-xs px-2 py-2">
+                        <div className="truncate font-semibold text-ink">{ord?.pelanggan ?? "–"}</div>
+                        <div className="truncate text-[10px] text-muted">{ord?.proyek ?? "–"}</div>
+                      </td>
+                      <td className="num px-2 py-2 font-medium text-navy">{it?.type_produk ?? "–"}</td>
+                      <td className="num px-2 py-2 text-right">{fmtNum(l.ra_rencana)}</td>
+                      <td className="num px-2 py-2 text-right font-bold">{fmtNum(l.ri_realisasi)}</td>
+                      <td className={cn("num px-2 py-2 text-right font-bold", l.selisih < 0 ? "text-alert" : "text-ok")}>
+                        {fmtSigned(l.selisih)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {l.status_approval === "DISETUJUI" ? (
+                          <Badge tone="green"><CheckCircle2 className="size-3" /> DISETUJUI</Badge>
+                        ) : l.status_approval === "DIPERIKSA" ? (
+                          <Badge tone="blue"><ClipboardCheck className="size-3" /> DIPERIKSA</Badge>
+                        ) : (
+                          <Badge tone="amber">DRAFT</Badge>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </Card>
     </div>
   );
 }
-
-function SkeletonPage() {
-  return (
-    <div className="space-y-4" aria-busy="true">
-      <div className="h-8 w-64 animate-pulse rounded bg-slate-200" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
-        {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-lg bg-slate-200/70" />)}
-      </div>
-      <div className="h-72 animate-pulse rounded-lg bg-slate-200/70" />
-    </div>
-  );
-}
-export { SkeletonPage };
-void KATEGORI_ORDER;

@@ -1,13 +1,14 @@
 "use client";
 import * as React from "react";
+import Link from "next/link";
 import {
-  AlertTriangle, ArrowDownCircle, ArrowUpCircle, Boxes, CheckCheck, FileSpreadsheet, Fuel, History, Pencil, Plus, Save, Search, Trash2, Wrench,
+  ArrowDownCircle, ArrowUpCircle, Boxes, CheckCheck, FileSpreadsheet, Fuel, History, Pencil, Plus, Save, Search, Trash2, Wrench,
 } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import {
   Badge, Button, Card, CardBody, CardHeader, CardTitle, Dialog, EmptyState, Field, HoverCombobox, HoverDropdown, Input, PageHeader, Segmented, Select, type ComboOption,
 } from "@/components/ui/ui";
-import { fmtDate, fmtDec, fmtNum } from "@/lib/format";
+import { fmtDate, fmtDec, fmtNum, fmtRp } from "@/lib/format";
 import type { InventoryItem, InventoryKategori, InventoryTransaction } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
@@ -67,7 +68,13 @@ interface ComputedRow {
   status: "HABIS" | "KRITIS" | "AMAN";
 }
 
-export function PenerimaanView({ kategori }: { kategori: InventoryKategori }) {
+export function PenerimaanView({
+  kategori,
+  mode = "ALL",
+}: {
+  kategori: InventoryKategori;
+  mode?: "ALL" | "PENDATANGAN" | "PEMAKAIAN";
+}) {
   const { snap, dispatch, toast } = useData();
   const meta = META[kategori];
   const HeaderIcon = meta.icon;
@@ -77,13 +84,35 @@ export function PenerimaanView({ kategori }: { kategori: InventoryKategori }) {
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<"ALL" | "KRITIS" | "AMAN">("ALL");
 
+  // Default tanggal hari ini pada client (SSR-safe untuk Next.js 16.5)
+  React.useEffect(() => {
+    if (mode === "PENDATANGAN" || mode === "PEMAKAIAN") {
+      setTanggal(new Date().toISOString().slice(0, 10));
+    }
+  }, [mode]);
+
   // Quick Daily Entry Form state
   const [txItemId, setTxItemId] = React.useState("");
   const [txPendatangan, setTxPendatangan] = React.useState("");
   const [txPemakaian, setTxPemakaian] = React.useState("");
+  const [txTotalRp, setTxTotalRp] = React.useState("");
+  const [txHargaSatuan, setTxHargaSatuan] = React.useState("");
+  const [manualHarga, setManualHarga] = React.useState(false);
   const [txJalur, setTxJalur] = React.useState("Jalur 1");
   const [txKet, setTxKet] = React.useState("");
   const [savingTx, setSavingTx] = React.useState(false);
+
+  // Rumus otomatis Harga Satuan = Total Rupiah / Pendatangan (tetap editable)
+  React.useEffect(() => {
+    if (manualHarga) return;
+    const qty = Number(txPendatangan) || 0;
+    const rp = Number(txTotalRp) || 0;
+    if (qty > 0 && rp > 0) {
+      setTxHargaSatuan(String(Math.round((rp / qty) * 100) / 100));
+    } else if (rp === 0) {
+      setTxHargaSatuan("");
+    }
+  }, [txPendatangan, txTotalRp, manualHarga]);
 
   // Create / Edit Item Modal state
   const [openItemModal, setOpenItemModal] = React.useState(false);
@@ -145,23 +174,6 @@ export function PenerimaanView({ kategori }: { kategori: InventoryKategori }) {
     });
   }, [items, categoryTxs, tanggal]);
 
-  const kpi = React.useMemo(() => {
-    let totalIn = 0;
-    let totalOut = 0;
-    let kritis = 0;
-    for (const r of computedRows) {
-      totalIn += r.pendatangan;
-      totalOut += r.pemakaian;
-      if (r.status === "KRITIS" || r.status === "HABIS") kritis++;
-    }
-    return {
-      totalItem: computedRows.length,
-      totalIn: cleanNum(totalIn),
-      totalOut: cleanNum(totalOut),
-      kritis,
-    };
-  }, [computedRows]);
-
   const filteredRows = React.useMemo(() => {
     const q = search.trim().toLowerCase();
     return computedRows.filter((r) => {
@@ -190,17 +202,36 @@ export function PenerimaanView({ kategori }: { kategori: InventoryKategori }) {
 
   async function handleSaveTx(e: React.FormEvent) {
     e.preventDefault();
-    const pend = Number(txPendatangan) || 0;
-    const pem = Number(txPemakaian) || 0;
+    const pend = mode === "PEMAKAIAN" ? 0 : Number(txPendatangan) || 0;
+    const pem = mode === "PENDATANGAN" ? 0 : Number(txPemakaian) || 0;
+    const totalRp = mode === "PENDATANGAN" && txTotalRp !== "" ? Math.max(0, Number(txTotalRp) || 0) : null;
+    const hargaSat = mode === "PENDATANGAN" && txHargaSatuan !== "" ? Math.max(0, Number(txHargaSatuan) || 0) : null;
+
     if (!txItemId) {
       toast(`Pilih ${meta.itemCol} terlebih dahulu.`, "err");
       return;
     }
-    if (pend <= 0 && pem <= 0) {
+    if (mode === "PENDATANGAN" && pend <= 0) {
+      toast("Isi jumlah Pendatangan (Masuk) > 0.", "err");
+      return;
+    }
+    if (mode === "PEMAKAIAN" && pem <= 0) {
+      toast("Isi jumlah Pemakaian Perhari > 0.", "err");
+      return;
+    }
+    if (mode === "ALL" && pend <= 0 && pem <= 0) {
       toast("Isi nilai Pendatangan atau Pemakaian (> 0).", "err");
       return;
     }
+
     setSavingTx(true);
+    const successMsg =
+      kategori === "MATERIAL"
+        ? mode === "PENDATANGAN"
+          ? "Pendatangan tersimpan & tersinkron ke Material Strategis."
+          : "Pemakaian tersimpan & tersinkron ke Material Strategis."
+        : "Transaksi harian tersimpan & saldo stok diperbarui.";
+
     const ok = await dispatch(
       {
         op: "addInventoryTransaction",
@@ -209,16 +240,21 @@ export function PenerimaanView({ kategori }: { kategori: InventoryKategori }) {
           tanggal,
           pendatangan: Math.max(0, pend),
           pemakaian: Math.max(0, pem),
-          jalur_pemakaian: txJalur || null,
+          total_rupiah: totalRp,
+          harga_satuan: hargaSat,
+          jalur_pemakaian: mode === "PENDATANGAN" ? null : txJalur || null,
           keterangan: txKet.trim() || null,
         },
       },
-      "Transaksi harian tersimpan & saldo stok diperbarui.",
+      successMsg,
     );
     setSavingTx(false);
     if (ok) {
       setTxPendatangan("");
       setTxPemakaian("");
+      setTxTotalRp("");
+      setTxHargaSatuan("");
+      setManualHarga(false);
       setTxKet("");
     }
   }
@@ -318,21 +354,45 @@ export function PenerimaanView({ kategori }: { kategori: InventoryKategori }) {
   }
 
   const exportUrl = `/api/export/excel?type=inventory&kategori=${kategori}&tanggal=${encodeURIComponent(tanggal)}`;
+  const selectedItem = txItemId ? itemMap.get(txItemId) : undefined;
+  const pageTitle =
+    kategori === "MATERIAL" && mode === "PENDATANGAN"
+      ? "Pendatangan Material (MATGIS)"
+      : kategori === "MATERIAL" && mode === "PEMAKAIAN"
+        ? "Pemakaian Material / Hari (MATGIS)"
+        : meta.title;
 
   return (
     <div className="space-y-4">
       <PageHeader
-        title={meta.title}
+        title={pageTitle}
         subtitle={meta.subtitle}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Input
-              type="date"
-              aria-label="Tanggal monitoring stok"
-              value={tanggal}
-              onChange={(e) => setTanggal(e.target.value)}
-              className="min-h-10 w-auto text-xs font-semibold"
-            />
+            {kategori === "MATERIAL" ? (
+              <div className="inline-flex rounded-md border border-line bg-slate-100 p-0.5">
+                <Link
+                  href="/penerimaan/material/pendatangan"
+                  prefetch={true}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors",
+                    mode === "PENDATANGAN" ? "bg-surface text-navy shadow-xs" : "text-muted hover:text-ink",
+                  )}
+                >
+                  <ArrowDownCircle className="size-3.5 text-ok" /> Pendatangan
+                </Link>
+                <Link
+                  href="/penerimaan/material/pemakaian"
+                  prefetch={true}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors",
+                    mode === "PEMAKAIAN" ? "bg-surface text-navy shadow-xs" : "text-muted hover:text-ink",
+                  )}
+                >
+                  <ArrowUpCircle className="size-3.5 text-wika" /> Pemakaian / Hari
+                </Link>
+              </div>
+            ) : null}
             <Button variant="primary" onClick={openCreateItem}>
               <Plus className="size-4" /> Tambah Jenis Item Baru
             </Button>
@@ -345,97 +405,170 @@ export function PenerimaanView({ kategori }: { kategori: InventoryKategori }) {
         }
       />
 
-      {/* KPI Summary Cards */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-muted">Total Item Aktif</span>
-            <span className="grid size-7 place-items-center rounded-md bg-navy text-white"><HeaderIcon className="size-4" /></span>
-          </div>
-          <div className="num mt-2 text-2xl font-bold text-navy">{fmtNum(kpi.totalItem)}</div>
-          <div className="mt-1 text-[11px] text-muted">terdaftar pada kategori ini</div>
-        </Card>
-
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-muted">Total Pendatangan ({fmtDate(tanggal)})</span>
-            <span className="grid size-7 place-items-center rounded-md bg-ok-soft text-ok"><ArrowDownCircle className="size-4" /></span>
-          </div>
-          <div className="num mt-2 text-2xl font-bold text-ok">{fmtQty(kpi.totalIn)}</div>
-          <div className="mt-1 text-[11px] text-muted">volume masuk tanggal terpilih</div>
-        </Card>
-
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-muted">Total Pemakaian ({fmtDate(tanggal)})</span>
-            <span className="grid size-7 place-items-center rounded-md bg-wika-soft text-wika"><ArrowUpCircle className="size-4" /></span>
-          </div>
-          <div className="num mt-2 text-2xl font-bold text-wika-dark">{fmtQty(kpi.totalOut)}</div>
-          <div className="mt-1 text-[11px] text-muted">volume keluar tanggal terpilih</div>
-        </Card>
-
-        <Card className={cn("p-3.5", kpi.kritis > 0 && "border-alert/40 bg-alert-soft/40")}>
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-alert">Item Stok Kritis</span>
-            <span className="grid size-7 place-items-center rounded-md bg-alert-soft text-alert"><AlertTriangle className="size-4" /></span>
-          </div>
-          <div className="num mt-2 text-2xl font-bold text-alert">{fmtNum(kpi.kritis)}</div>
-          <div className="mt-1 text-[11px] text-alert/90">Umur &lt; 5 hari atau Stok = 0</div>
-        </Card>
-      </section>
-
-      {/* Quick Daily Entry Form (Pendatangan & Pemakaian Harian) */}
+      {/* Form Input Operasional (Tanpa KPI Monitoring di Atas) */}
       <Card>
         <CardHeader className="flex-wrap">
           <CardTitle className="flex items-center gap-2">
-            <HeaderIcon className="size-4 text-wika" /> Input Cepat Pendatangan &amp; Pemakaian Harian ({fmtDate(tanggal)})
+            {mode === "PENDATANGAN" ? (
+              <><ArrowDownCircle className="size-4 text-ok" /> Form Input Pendatangan Material</>
+            ) : mode === "PEMAKAIAN" ? (
+              <><ArrowUpCircle className="size-4 text-wika" /> Form Input Pemakaian Material / Hari</>
+            ) : (
+              <><HeaderIcon className="size-4 text-wika" /> Input Cepat Pendatangan &amp; Pemakaian Harian ({fmtDate(tanggal)})</>
+            )}
           </CardTitle>
-          <span className="text-xs text-muted">Isi Pendatangan (masuk) dan/atau Pemakaian Per Hari (keluar) lalu Simpan.</span>
+          {kategori === "MATERIAL" ? (
+            <Badge tone="green">Auto-Sync ke Spreadsheet Opname &amp; Material Strategis</Badge>
+          ) : (
+            <span className="text-xs text-muted">Isi Pendatangan (masuk) dan/atau Pemakaian Per Hari (keluar) lalu Simpan.</span>
+          )}
         </CardHeader>
         <CardBody>
-          <form onSubmit={handleSaveTx} className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
-            <Field label={meta.itemCol} className="md:col-span-4">
-              <HoverCombobox
-                options={itemComboOptions}
-                value={txItemId}
-                onChange={setTxItemId}
-                placeholder={`Pilih ${meta.itemCol}…`}
-              />
-            </Field>
-            <Field label="Pendatangan (Masuk)" className="md:col-span-2">
-              <Input
-                type="number"
-                step="any"
-                min={0}
-                value={txPendatangan}
-                onChange={(e) => setTxPendatangan(e.target.value)}
-                placeholder="0"
-                className="num text-right"
-              />
-            </Field>
-            <Field label="Pemakaian / Hari (Keluar)" className="md:col-span-2">
-              <Input
-                type="number"
-                step="any"
-                min={0}
-                value={txPemakaian}
-                onChange={(e) => setTxPemakaian(e.target.value)}
-                placeholder="0"
-                className="num text-right"
-              />
-            </Field>
-            <Field label="Jalur Pemakaian" className="md:col-span-2">
-              <HoverDropdown options={JALUR_PEMAKAIAN_OPTS} value={txJalur} onChange={setTxJalur} placeholder="Pilih jalur…" />
-            </Field>
-            <div className="md:col-span-2">
-              <Button type="submit" className="w-full" disabled={savingTx}>
-                <CheckCheck className="size-4" /> {savingTx ? "Menyimpan…" : "Simpan"}
-              </Button>
-            </div>
-            <Field label="Keterangan (opsional)" className="md:col-span-12">
-              <Input value={txKet} onChange={(e) => setTxKet(e.target.value)} placeholder="Catatan surat jalan, supplier, atau peruntukan jalur…" />
-            </Field>
-          </form>
+          {mode === "PENDATANGAN" ? (
+            <form onSubmit={handleSaveTx} className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
+              <Field label="Tanggal" className="md:col-span-2">
+                <Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} required />
+              </Field>
+              <Field label="Jenis Material" className="md:col-span-4">
+                <HoverCombobox
+                  options={itemComboOptions}
+                  value={txItemId}
+                  onChange={setTxItemId}
+                  placeholder="Pilih Jenis Material (Kg / m3 / Bh)…"
+                />
+              </Field>
+              <Field label={`Pendatangan (Masuk)${selectedItem ? ` (${selectedItem.satuan})` : ""}`} className="md:col-span-2">
+                <Input
+                  type="number"
+                  step="any"
+                  min={0}
+                  value={txPendatangan}
+                  onChange={(e) => { setManualHarga(false); setTxPendatangan(e.target.value); }}
+                  placeholder="0"
+                  className="num text-right"
+                  required
+                />
+              </Field>
+              <Field
+                label="Total Rupiah"
+                hint={txTotalRp && Number(txTotalRp) > 0 ? fmtRp(Number(txTotalRp)) : undefined}
+                className="md:col-span-2"
+              >
+                <Input
+                  type="number"
+                  step="any"
+                  min={0}
+                  value={txTotalRp}
+                  onChange={(e) => { setManualHarga(false); setTxTotalRp(e.target.value); }}
+                  placeholder="0"
+                  className="num text-right"
+                />
+              </Field>
+              <Field label="Harga Satuan (Auto)" className="md:col-span-2">
+                <Input
+                  type="number"
+                  step="any"
+                  min={0}
+                  value={txHargaSatuan}
+                  onChange={(e) => { setManualHarga(true); setTxHargaSatuan(e.target.value); }}
+                  placeholder="Total Rp / Masuk"
+                  className="num text-right"
+                />
+              </Field>
+              <Field label="Keterangan" className="md:col-span-9">
+                <Input value={txKet} onChange={(e) => setTxKet(e.target.value)} placeholder="Catatan supplier, no. surat jalan, atau PO…" />
+              </Field>
+              <div className="md:col-span-3">
+                <Button type="submit" variant="success" className="w-full" disabled={savingTx}>
+                  <CheckCheck className="size-4" /> {savingTx ? "Menyimpan…" : "Simpan Pendatangan"}
+                </Button>
+              </div>
+            </form>
+          ) : mode === "PEMAKAIAN" ? (
+            <form onSubmit={handleSaveTx} className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
+              <Field label="Tanggal" className="md:col-span-2">
+                <Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} required />
+              </Field>
+              <Field label="Jenis Material" className="md:col-span-4">
+                <HoverCombobox
+                  options={itemComboOptions}
+                  value={txItemId}
+                  onChange={setTxItemId}
+                  placeholder="Pilih Jenis Material…"
+                />
+              </Field>
+              <Field label={`Pemakaian Perhari${selectedItem ? ` (${selectedItem.satuan})` : ""}`} className="md:col-span-2">
+                <Input
+                  type="number"
+                  step="any"
+                  min={0}
+                  value={txPemakaian}
+                  onChange={(e) => setTxPemakaian(e.target.value)}
+                  placeholder="0"
+                  className="num text-right"
+                  required
+                />
+              </Field>
+              <Field label="Jalur Pemakaian" className="md:col-span-2">
+                <HoverDropdown options={JALUR_PEMAKAIAN_OPTS} value={txJalur} onChange={setTxJalur} placeholder="Pilih jalur…" />
+              </Field>
+              <div className="md:col-span-2">
+                <Button type="submit" className="w-full" disabled={savingTx}>
+                  <CheckCheck className="size-4" /> {savingTx ? "Menyimpan…" : "Simpan Pemakaian"}
+                </Button>
+              </div>
+              <Field label="Keterangan" className="md:col-span-12">
+                <Input value={txKet} onChange={(e) => setTxKet(e.target.value)} placeholder="Catatan peruntukan jalur, shift, atau proyek…" />
+              </Field>
+            </form>
+          ) : (
+            <form onSubmit={handleSaveTx} className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
+              <Field label="Tanggal" className="md:col-span-2">
+                <Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} required />
+              </Field>
+              <Field label={meta.itemCol} className="md:col-span-3">
+                <HoverCombobox
+                  options={itemComboOptions}
+                  value={txItemId}
+                  onChange={setTxItemId}
+                  placeholder={`Pilih ${meta.itemCol}…`}
+                />
+              </Field>
+              <Field label="Pendatangan (Masuk)" className="md:col-span-2">
+                <Input
+                  type="number"
+                  step="any"
+                  min={0}
+                  value={txPendatangan}
+                  onChange={(e) => setTxPendatangan(e.target.value)}
+                  placeholder="0"
+                  className="num text-right"
+                />
+              </Field>
+              <Field label="Pemakaian / Hari (Keluar)" className="md:col-span-2">
+                <Input
+                  type="number"
+                  step="any"
+                  min={0}
+                  value={txPemakaian}
+                  onChange={(e) => setTxPemakaian(e.target.value)}
+                  placeholder="0"
+                  className="num text-right"
+                />
+              </Field>
+              <Field label="Jalur Pemakaian" className="md:col-span-2">
+                <HoverDropdown options={JALUR_PEMAKAIAN_OPTS} value={txJalur} onChange={setTxJalur} placeholder="Pilih jalur…" />
+              </Field>
+              <div className="md:col-span-1">
+                <Button type="submit" className="w-full" disabled={savingTx}>
+                  <CheckCheck className="size-4" />
+                </Button>
+              </div>
+              <Field label="Keterangan (opsional)" className="md:col-span-12">
+                <Input value={txKet} onChange={(e) => setTxKet(e.target.value)} placeholder="Catatan surat jalan, supplier, atau peruntukan jalur…" />
+              </Field>
+            </form>
+          )}
         </CardBody>
       </Card>
 

@@ -104,6 +104,8 @@ export interface InventoryTransaction {
   tanggal: string;
   pendatangan: number;
   pemakaian: number;
+  total_rupiah?: number | null;
+  harga_satuan?: number | null;
   jalur_pemakaian: string | null;
   keterangan: string | null;
   created_at: string;
