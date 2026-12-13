@@ -264,70 +264,160 @@ export function distributionMatrix(data: Data, tanggal: string) {
 
 export function buildDistribusiTables(data: Data, weekStart: string): Table[] {
   const w = weekOf(weekStart);
+  const itemMap = new Map(data.order_items.map((i) => [i.id, i]));
+  const orderMap = new Map(data.orders.map((o) => [o.id, o]));
+
   return weekDays(weekStart).map((tgl) => {
-    const m = distributionMatrix(data, tgl);
-    const N = 5 + MAX_RIT + 2; // No, Pesanan, Stok, Produk, (spacer) ..
+    const dayLogs = data.distribution_logs.filter((l) => l.tanggal === tgl);
+    // Group by order_item_id + jenis_stok + nomor_bat so each matrix row is distinct & accurate
+    interface RowAgg {
+      order: Order;
+      item: OrderItem;
+      stok: string;
+      bat: string;
+      ket: string;
+      rits: Map<number, number>;
+    }
+    const rowMap = new Map<string, RowAgg>();
+    for (const l of dayLogs) {
+      const item = itemMap.get(l.order_item_id);
+      if (!item) continue;
+      const order = orderMap.get(item.order_id);
+      if (!order) continue;
+      const key = `${item.id}|${l.jenis_stok}|${l.nomor_bat ?? ""}`;
+      const cur = rowMap.get(key) ?? {
+        order,
+        item,
+        stok: l.jenis_stok === "TITIPAN" ? "TITIPAN" : "AKTIF",
+        bat: l.nomor_bat ?? "-",
+        ket: l.keterangan ?? "",
+        rits: new Map<number, number>(),
+      };
+      cur.rits.set(l.nomor_rit, (cur.rits.get(l.nomor_rit) ?? 0) + l.qty_batang);
+      if (l.keterangan && !cur.ket) cur.ket = l.keterangan;
+      rowMap.set(key, cur);
+    }
+
+    const aggRows = Array.from(rowMap.values()).sort(
+      (a, b) => a.order.no_npp.localeCompare(b.order.no_npp) || a.item.type_produk.localeCompare(b.item.type_produk),
+    );
+
+    const N = 34; // A..AH (10 info cols + 21 rit cols + Jumlah Rit + Total Distribusi + Keterangan)
     const out: Cell[][] = [];
     const merges: Merge[] = [];
     const blank = () => Array<Cell>(N).fill(null);
-    const t = blank(); t[1] = "REKAPITULASI REALISASI DISTRIBUSI HARIAN"; out.push(t);
-    const t2 = blank(); t2[1] = `HARI / TANGGAL ${dayName(tgl).toUpperCase()} ${fmtDateNumeric(tgl)}`; t2[17] = "TOTAL RIT ="; t2[19] = m.totalRit; out.push(t2);
-    const t3 = blank(); t3[1] = `MINGGU : ${w.minggu} ( ${fmtDateNumeric(weekStart)} S/D ${fmtDateNumeric(addDays(weekStart, 6))} )`; t3[17] = "TOTAL BATANG ="; t3[19] = m.totalBatang; out.push(t3);
-    out.push(blank());
+
+    // Top Banner Rows (Rows 1–3)
+    const r1 = blank(); r1[0] = "PT. WIJAYA KARYA BETON Tbk — PRECAST CONCRETE PLANT PASURUAN (PPB PASURUAN • PLANT 2F)"; out.push(r1);
+    const r2 = blank(); r2[0] = "REKAPITULASI DISTRIBUSI HARIAN"; out.push(r2);
+    const r3 = blank(); r3[0] = `MINGGU : ${w.minggu} / ${w.tahun}  |  HARI / TANGGAL : ${fmtDateLong(tgl)}`; out.push(r3);
+    out.push(blank()); // Row 4 spacer
+
+    // Grouped Table Headers (Rows 5–6)
+    const g = blank();
+    g[0] = "NO";
+    g[1] = "PESANAN SESUAI SPPrB";
+    g[5] = "PRODUK";
+    g[8] = "JENIS STOK";
+    g[10] = "REALISASI DISTRIBUSI PER RITASE (BATANG)";
+    g[31] = "JUMLAH RIT";
+    g[32] = "TOTAL DISTRIBUSI (BTG)";
+    g[33] = "KETERANGAN";
+    out.push(g);
+
     const h = blank();
-    h[0] = "No"; h[1] = "PESANAN"; h[2] = "Stok"; h[3] = "Produk";
-    for (let i = 1; i <= MAX_RIT; i++) h[3 + i] = i;
-    h[4 + MAX_RIT] = "JUMLAH"; h[5 + MAX_RIT] = "TOTAL";
+    h[1] = "No. NPP";
+    h[2] = "Pelanggan";
+    h[3] = "No. SPPrB";
+    h[4] = "Proyek";
+    h[5] = "Klas.";
+    h[6] = "Kode Sumber Daya";
+    h[7] = "Type Produk";
+    h[8] = "AKTIF / TITIPAN";
+    h[9] = "No. BAT";
+    for (let i = 1; i <= MAX_RIT; i++) h[9 + i] = `RIT ${i}`;
     out.push(h);
-    const rit = blank(); rit[3] = "Rit ke →"; out.push(rit);
-    let no = 0;
-    const totalRows: number[] = [];
-    for (const g of m.groups) {
-      no++;
-      const start = out.length + 1;
-      const n = Math.max(4, g.lines.length);
-      const info = [`No.NPP : ${g.order.no_npp}`, g.order.pelanggan, g.order.no_spprb, `Proyek : ${g.order.proyek}`].join("\n");
-      for (let i = 0; i < n; i++) {
-        const row = blank();
-        const rn = out.length + 1;
-        if (i === 0) { row[0] = no; row[1] = info; }
-        const line = g.lines[i];
-        if (line) {
-          const stoks = new Set<string>();
-          let total = 0;
-          for (const [rno, arr] of line.rits) {
-            const sum = arr.reduce((a, b) => a + b.qty, 0);
-            arr.forEach((a) => stoks.add(a.stok));
-            if (rno >= 1 && rno <= MAX_RIT) row[3 + rno] = sum;
-            total += sum;
-          }
-          row[2] = [...stoks].map((s) => (s === "AKTIF" ? "A" : "T")).join("/");
-          row[3] = line.item.type_produk;
-          row[4 + MAX_RIT] = { f: `SUM(${colLetter(5)}${rn}:${colLetter(4 + MAX_RIT)}${rn})`, v: total };
-          row[5 + MAX_RIT] = { f: `${colLetter(5 + MAX_RIT)}${rn}`, v: total };
+
+    merges.push(
+      { r1: 5, c1: 1, r2: 6, c2: 1 },   // NO
+      { r1: 5, c1: 2, r2: 5, c2: 5 },   // PESANAN SESUAI SPPrB
+      { r1: 5, c1: 6, r2: 5, c2: 8 },   // PRODUK
+      { r1: 5, c1: 9, r2: 5, c2: 10 },  // JENIS STOK
+      { r1: 5, c1: 11, r2: 5, c2: 31 }, // REALISASI DISTRIBUSI PER RITASE
+      { r1: 5, c1: 32, r2: 6, c2: 32 }, // JUMLAH RIT
+      { r1: 5, c1: 33, r2: 6, c2: 33 }, // TOTAL DISTRIBUSI (BTG)
+      { r1: 5, c1: 34, r2: 6, c2: 34 }, // KETERANGAN
+    );
+
+    const first = out.length + 1; // Row 7
+    const ritStartCol = colLetter(11); // K
+    const ritEndCol = colLetter(31);   // AE
+
+    aggRows.forEach((a, idx) => {
+      const rn = out.length + 1;
+      const row = blank();
+      row[0] = idx + 1;
+      row[1] = a.order.no_npp;
+      row[2] = a.order.pelanggan;
+      row[3] = a.order.no_spprb;
+      row[4] = a.order.proyek;
+      row[5] = a.order.kode_klasifikasi;
+      row[6] = a.item.kode_sumber_daya;
+      row[7] = a.item.type_produk;
+      row[8] = a.stok;
+      row[9] = a.bat;
+      let countRit = 0;
+      let sumBtg = 0;
+      for (const [rno, qty] of a.rits) {
+        if (rno >= 1 && rno <= MAX_RIT && qty > 0) {
+          row[9 + rno] = qty;
+          countRit++;
+          sumBtg += qty;
         }
-        out.push(row);
       }
-      merges.push({ r1: start, c1: 2, r2: start + n - 1, c2: 2 }, { r1: start, c1: 1, r2: start + n - 1, c2: 1 });
-    }
-    // grand total row
-    const first = 7;
+      row[31] = { f: `COUNT(${ritStartCol}${rn}:${ritEndCol}${rn})`, v: countRit };
+      row[32] = { f: `SUM(${ritStartCol}${rn}:${ritEndCol}${rn})`, v: sumBtg };
+      row[33] = a.ket;
+      out.push(row);
+    });
+
+    // Bold TOTAL bottom row with dynamic =SUM(...) formulas
     const last = out.length;
     const tr = blank();
-    tr[1] = "JUMLAH BATANG TERKIRIM";
-    for (let c = 5; c <= 5 + MAX_RIT + 1; c++) {
-      let v = 0;
-      if (c <= 4 + MAX_RIT) {
-        const rn = c - 4;
-        m.groups.forEach((g) => g.lines.forEach((l) => (v += (l.rits.get(rn) ?? []).reduce((a, b) => a + b.qty, 0))));
-      } else v = m.totalBatang;
-      tr[c - 1] = last >= first ? { f: `SUM(${colLetter(c)}${first}:${colLetter(c)}${last})`, v } : 0;
+    tr[1] = "TOTAL";
+    for (let c = 11; c <= 33; c++) {
+      let val = 0;
+      if (c <= 31) {
+        const rn = c - 10;
+        aggRows.forEach((a) => { val += a.rits.get(rn) ?? 0; });
+      } else if (c === 32) {
+        aggRows.forEach((a) => {
+          a.rits.forEach((q, rn) => { if (rn >= 1 && rn <= MAX_RIT && q > 0) val++; });
+        });
+      } else {
+        aggRows.forEach((a) => {
+          a.rits.forEach((q, rn) => { if (rn >= 1 && rn <= MAX_RIT && q > 0) val += q; });
+        });
+      }
+      tr[c - 1] = last >= first ? { f: `SUM(${colLetter(c)}${first}:${colLetter(c)}${last})`, v: val } : 0;
     }
     out.push(tr);
+
+    const dObj = parseYmd(tgl);
+    const dd = String(dObj.getUTCDate()).padStart(2, "0");
+    const mm = String(dObj.getUTCMonth() + 1).padStart(2, "0");
+    const yyyy = dObj.getUTCFullYear();
+
     return {
-      name: `${String(parseYmd(tgl).getUTCDate()).padStart(2, "0")}.${String(parseYmd(tgl).getUTCMonth() + 1).padStart(2, "0")}.${parseYmd(tgl).getUTCFullYear()}`,
-      rows: out, merges, headerRows: [5, 6], totalRows: [out.length], titleRows: [1, 2, 3],
-      widths: [5, 44, 7, 30, ...Array(MAX_RIT).fill(5), 9, 9], freeze: { row: 6, col: 4 }, kind: "distribusi" as const,
+      name: `DIST ${dd}.${mm}.${yyyy}`,
+      rows: out,
+      merges,
+      headerRows: [5, 6],
+      totalRows: [out.length],
+      titleRows: [1, 2, 3],
+      widths: [5, 17, 26, 26, 36, 7, 15, 26, 14, 18, ...Array(MAX_RIT).fill(6.5), 11, 14, 24],
+      freeze: { row: 6, col: 8 },
+      kind: "distribusi" as const,
     };
   });
 }

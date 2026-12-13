@@ -40,7 +40,7 @@ export default function LoginPage() {
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/login-hero-plant.jpg"
+          src="/images/login-hero-city.jpg"
           alt=""
           className="absolute inset-x-0 top-0 h-[calc(100%+36px)] w-full object-cover object-right"
         />

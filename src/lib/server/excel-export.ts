@@ -39,7 +39,11 @@ function writeTable(wb: ExcelJS.Workbook, t: Table) {
       if (isTitle.has(rn)) { cell.font = { bold: true, size: rn === 1 ? 13 : 11, color: { argb: NAVY } }; continue; }
       if (isHeader.has(rn)) {
         cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
-        const useBlue = (rn === lastHeader && t.kind === "monitoring") || t.kind === "produksi" || t.kind === "distribusi_log" || t.kind === "inventory";
+        const useBlue =
+          (rn === lastHeader && (t.kind === "monitoring" || t.kind === "distribusi")) ||
+          t.kind === "produksi" ||
+          t.kind === "distribusi_log" ||
+          t.kind === "inventory";
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: useBlue ? BLUE : NAVY } };
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
         cell.border = { top: HAIR, left: HAIR, bottom: HAIR, right: HAIR };
@@ -85,10 +89,13 @@ export async function buildWorkbook(
     tables = [buildInventoryTable(data, kat, tanggal ?? data.meta.as_of ?? "2026-11-24")];
   } else {
     const matrixTables = buildDistribusiTables(data, weekStart);
-    const filteredMatrix = tanggal
-      ? matrixTables.filter((t) => t.name === `${tanggal.slice(8, 10)}.${tanggal.slice(5, 7)}.${tanggal.slice(0, 4)}`)
-      : matrixTables;
-    tables = [buildDistribusiLogTable(data, tanggal ? { tanggal } : { weekStart }), ...filteredMatrix];
+    const targetName = tanggal ? `DIST ${tanggal.slice(8, 10)}.${tanggal.slice(5, 7)}.${tanggal.slice(0, 4)}` : null;
+    const filteredMatrix = targetName
+      ? matrixTables.filter((t) => t.name === targetName)
+      : matrixTables.filter((t) => t.rows.length > 7);
+    const activeMatrix = filteredMatrix.length > 0 ? filteredMatrix : matrixTables.slice(0, 1);
+    const summarySheet = { ...buildDistribusiLogTable(data, tanggal ? { tanggal } : { weekStart }), name: "REKAP MINGGUAN" };
+    tables = [...activeMatrix, summarySheet];
   }
   tables.forEach((t) => writeTable(wb, t));
   const buf = Buffer.from(await wb.xlsx.writeBuffer());

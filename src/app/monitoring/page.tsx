@@ -5,10 +5,10 @@ import {
 } from "recharts";
 import { CheckCircle2, ClipboardCheck, Factory, FileCheck2, Gauge, TrendingUp } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
-import { ExportButton, SyncPill, WeekSelector } from "@/components/controls";
-import { Badge, Card, CardBody, CardHeader, CardTitle, EmptyState, Input, PageHeader, ProgressBar, Segmented } from "@/components/ui/ui";
+import { ExportButton, SyncPill } from "@/components/controls";
+import { Badge, Button, Card, CardBody, CardHeader, CardTitle, EmptyState, Input, PageHeader, ProgressBar, Segmented } from "@/components/ui/ui";
 import { dayMonthShort, dayName, fmtDate, fmtNum, fmtPct, fmtSigned, safeDiv } from "@/lib/format";
-import { KATEGORI_LABEL, weekDays, weekLabel } from "@/lib/wika";
+import { KATEGORI_LABEL, weekDays, weekLabel, weekOf, weekStartOf } from "@/lib/wika";
 import type { KategoriSheet, StatusApproval } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
@@ -49,12 +49,41 @@ function StatCard({ icon: Icon, label, value, sub, tone = "blue", children }: {
 }
 
 export default function MonitoringProduksiPage() {
-  const { snap, loading, error, minggu, weekStart } = useData();
+  const { snap, loading, error } = useData();
   const [barMode, setBarMode] = React.useState<"JALUR" | "HARIAN">("JALUR");
   const [pieMode, setPieMode] = React.useState<"KATEGORI" | "STATUS">("KATEGORI");
   const [filterDate, setFilterDate] = React.useState("");
+  const [selectedWeek, setSelectedWeek] = React.useState<number | "ALL" | null>(null);
 
-  const days = React.useMemo(() => weekDays(weekStart), [weekStart]);
+  // Detect all weeks that actually contain production_logs & pick the most recent populated week by default
+  const availableWeeks = React.useMemo(() => {
+    const set = new Set<number>();
+    for (const l of snap?.production_logs ?? []) {
+      const w = l.minggu_ke > 0 ? l.minggu_ke : weekOf(l.tanggal).minggu;
+      if (w > 0) set.add(w);
+    }
+    return Array.from(set).sort((a, b) => b - a);
+  }, [snap?.production_logs]);
+
+  const activeWeek: number | "ALL" = React.useMemo(() => {
+    if (selectedWeek !== null) return selectedWeek;
+    if (availableWeeks.length > 0) return availableWeeks[0]; // Most recent week with real data (e.g. Minggu 44)
+    return "ALL";
+  }, [selectedWeek, availableWeeks]);
+
+  const weekDropdownOptions = React.useMemo(() => {
+    const s = new Set<number>(availableWeeks);
+    for (let w = 38; w <= 50; w++) s.add(w);
+    return Array.from(s).sort((a, b) => b - a);
+  }, [availableWeeks]);
+
+  const activeWeekStart = React.useMemo(() => {
+    if (typeof activeWeek === "number") return weekStartOf(activeWeek);
+    if (availableWeeks.length > 0) return weekStartOf(availableWeeks[0]);
+    return weekStartOf(44);
+  }, [activeWeek, availableWeeks]);
+
+  const days = React.useMemo(() => weekDays(activeWeekStart), [activeWeekStart]);
   const weekEnd = days[6];
 
   const analytics = React.useMemo(() => {
@@ -64,44 +93,53 @@ export default function MonitoringProduksiPage() {
 
     const weekLogs = snap.production_logs.filter((l) => {
       if (filterDate) return l.tanggal === filterDate;
-      return l.tanggal >= weekStart && l.tanggal <= weekEnd;
+      if (activeWeek === "ALL") return true;
+      const w = l.minggu_ke > 0 ? l.minggu_ke : weekOf(l.tanggal).minggu;
+      return w === activeWeek || (l.tanggal >= activeWeekStart && l.tanggal <= weekEnd);
     });
 
     let totalRa = 0;
     let totalRi = 0;
     const byJalur = new Map<string, { label: string; Rencana: number; Realisasi: number }>();
     const byDay = new Map<string, { label: string; Rencana: number; Realisasi: number }>(
-      days.map((d) => [d, { label: dayMonthShort(d).replace(/ \w{3}$/, ""), Rencana: 0, Realisasi: 0 }]),
+      activeWeek === "ALL"
+        ? []
+        : days.map((d) => [d, { label: dayMonthShort(d).replace(/ \w{3}$/, ""), Rencana: 0, Realisasi: 0 }]),
     );
     const byKat: Record<KategoriSheet, number> = { TP_KOTAK: 0, TP_BULAT: 0, TL: 0, PRACETAK: 0 };
     const byStatus: Record<StatusApproval, number> = { DISETUJUI: 0, DIPERIKSA: 0, DRAFT: 0 };
 
     for (const l of weekLogs) {
-      totalRa += l.ra_rencana || 0;
-      totalRi += l.ri_realisasi || 0;
+      const ra = l.ra_rencana > 0 ? l.ra_rencana : l.ri_realisasi || 0;
+      const ri = l.ri_realisasi || 0;
+      totalRa += ra;
+      totalRi += ri;
 
       const baseJalur = l.jalur === "ADPROD" ? "ADPROD" : `Jalur ${l.jalur.split("/")[0]}`;
       const j = byJalur.get(baseJalur) ?? { label: baseJalur, Rencana: 0, Realisasi: 0 };
-      j.Rencana += l.ra_rencana || 0;
-      j.Realisasi += l.ri_realisasi || 0;
+      j.Rencana += ra;
+      j.Realisasi += ri;
       byJalur.set(baseJalur, j);
 
-      const dRow = byDay.get(l.tanggal);
-      if (dRow) {
-        dRow.Rencana += l.ra_rencana || 0;
-        dRow.Realisasi += l.ri_realisasi || 0;
-      }
+      const dKey = l.tanggal;
+      const dRow = byDay.get(dKey) ?? { label: dayMonthShort(dKey).replace(/ \w{3}$/, ""), Rencana: 0, Realisasi: 0 };
+      dRow.Rencana += ra;
+      dRow.Realisasi += ri;
+      byDay.set(dKey, dRow);
 
       const it = itemMap.get(l.order_item_id);
       const ord = it ? orderMap.get(it.order_id) : undefined;
       if (ord) {
-        byKat[ord.kategori_sheet] = (byKat[ord.kategori_sheet] ?? 0) + (l.ri_realisasi || 0);
+        byKat[ord.kategori_sheet] = (byKat[ord.kategori_sheet] ?? 0) + ri;
       }
       byStatus[l.status_approval] = (byStatus[l.status_approval] ?? 0) + 1;
     }
 
     const jalurData = Array.from(byJalur.values()).sort((a, b) => a.label.localeCompare(b.label));
-    const dayData = Array.from(byDay.values());
+    const dayData = Array.from(byDay.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, v]) => v);
+
     const katPie = (["TP_KOTAK", "TP_BULAT", "TL", "PRACETAK"] as KategoriSheet[])
       .map((k) => ({ name: KATEGORI_LABEL[k], value: byKat[k], color: PIE_COLORS[k] }))
       .filter((x) => x.value > 0);
@@ -117,7 +155,7 @@ export default function MonitoringProduksiPage() {
       orderMap, itemMap, totalRa, totalRi, selisih, pct, count: weekLogs.length,
       jalurData, dayData, katPie, statusPie, recentLogs,
     };
-  }, [snap, weekStart, weekEnd, days, filterDate]);
+  }, [snap, activeWeek, activeWeekStart, weekEnd, days, filterDate]);
 
   if (loading && !snap) {
     return (
@@ -135,6 +173,11 @@ export default function MonitoringProduksiPage() {
 
   const barData = barMode === "JALUR" ? analytics.jalurData : analytics.dayData;
   const pieData = pieMode === "KATEGORI" ? analytics.katPie : analytics.statusPie;
+  const periodLabel = filterDate
+    ? fmtDate(filterDate)
+    : activeWeek === "ALL"
+      ? "Semua Minggu (All-Time)"
+      : weekLabel(activeWeek);
 
   return (
     <div className="space-y-4">
@@ -146,23 +189,36 @@ export default function MonitoringProduksiPage() {
       {/* Control Bar */}
       <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <WeekSelector />
+          <select
+            aria-label="Pilih minggu produksi"
+            value={String(activeWeek)}
+            onChange={(e) => {
+              const v = e.target.value;
+              setSelectedWeek(v === "ALL" ? "ALL" : Number(v));
+              setFilterDate("");
+            }}
+            className="focus-ring num min-h-[40px] rounded-md border border-line bg-surface px-3 text-xs font-semibold text-navy"
+          >
+            <option value="ALL">Semua Minggu (All-Time)</option>
+            {weekDropdownOptions.map((w) => (
+              <option key={w} value={String(w)}>
+                {weekLabel(w)}{availableWeeks.includes(w) ? " • Ada Data" : ""}
+              </option>
+            ))}
+          </select>
+
           <div className="flex items-center gap-1.5">
             <Input
               type="date"
               aria-label="Filter tanggal spesifik"
               value={filterDate}
               onChange={(e) => setFilterDate(e.target.value)}
-              className="min-h-9 w-auto text-xs"
+              className="min-h-10 w-auto text-xs"
             />
             {filterDate ? (
-              <button
-                type="button"
-                onClick={() => setFilterDate("")}
-                className="rounded border border-line px-2 py-1.5 text-xs font-semibold text-muted hover:bg-hover hover:text-ink"
-              >
+              <Button variant="outline" size="sm" onClick={() => setFilterDate("")}>
                 Reset Tgl
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -186,7 +242,7 @@ export default function MonitoringProduksiPage() {
           sub={analytics.selisih >= 0 ? "Target tercapai" : "Di bawah rencana"}
           tone={analytics.selisih >= 0 ? "green" : "red"}
         />
-        <StatCard icon={FileCheck2} label="Total Laporan P-2" value={fmtNum(analytics.count)} sub={filterDate ? fmtDate(filterDate) : weekLabel(minggu).split("•")[0]} tone="blue" />
+        <StatCard icon={FileCheck2} label="Total Laporan P-2" value={fmtNum(analytics.count)} sub={periodLabel.split("•")[0]} tone="blue" />
       </section>
 
       {/* 2 Interactive Charts */}
@@ -223,7 +279,14 @@ export default function MonitoringProduksiPage() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data produksi pada periode ini.</div>
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted">
+                  <span>Belum ada data produksi pada periode terpilih.</span>
+                  {activeWeek !== "ALL" ? (
+                    <Button variant="soft" size="sm" onClick={() => { setSelectedWeek("ALL"); setFilterDate(""); }}>
+                      Tampilkan Semua Minggu (All-Time)
+                    </Button>
+                  ) : null}
+                </div>
               )}
             </div>
           </CardBody>
@@ -282,14 +345,14 @@ export default function MonitoringProduksiPage() {
           <div>
             <CardTitle>Ringkasan Log Produksi P-2 Harian Terbaru</CardTitle>
             <p className="mt-0.5 text-xs text-muted">
-              Menampilkan inputan langsung dari modul Produksi P2 dan BA ({filterDate ? fmtDate(filterDate) : weekLabel(minggu)}).
+              Menampilkan inputan langsung dari modul Produksi P2 dan BA ({periodLabel}).
             </p>
           </div>
           <Badge tone="navy" className="num">{fmtNum(analytics.recentLogs.length)} baris</Badge>
         </CardHeader>
         <div className="overflow-x-auto">
           {analytics.recentLogs.length === 0 ? (
-            <EmptyState icon={<Factory className="size-8" />} title="Belum ada log produksi pada periode ini" hint="Pilih minggu/tanggal lain atau input data di menu Produksi P2 dan BA." />
+            <EmptyState icon={<Factory className="size-8" />} title="Belum ada log produksi pada periode ini" hint="Pilih 'Semua Minggu (All-Time)' atau minggu yang memiliki data." />
           ) : (
             <table className="w-full text-xs">
               <thead>

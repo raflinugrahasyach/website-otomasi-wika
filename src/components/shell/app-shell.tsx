@@ -3,13 +3,15 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowDownCircle, ArrowUpCircle, Boxes, ChevronDown, ChevronRight, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
+  ArrowDownCircle, ArrowLeft, ArrowUpCircle, Boxes, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, LayoutGrid, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { AUTH_USER } from "@/lib/auth";
 import { useData, type DemoMode } from "@/components/providers/data-provider";
 import { BrandLogo } from "./wika-logo";
 
+const DASHBOARD_SMS_URL =
+  "https://script.google.com/macros/s/AKfycbz124PhBI4gFmQ1cz3KcrwKjbyItSOMwf_UBVkzSwXpLG5MbwyN0MUNqiBEnnlT6Q/exec";
 const MATERIAL_STRATEGIS_URL = "https://material-strategis-wika-pasuruan.vercel.app/";
 
 const MATERIAL_SUBS = [
@@ -75,7 +77,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { mode, snap, sheetsUrl, syncing, syncNow, refreshing, refresh } = useData();
   const [loggingOut, setLoggingOut] = React.useState(false);
 
-  // Hover dropdown states
+  // Hover dropdown & sidebar collapse states
+  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [monitoringOpen, setMonitoringOpen] = React.useState(false);
   const [penerimaanOpen, setPenerimaanOpen] = React.useState(false);
   const [materialOpen, setMaterialOpen] = React.useState(false);
@@ -138,9 +141,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* top bar */}
       <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
         <div className="flex h-14 items-center justify-between gap-2 px-3 md:px-5">
-          <Link href="/" prefetch={true} className="flex min-w-0 items-center gap-3" title="Kembali ke Portal Menu Utama">
-            <BrandLogo size="md" />
-          </Link>
+          <div className="flex min-w-0 items-center gap-2">
+            {!phone && !isPortal ? (
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed((c) => !c)}
+                title={sidebarCollapsed ? "Tampilkan Sidebar Menu" : "Sembunyikan Sidebar Menu"}
+                className="focus-ring hidden min-h-[36px] items-center gap-1 rounded-md border border-line bg-surface px-2 text-xs font-semibold text-navy transition-colors hover:border-wika/50 hover:bg-wika-soft hover:text-wika-dark md:inline-flex"
+              >
+                {sidebarCollapsed ? (
+                  <>
+                    <ChevronRight className="size-4" />
+                    <span>Tampilkan Menu</span>
+                  </>
+                ) : (
+                  <ChevronLeft className="size-4" />
+                )}
+              </button>
+            ) : null}
+            <Link href="/" prefetch={true} className="flex min-w-0 items-center gap-3" title="Kembali ke Portal Menu Utama">
+              <BrandLogo size="md" />
+            </Link>
+            {!isPortal ? (
+              <Link
+                href="/"
+                prefetch={true}
+                className="focus-ring hidden min-h-[34px] items-center gap-1.5 rounded-md border border-wika/30 bg-wika-soft/70 px-2.5 text-xs font-semibold text-wika-dark transition-colors hover:bg-wika hover:text-white sm:inline-flex"
+              >
+                <LayoutGrid className="size-3.5" />
+                <span>Kembali ke Menu</span>
+              </Link>
+            ) : null}
+          </div>
           <div className="flex items-center gap-1.5 md:gap-2">
             <button
               type="button"
@@ -205,9 +237,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {/* sidebar (disembunyikan di halaman Portal Menu Utama `/`) */}
-        {!phone && !isPortal ? (
-          <aside className="no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-4 md:flex">
+        {/* sidebar (disembunyikan di halaman Portal Menu Utama `/` atau saat collapsed) */}
+        {!phone && !isPortal && !sidebarCollapsed ? (
+          <aside className="no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-3 md:flex">
+            {/* Tombol Kembali ke Menu + Hide Sidebar */}
+            <div className="mb-2.5 flex items-center gap-1.5 border-b border-white/10 pb-2.5">
+              <Link
+                href="/"
+                prefetch={true}
+                className="focus-ring flex flex-1 items-center gap-2 rounded-md bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-wika"
+              >
+                <ArrowLeft className="size-3.5 shrink-0" />
+                <span>Kembali ke Menu</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(true)}
+                title="Sembunyikan Sidebar"
+                aria-label="Sembunyikan Sidebar"
+                className="focus-ring grid size-8 shrink-0 place-items-center rounded-md border border-white/15 text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+            </div>
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
               {NAV.map((it) => {
                 /* 1. Hover Dropdown: Monitoring */
@@ -246,13 +298,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             <span>Produksi Harian (Dashboard)</span>
                           </Link>
                           <a
-                            href={sheetsUrl}
+                            href={DASHBOARD_SMS_URL}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => setMonitoringOpen(false)}
                             className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-navy transition-colors hover:bg-ok-soft hover:text-ok"
                           >
-                            <span>Produk Jadi (SMS)</span>
+                            <span>Dashboard SMS</span>
                             <ExternalLink className="size-3 shrink-0 opacity-70" />
                           </a>
                           <a
@@ -418,8 +470,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/monitoring" onClick={() => setMobileMenu(null)} className="rounded-lg border border-wika/30 bg-wika-soft px-3 py-2 text-xs font-bold text-wika-dark">
               Produksi Harian (Dashboard)
             </Link>
-            <a href={sheetsUrl} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenu(null)} className="flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-navy">
-              <span>Produk Jadi (SMS)</span><ExternalLink className="size-3.5" />
+            <a href={DASHBOARD_SMS_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenu(null)} className="flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-navy">
+              <span>Dashboard SMS</span><ExternalLink className="size-3.5" />
             </a>
             <a href={MATERIAL_STRATEGIS_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenu(null)} className="flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-navy">
               <span>Material Strategis (Website)</span><ExternalLink className="size-3.5" />
