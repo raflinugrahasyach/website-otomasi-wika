@@ -8,7 +8,8 @@ import { useData } from "@/components/providers/data-provider";
 import { ExportButton, SyncPill } from "@/components/controls";
 import { Badge, Button, Card, CardBody, CardHeader, CardTitle, EmptyState, Input, PageHeader, ProgressBar, Segmented } from "@/components/ui/ui";
 import { dayMonthShort, dayName, fmtDate, fmtNum, fmtPct, fmtSigned, safeDiv } from "@/lib/format";
-import { KATEGORI_LABEL, weekDays, weekLabel, weekOf, weekStartOf } from "@/lib/wika";
+import { KATEGORI_LABEL } from "@/lib/wika";
+import { getWikaWeek, getWikaWeekForDate, getWikaWeeksForYear, SUPPORTED_WIKA_YEARS } from "@/lib/wika-calendar";
 import type { KategoriSheet, StatusApproval } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
@@ -53,38 +54,42 @@ export default function MonitoringProduksiPage() {
   const [barMode, setBarMode] = React.useState<"JALUR" | "HARIAN">("JALUR");
   const [pieMode, setPieMode] = React.useState<"KATEGORI" | "STATUS">("KATEGORI");
   const [filterDate, setFilterDate] = React.useState("");
+  const [selectedYear, setSelectedYear] = React.useState<number>(2026);
   const [selectedWeek, setSelectedWeek] = React.useState<number | "ALL" | null>(null);
 
-  // Detect all weeks that actually contain production_logs & pick the most recent populated week by default
+  // Detect all WIKA weeks that actually contain production_logs & pick the most recent populated week by default
   const availableWeeks = React.useMemo(() => {
-    const set = new Set<number>();
+    const map = new Map<string, { year: number; weekNumber: number }>();
     for (const l of snap?.production_logs ?? []) {
-      const w = l.minggu_ke > 0 ? l.minggu_ke : weekOf(l.tanggal).minggu;
-      if (w > 0) set.add(w);
+      const w = getWikaWeekForDate(l.tanggal);
+      map.set(`${w.year}-${w.weekNumber}`, w);
     }
-    return Array.from(set).sort((a, b) => b - a);
+    return Array.from(map.values()).sort((a, b) => b.year - a.year || b.weekNumber - a.weekNumber);
   }, [snap?.production_logs]);
+
+  const weeksWithDataSet = React.useMemo(
+    () => new Set(availableWeeks.map((w) => `${w.year}-${w.weekNumber}`)),
+    [availableWeeks],
+  );
 
   const activeWeek: number | "ALL" = React.useMemo(() => {
     if (selectedWeek !== null) return selectedWeek;
-    if (availableWeeks.length > 0) return availableWeeks[0]; // Most recent week with real data (e.g. Minggu 44)
+    const latestInYear = availableWeeks.find((w) => w.year === selectedYear);
+    if (latestInYear) return latestInYear.weekNumber;
+    if (availableWeeks.length > 0) return availableWeeks[0].weekNumber;
     return "ALL";
-  }, [selectedWeek, availableWeeks]);
+  }, [selectedWeek, availableWeeks, selectedYear]);
 
-  const weekDropdownOptions = React.useMemo(() => {
-    const s = new Set<number>(availableWeeks);
-    for (let w = 38; w <= 50; w++) s.add(w);
-    return Array.from(s).sort((a, b) => b - a);
-  }, [availableWeeks]);
+  const yearWeeks = React.useMemo(() => getWikaWeeksForYear(selectedYear), [selectedYear]);
 
-  const activeWeekStart = React.useMemo(() => {
-    if (typeof activeWeek === "number") return weekStartOf(activeWeek);
-    if (availableWeeks.length > 0) return weekStartOf(availableWeeks[0]);
-    return weekStartOf(44);
-  }, [activeWeek, availableWeeks]);
+  const activeWeekObj = React.useMemo(() => {
+    if (typeof activeWeek === "number") return getWikaWeek(selectedYear, activeWeek);
+    return getWikaWeek(selectedYear, availableWeeks[0]?.weekNumber ?? 44);
+  }, [activeWeek, selectedYear, availableWeeks]);
 
-  const days = React.useMemo(() => weekDays(activeWeekStart), [activeWeekStart]);
-  const weekEnd = days[6];
+  const days = React.useMemo(() => activeWeekObj.dates.map((d) => d.iso), [activeWeekObj]);
+  const activeWeekStart = activeWeekObj.startIso;
+  const weekEnd = activeWeekObj.endIso;
 
   const analytics = React.useMemo(() => {
     if (!snap) return null;
@@ -94,8 +99,7 @@ export default function MonitoringProduksiPage() {
     const weekLogs = snap.production_logs.filter((l) => {
       if (filterDate) return l.tanggal === filterDate;
       if (activeWeek === "ALL") return true;
-      const w = l.minggu_ke > 0 ? l.minggu_ke : weekOf(l.tanggal).minggu;
-      return w === activeWeek || (l.tanggal >= activeWeekStart && l.tanggal <= weekEnd);
+      return l.tanggal >= activeWeekStart && l.tanggal <= weekEnd;
     });
 
     let totalRa = 0;
@@ -177,7 +181,7 @@ export default function MonitoringProduksiPage() {
     ? fmtDate(filterDate)
     : activeWeek === "ALL"
       ? "Semua Minggu (All-Time)"
-      : weekLabel(activeWeek);
+      : activeWeekObj.label;
 
   return (
     <div className="space-y-4">
@@ -190,7 +194,20 @@ export default function MonitoringProduksiPage() {
       <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label="Pilih minggu produksi"
+            aria-label="Pilih tahun operasional"
+            value={selectedYear}
+            onChange={(e) => {
+              setSelectedYear(Number(e.target.value));
+              setFilterDate("");
+            }}
+            className="focus-ring num min-h-[40px] rounded-md border border-line bg-surface px-2.5 text-xs font-bold text-navy"
+          >
+            {SUPPORTED_WIKA_YEARS.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Pilih minggu produksi (1-48)"
             value={String(activeWeek)}
             onChange={(e) => {
               const v = e.target.value;
@@ -200,9 +217,9 @@ export default function MonitoringProduksiPage() {
             className="focus-ring num min-h-[40px] rounded-md border border-line bg-surface px-3 text-xs font-semibold text-navy"
           >
             <option value="ALL">Semua Minggu (All-Time)</option>
-            {weekDropdownOptions.map((w) => (
-              <option key={w} value={String(w)}>
-                {weekLabel(w)}{availableWeeks.includes(w) ? " • Ada Data" : ""}
+            {yearWeeks.map((w) => (
+              <option key={w.weekNumber} value={String(w.weekNumber)}>
+                {w.label}{weeksWithDataSet.has(`${w.year}-${w.weekNumber}`) ? " • Ada Data" : ""}
               </option>
             ))}
           </select>

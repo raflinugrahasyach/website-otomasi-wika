@@ -1,18 +1,18 @@
 "use client";
 import * as React from "react";
-import { AlertTriangle, CalendarPlus, CheckCheck, Pencil, Plus, Save, Trash2, Truck } from "lucide-react";
+import { AlertTriangle, CheckCheck, Pencil, Plus, Save, Trash2, Truck } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton } from "@/components/controls";
+import { WikaWeekPicker } from "@/components/wika-week-picker";
 import {
   Badge, Button, Card, CardBody, CardHeader, CardTitle, Combobox, Dialog, EmptyState, Field, Input, NumInput, PageHeader, Segmented, Select, type ComboOption,
 } from "@/components/ui/ui";
 import { dayName, fmtDate, fmtNum } from "@/lib/format";
 import { distributionMatrix, MAX_RIT } from "@/lib/reports";
-import { weekDays, weekOf } from "@/lib/wika";
+import { weekOf } from "@/lib/wika";
+import { getWikaWeek, getWikaWeekForDate } from "@/lib/wika-calendar";
 import type { DistributionLog, JenisStok } from "@/lib/types";
 import { cn } from "@/lib/cn";
-
-const CUSTOM_DAYS_KEY = "pcp-dist-custom-days-v1";
 
 interface RitItem {
   key: string;
@@ -21,16 +21,12 @@ interface RitItem {
   nopol: string;
 }
 
-interface CustomDayEntry {
-  tanggal: string;
-  note?: string;
-}
-
 export default function DistribusiPage() {
-  const { snap, computed, dispatch, weekStart, setMinggu, toast } = useData();
-  const baseDays = React.useMemo(() => weekDays(weekStart), [weekStart]);
+  const { snap, computed, dispatch, setMinggu, toast } = useData();
 
-  const [customDays, setCustomDays] = React.useState<CustomDayEntry[]>([]);
+  const [calYear, setCalYear] = React.useState(2026);
+  const [calWeek, setCalWeek] = React.useState(44);
+  const [viewDate, setViewDate] = React.useState<string | "ALL">("2026-11-19");
   const [tanggal, setTanggal] = React.useState("2026-11-19");
   const [orderId, setOrderId] = React.useState("");
   const [itemId, setItemId] = React.useState("");
@@ -43,11 +39,6 @@ export default function DistribusiPage() {
   ]);
   const [submitting, setSubmitting] = React.useState(false);
 
-  // Add New Day modal state (supports 2026 & 2027)
-  const [openAddDay, setOpenAddDay] = React.useState(false);
-  const [newDayDate, setNewDayDate] = React.useState("2026-11-26");
-  const [newDayNote, setNewDayNote] = React.useState("");
-
   // Edit Historical Distribution Log modal state
   const [editingLog, setEditingLog] = React.useState<DistributionLog | null>(null);
   const [editTanggal, setEditTanggal] = React.useState("");
@@ -59,49 +50,19 @@ export default function DistribusiPage() {
   const [editKet, setEditKet] = React.useState("");
   const [savingEdit, setSavingEdit] = React.useState(false);
 
-  // Restore saved custom days
-  React.useEffect(() => {
-    try {
-      const raw = localStorage.getItem(CUSTOM_DAYS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as CustomDayEntry[];
-        if (Array.isArray(parsed)) setCustomDays(parsed);
-      }
-    } catch { /* ignore */ }
-  }, []);
+  const activeWikaWeek = React.useMemo(() => getWikaWeek(calYear, calWeek), [calYear, calWeek]);
 
-  // Merge base week days + any days from distribution logs + user-added custom days
-  const visibleDays = React.useMemo(() => {
-    const map = new Map<string, string | undefined>();
-    for (const d of baseDays) map.set(d, undefined);
-    for (const c of customDays) map.set(c.tanggal, c.note);
-    return Array.from(map.entries())
-      .map(([d, note]) => ({ tanggal: d, note, isCustom: !baseDays.includes(d) }))
-      .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
-  }, [baseDays, customDays]);
-
-  React.useEffect(() => {
-    if (!visibleDays.some((x) => x.tanggal === tanggal) && visibleDays.length > 0) {
-      setTanggal(baseDays[0]);
+  // Badge counts per date & set of weeks with distribution logs
+  const { distCountsByDate, distWeeksWithData } = React.useMemo(() => {
+    const counts = new Map<string, number>();
+    const weeks = new Set<string>();
+    for (const l of snap?.distribution_logs ?? []) {
+      counts.set(l.tanggal, (counts.get(l.tanggal) ?? 0) + 1);
+      const w = getWikaWeekForDate(l.tanggal);
+      weeks.add(`${w.year}-${w.weekNumber}`);
     }
-  }, [visibleDays, tanggal, baseDays]);
-
-  function handleAddNewDay(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newDayDate) return;
-    const w = weekOf(newDayDate);
-    setCustomDays((prev) => {
-      const filtered = prev.filter((x) => x.tanggal !== newDayDate);
-      const next = [...filtered, { tanggal: newDayDate, note: newDayNote.trim() || undefined }];
-      try { localStorage.setItem(CUSTOM_DAYS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-      return next;
-    });
-    setMinggu(w.minggu);
-    setTanggal(newDayDate);
-    setOpenAddDay(false);
-    setNewDayNote("");
-    toast(`Hari baru ${dayName(newDayDate)}, ${fmtDate(newDayDate)} (Minggu ${w.minggu}/${w.tahun}) ditambahkan.`, "ok");
-  }
+    return { distCountsByDate: counts, distWeeksWithData: weeks };
+  }, [snap?.distribution_logs]);
 
   const orderMap = React.useMemo(() => new Map((snap?.orders ?? []).map((o) => [o.id, o])), [snap]);
   const itemMap = React.useMemo(() => new Map((snap?.order_items ?? []).map((i) => [i.id, i])), [snap]);
@@ -205,10 +166,14 @@ export default function DistribusiPage() {
     return Array.from({ length: Math.min(MAX_RIT, Math.max(12, maxUsed)) }, (_, i) => i + 1);
   }, [matrix]);
 
-  const dayLogs = React.useMemo(
-    () => (snap?.distribution_logs ?? []).filter((l) => l.tanggal === tanggal).sort((a, b) => a.nomor_rit - b.nomor_rit),
-    [snap, tanggal],
-  );
+  const dayLogs = React.useMemo(() => {
+    const all = snap?.distribution_logs ?? [];
+    const filtered =
+      viewDate === "ALL"
+        ? all.filter((l) => l.tanggal >= activeWikaWeek.startIso && l.tanggal <= activeWikaWeek.endIso)
+        : all.filter((l) => l.tanggal === viewDate);
+    return filtered.sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.nomor_rit - b.nomor_rit);
+  }, [snap, viewDate, activeWikaWeek.startIso, activeWikaWeek.endIso]);
 
   function openEditLog(l: DistributionLog) {
     setEditingLog(l);
@@ -245,76 +210,66 @@ export default function DistribusiPage() {
     if (ok) setEditingLog(null);
   }
 
-  const newDayWeekInfo = newDayDate ? weekOf(newDayDate) : null;
-
   return (
     <div className="space-y-4">
       <PageHeader
         title="Distribusi & Ritase Harian"
         subtitle="Input ritase harian (AKTIF & TITIPAN) yang langsung memotong Stock Aktif / Titipan dan tersinkron ke Google Sheets."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" onClick={() => setOpenAddDay(true)}>
-              <CalendarPlus className="size-4" /> + Tambah Hari Baru
-            </Button>
-            <ExportButton type="distribusi" label="Export Rekap Distribusi (.xlsx)" />
-          </div>
+          <ExportButton
+            type="distribusi"
+            tanggal={viewDate !== "ALL" ? viewDate : undefined}
+            label="Export Rekap Distribusi (.xlsx)"
+          />
         }
       />
 
-      {/* Date Pills (Thursday - Wednesday + Custom Added Days) + Daily Summary Banner */}
-      <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          {visibleDays.map((d) => {
-            const active = d.tanggal === tanggal;
-            return (
-              <button
-                key={d.tanggal}
-                type="button"
-                onClick={() => {
-                  setTanggal(d.tanggal);
-                  const w = weekOf(d.tanggal);
-                  setMinggu(w.minggu);
-                }}
-                title={d.note || `${dayName(d.tanggal)}, ${fmtDate(d.tanggal)}`}
-                className={cn(
-                  "focus-ring touch-target relative flex shrink-0 flex-col items-center rounded-md border px-3 py-1.5 text-xs transition-colors",
-                  active
-                    ? "border-wika bg-wika text-white"
-                    : d.isCustom
-                      ? "border-wika/40 bg-wika-soft/50 text-navy hover:bg-wika-soft"
-                      : "border-line bg-surface text-ink hover:bg-hover",
-                )}
-              >
-                <span className="font-bold">{dayName(d.tanggal).slice(0, 3)}</span>
-                <span className="num text-[11px] opacity-90">{d.tanggal.slice(8)}/{d.tanggal.slice(5, 7)}</span>
-                {d.tanggal.slice(0, 4) !== "2026" ? (
-                  <span className="num text-[9px] opacity-80">{d.tanggal.slice(0, 4)}</span>
-                ) : null}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setOpenAddDay(true)}
-            className="focus-ring touch-target flex shrink-0 items-center gap-1 rounded-md border border-dashed border-wika/60 bg-wika-soft/40 px-3 py-2 text-xs font-bold text-wika-dark hover:bg-wika-soft"
-          >
-            <Plus className="size-3.5" /> Hari Baru
-          </button>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 rounded-md bg-navy px-4 py-2 text-white">
-          <div className="flex items-center gap-2">
-            <Truck className="size-4 text-sky-300" />
-            <span className="text-xs text-slate-300">Total Rit Hari Ini:</span>
-            <span className="num text-base font-extrabold">{fmtNum(matrix.totalRit)} Rit</span>
+      {/* WIKA 48-Week Calendar & Day Picker (2026 & 2027) */}
+      <WikaWeekPicker
+        year={calYear}
+        weekNumber={calWeek}
+        selectedDate={viewDate}
+        onChangeYear={(y) => {
+          setCalYear(y);
+          const wk = getWikaWeek(y, calWeek);
+          setTanggal(wk.dates[0].iso);
+          setViewDate(wk.dates[0].iso);
+          setMinggu(weekOf(wk.dates[0].iso).minggu);
+        }}
+        onChangeWeek={(w) => {
+          setCalWeek(w);
+          const wk = getWikaWeek(calYear, w);
+          setTanggal(wk.dates[0].iso);
+          setViewDate(wk.dates[0].iso);
+          setMinggu(weekOf(wk.dates[0].iso).minggu);
+        }}
+        onSelectDate={(isoOrAll) => {
+          setViewDate(isoOrAll);
+          if (isoOrAll !== "ALL") {
+            setTanggal(isoOrAll);
+            setMinggu(weekOf(isoOrAll).minggu);
+          }
+        }}
+        countsByDate={distCountsByDate}
+        weeksWithData={distWeeksWithData}
+        allDaysLabel="Semua Hari (1 Minggu)"
+        rightSlot={
+          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-navy px-3.5 py-2 text-white">
+            <div className="flex items-center gap-1.5">
+              <Truck className="size-4 text-sky-300" />
+              <span className="text-[11px] text-slate-300">{viewDate === "ALL" ? "Total Log Minggu:" : "Total Rit:"}</span>
+              <span className="num text-sm font-extrabold">{fmtNum(viewDate === "ALL" ? dayLogs.length : matrix.totalRit)} Rit</span>
+            </div>
+            <span className="h-4 w-px bg-white/20" />
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] text-slate-300">Terkirim:</span>
+              <span className="num text-sm font-extrabold text-emerald-300">
+                {fmtNum(viewDate === "ALL" ? dayLogs.reduce((a, l) => a + l.qty_batang, 0) : matrix.totalBatang)} btg
+              </span>
+            </div>
           </div>
-          <span className="h-4 w-px bg-white/20" />
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-300">Total Terkirim:</span>
-            <span className="num text-base font-extrabold text-emerald-300">{fmtNum(matrix.totalBatang)} btg</span>
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Fast Ritase Input Interface */}
       <Card>
@@ -582,47 +537,6 @@ export default function DistribusiPage() {
           )}
         </div>
       </Card>
-
-      {/* Modal: + Tambah Hari Baru (2026 & 2027) */}
-      <Dialog
-        open={openAddDay}
-        onOpenChange={setOpenAddDay}
-        title="Tambah Hari Baru — Distribusi & Ritase"
-        description="Pilih tanggal (mendukung tahun 2026 & 2027) untuk membuka tab hari baru dan mencatat ritase truk."
-      >
-        <form onSubmit={handleAddNewDay} className="space-y-4">
-          <Field
-            label="Pilih Tanggal Pengiriman *"
-            hint={
-              newDayWeekInfo ? (
-                <span className="num font-semibold text-wika-dark">
-                  {dayName(newDayDate)}, {fmtDate(newDayDate)} • Otomatis masuk Minggu {newDayWeekInfo.minggu}/{newDayWeekInfo.tahun} (Siklus Kamis–Rabu)
-                </span>
-              ) : undefined
-            }
-          >
-            <Input
-              type="date"
-              min="2026-01-01"
-              max="2027-12-31"
-              value={newDayDate}
-              onChange={(e) => setNewDayDate(e.target.value)}
-              required
-            />
-          </Field>
-          <Field label="Catatan Hari (opsional)">
-            <Input
-              value={newDayNote}
-              onChange={(e) => setNewDayNote(e.target.value)}
-              placeholder="Mis. Pengiriman proyek tol / lembur hari libur"
-            />
-          </Field>
-          <div className="flex justify-end gap-2 border-t border-line pt-3">
-            <Button type="button" variant="outline" onClick={() => setOpenAddDay(false)}>Batal</Button>
-            <Button type="submit"><CalendarPlus className="size-4" /> Buka Hari Baru</Button>
-          </div>
-        </form>
-      </Dialog>
 
       {/* Modal: Edit Historical Distribution Log */}
       <Dialog

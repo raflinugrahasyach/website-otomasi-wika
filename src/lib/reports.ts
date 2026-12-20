@@ -416,7 +416,6 @@ export function buildDistribusiTables(data: Data, weekStart: string): Table[] {
       totalRows: [out.length],
       titleRows: [1, 2, 3],
       widths: [5, 17, 26, 26, 36, 7, 15, 26, 14, 18, ...Array(MAX_RIT).fill(6.5), 11, 14, 24],
-      freeze: { row: 6, col: 8 },
       kind: "distribusi" as const,
     };
   });
@@ -600,7 +599,6 @@ export function buildDistribusiLogTable(data: Data, opts: { weekStart?: string; 
     totalRows: [out.length],
     titleRows: [1, 2, 3],
     widths: [5, 12, 17, 28, 28, 38, 28, 13, 20, 15, 11, 13, 28],
-    freeze: { row: 5, col: 3 },
     kind: "distribusi_log",
   };
 }

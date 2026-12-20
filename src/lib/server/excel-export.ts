@@ -11,8 +11,9 @@ const BLUE = "FF0077C8";
 const HAIR = { style: "thin" as const, color: { argb: "FFCBD5E1" } };
 
 function writeTable(wb: ExcelJS.Workbook, t: Table) {
+  const allowFreeze = t.kind !== "distribusi" && t.kind !== "distribusi_log";
   const ws = wb.addWorksheet(t.name.slice(0, 31), {
-    views: t.freeze ? [{ state: "frozen", ySplit: t.freeze.row, xSplit: t.freeze.col }] : [],
+    views: allowFreeze && t.freeze ? [{ state: "frozen", ySplit: t.freeze.row, xSplit: t.freeze.col }] : [],
     properties: { defaultRowHeight: 18 },
     pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });

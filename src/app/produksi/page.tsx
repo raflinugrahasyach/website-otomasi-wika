@@ -6,12 +6,14 @@ import {
 } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton } from "@/components/controls";
+import { WikaWeekPicker } from "@/components/wika-week-picker";
 import {
   Badge, Button, Card, CardBody, CardHeader, CardTitle, Dialog, EmptyState, Field, HoverCombobox, HoverDropdown, Input, NumInput, PageHeader, Select, type ComboOption,
 } from "@/components/ui/ui";
 import { FormP2PrintSheet, type P2PrintGroup } from "@/components/form-p2-print";
 import { dayName, fmtDate, fmtNum, fmtSigned } from "@/lib/format";
 import { weekOf } from "@/lib/wika";
+import { getWikaWeek, getWikaWeekForDate } from "@/lib/wika-calendar";
 import type { ProductionLog, Shift, StatusApproval } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
@@ -67,11 +69,28 @@ export default function ProduksiPage() {
   const [draft, setDraft] = React.useState<DraftState>(defaultDraft);
   const [draftSavedAt, setDraftSavedAt] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
-  const [filterDate, setFilterDate] = React.useState("");
+  const [calYear, setCalYear] = React.useState(2026);
+  const [calWeek, setCalWeek] = React.useState(44);
+  const [filterDate, setFilterDate] = React.useState<string | "ALL">("ALL");
   const [filterStatus, setFilterStatus] = React.useState<"" | StatusApproval>("");
   const [showAdprod, setShowAdprod] = React.useState(false);
   const [printGroup, setPrintGroup] = React.useState<P2PrintGroup | null>(null);
   const hydrated = React.useRef(false);
+
+  const activeWikaWeek = React.useMemo(() => getWikaWeek(calYear, calWeek), [calYear, calWeek]);
+
+  // Badge counts per date & set of weeks that have P-2 logs
+  const { p2CountsByDate, p2WeeksWithData } = React.useMemo(() => {
+    const counts = new Map<string, number>();
+    const weeks = new Set<string>();
+    for (const l of snap?.production_logs ?? []) {
+      if (!showAdprod && l.jalur === "ADPROD") continue;
+      counts.set(l.tanggal, (counts.get(l.tanggal) ?? 0) + 1);
+      const w = getWikaWeekForDate(l.tanggal);
+      weeks.add(`${w.year}-${w.weekNumber}`);
+    }
+    return { p2CountsByDate: counts, p2WeeksWithData: weeks };
+  }, [snap?.production_logs, showAdprod]);
 
   // Historical Edit Modal state
   const [editingLog, setEditingLog] = React.useState<ProductionLog | null>(null);
@@ -304,7 +323,11 @@ export default function ProduksiPage() {
   const groups = React.useMemo(() => {
     const logs = (snap?.production_logs ?? []).filter((l) => {
       if (!showAdprod && l.jalur === "ADPROD") return false;
-      if (filterDate && l.tanggal !== filterDate) return false;
+      if (filterDate === "ALL") {
+        if (l.tanggal < activeWikaWeek.startIso || l.tanggal > activeWikaWeek.endIso) return false;
+      } else if (filterDate && l.tanggal !== filterDate) {
+        return false;
+      }
       if (filterStatus && l.status_approval !== filterStatus) return false;
       return true;
     });
@@ -316,7 +339,7 @@ export default function ProduksiPage() {
       m.set(k, cur);
     }
     return Array.from(m.values()).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || a.jalur.localeCompare(b.jalur));
-  }, [snap, showAdprod, filterDate, filterStatus]);
+  }, [snap, showAdprod, filterDate, filterStatus, activeWikaWeek.startIso, activeWikaWeek.endIso]);
 
   function openPrintForDate(tanggal: string) {
     const dayLogs = (snap?.production_logs ?? []).filter((l) => l.tanggal === tanggal && l.jalur !== "ADPROD");
@@ -396,7 +419,35 @@ export default function ProduksiPage() {
         }
       />
 
-      {/* FORM INPUT PRODUKSI P2 & BA — WIDE HORIZONTAL GRID */}
+      {/* WIKA 48-Week Calendar & Day Picker (2026 & 2027) */}
+      <WikaWeekPicker
+        year={calYear}
+        weekNumber={calWeek}
+        selectedDate={filterDate}
+        onChangeYear={(y) => {
+          setCalYear(y);
+          const wk = getWikaWeek(y, calWeek);
+          setDraft((d) => ({ ...d, tanggal: wk.dates[0].iso }));
+          setFilterDate("ALL");
+        }}
+        onChangeWeek={(w) => {
+          setCalWeek(w);
+          const wk = getWikaWeek(calYear, w);
+          setDraft((d) => ({ ...d, tanggal: wk.dates[0].iso }));
+          setFilterDate("ALL");
+        }}
+        onSelectDate={(isoOrAll) => {
+          setFilterDate(isoOrAll);
+          if (isoOrAll !== "ALL") {
+            setDraft((d) => ({ ...d, tanggal: isoOrAll }));
+          }
+        }}
+        countsByDate={p2CountsByDate}
+        weeksWithData={p2WeeksWithData}
+        allDaysLabel="Semua Hari di Minggu Ini"
+      />
+
+      {/* FORM INPUT PRODUKSI P2 & BA — FULL-FIT DESKTOP HORIZONTAL GRID */}
       <Card>
         <CardHeader className="flex-wrap">
           <div>
@@ -418,9 +469,25 @@ export default function ProduksiPage() {
             <div className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-slate-50/70 p-3 sm:grid-cols-3">
               <Field
                 label="Tanggal Produksi"
-                hint={<span className="num font-semibold text-wika-dark">{dayName(draft.tanggal)} • Minggu {wInfo.minggu}/{wInfo.tahun}</span>}
+                hint={<span className="num font-semibold text-wika-dark">{dayName(draft.tanggal)} • Minggu {getWikaWeekForDate(draft.tanggal).weekNumber}/{getWikaWeekForDate(draft.tanggal).year}</span>}
               >
-                <Input type="date" value={draft.tanggal} onChange={(e) => setDraft({ ...draft, tanggal: e.target.value })} required />
+                <Input
+                  type="date"
+                  value={draft.tanggal}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setDraft({ ...draft, tanggal: val });
+                    if (val) {
+                      const wk = getWikaWeekForDate(val);
+                      if (wk.year === 2026 || wk.year === 2027) {
+                        setCalYear(wk.year);
+                        setCalWeek(wk.weekNumber);
+                      }
+                      setFilterDate(val);
+                    }
+                  }}
+                  required
+                />
               </Field>
               <Field label="Jalur Produksi">
                 <HoverDropdown
@@ -438,21 +505,33 @@ export default function ProduksiPage() {
               </Field>
             </div>
 
-            {/* Wide Horizontal Entry Grid */}
-            <div className="overflow-x-auto rounded-lg border border-line pb-2">
-              <table className="w-full min-w-[1160px] border-collapse text-xs">
+            {/* Full-Fit Horizontal Entry Grid (0 horizontal scroll on desktop >= 1024px) */}
+            <div className="overflow-x-auto rounded-lg border border-line pb-1 lg:overflow-x-visible">
+              <table className="w-full min-w-[960px] table-fixed border-collapse text-[11px] lg:min-w-0">
+                <colgroup>
+                  <col style={{ width: "3%" }} />
+                  <col style={{ width: "14%" }} />
+                  <col style={{ width: "16%" }} />
+                  <col style={{ width: "19%" }} />
+                  <col style={{ width: "10%" }} />
+                  <col style={{ width: "6%" }} />
+                  <col style={{ width: "6%" }} />
+                  <col style={{ width: "5%" }} />
+                  <col style={{ width: "15%" }} />
+                  <col style={{ width: "6%" }} />
+                </colgroup>
                 <thead>
                   <tr className="bg-navy text-white">
-                    <th className="w-10 border-r border-white/15 px-2 py-2.5 text-center font-bold">No</th>
-                    <th className="min-w-[205px] border-r border-white/15 px-2.5 py-2.5 text-left font-bold">No. SPPrB</th>
-                    <th className="min-w-[205px] border-r border-white/15 px-2.5 py-2.5 text-left font-bold">Proyek</th>
-                    <th className="min-w-[205px] border-r border-white/15 px-2.5 py-2.5 text-left font-bold">Type Produk</th>
-                    <th className="w-[125px] border-r border-white/15 px-2.5 py-2.5 text-left font-bold">Kode Produk</th>
-                    <th className="w-[82px] border-r border-white/15 px-2 py-2.5 text-right font-bold">Ra</th>
-                    <th className="w-[82px] border-r border-white/15 px-2 py-2.5 text-right font-bold">Ri</th>
-                    <th className="w-[74px] border-r border-white/15 px-2 py-2.5 text-center font-bold">+/-</th>
-                    <th className="min-w-[155px] border-r border-white/15 px-2.5 py-2.5 text-left font-bold">Keterangan</th>
-                    <th className="w-[82px] px-2 py-2.5 text-center font-bold">Aksi</th>
+                    <th className="border-r border-white/15 px-1 py-2 text-center font-bold">No</th>
+                    <th className="border-r border-white/15 px-1.5 py-2 text-left font-bold">No. SPPrB</th>
+                    <th className="border-r border-white/15 px-1.5 py-2 text-left font-bold">Proyek</th>
+                    <th className="border-r border-white/15 px-1.5 py-2 text-left font-bold">Type Produk</th>
+                    <th className="border-r border-white/15 px-1.5 py-2 text-left font-bold">Kode Produk</th>
+                    <th className="border-r border-white/15 px-1 py-2 text-center font-bold">Ra</th>
+                    <th className="border-r border-white/15 px-1 py-2 text-center font-bold">Ri</th>
+                    <th className="border-r border-white/15 px-1 py-2 text-center font-bold">+/-</th>
+                    <th className="border-r border-white/15 px-1.5 py-2 text-left font-bold">Keterangan</th>
+                    <th className="px-1 py-2 text-center font-bold">Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -461,102 +540,104 @@ export default function ProduksiPage() {
                     const ri = Number(line.ri) || 0;
                     const diff = ri - ra;
                     const selectedItem = line.order_item_id ? itemMap.get(line.order_item_id) : undefined;
+                    const selectedOrder = line.order_id ? orderMap.get(line.order_id) : undefined;
                     const spprbOpts = getSpprbOptions(line.proyek_filter);
                     const prodOpts = getProductOptions(line.order_id, line.proyek_filter);
 
                     return (
                       <tr key={line.key} className="border-b border-line bg-surface align-middle last:border-b-0 hover:bg-slate-50/70">
-                        <td className="num border-r border-line px-2 py-2 text-center font-bold text-muted">{idx + 1}</td>
-                        <td className="border-r border-line p-1.5">
+                        <td className="num border-r border-line px-1 py-1.5 text-center font-bold text-muted">{idx + 1}</td>
+                        <td className="border-r border-line p-1" title={selectedOrder?.no_spprb || ""}>
                           <HoverCombobox
                             compact
                             clearable
                             options={spprbOpts}
                             value={line.order_id}
                             onChange={(v) => handleSelectSpprb(line.key, v)}
-                            placeholder="Pilih No. SPPrB…"
-                            menuClassName="min-w-[22rem]"
+                            placeholder="SPPrB…"
+                            menuClassName="w-72"
                           />
                         </td>
-                        <td className="border-r border-line p-1.5">
+                        <td className="border-r border-line p-1" title={line.proyek_filter || selectedOrder?.proyek || ""}>
                           <HoverCombobox
                             compact
                             clearable
                             options={proyekOptions}
                             value={line.proyek_filter}
                             onChange={(v) => handleSelectProyek(line.key, v)}
-                            placeholder="Pilih Proyek…"
-                            menuClassName="min-w-[22rem]"
+                            placeholder="Proyek…"
+                            menuClassName="w-72"
                           />
                         </td>
-                        <td className="border-r border-line p-1.5">
+                        <td className="border-r border-line p-1" title={selectedItem?.type_produk || ""}>
                           <HoverCombobox
                             compact
                             clearable
                             options={prodOpts}
                             value={line.order_item_id}
                             onChange={(v) => handleSelectProduct(line.key, v)}
-                            placeholder="Pilih Type Produk…"
-                            menuClassName="min-w-[22rem]"
+                            placeholder="Type Produk…"
+                            menuClassName="w-80"
                           />
                         </td>
-                        <td className="border-r border-line p-1.5">
+                        <td className="border-r border-line p-1">
                           <input
                             type="text"
                             readOnly
                             value={selectedItem?.kode_sumber_daya ?? ""}
                             placeholder="Auto"
-                            className="num h-9 w-full rounded-md border border-line bg-slate-100 px-2.5 text-xs font-semibold text-navy outline-none"
+                            title={selectedItem?.kode_sumber_daya ?? ""}
+                            className="num h-8 w-full truncate rounded-md border border-line bg-slate-100 px-1.5 text-[11px] font-semibold text-navy outline-none"
                           />
                         </td>
-                        <td className="border-r border-line p-1.5">
+                        <td className="border-r border-line p-1">
                           <NumInput
                             value={line.ra}
                             onChange={(e) => updateLine(line.key, { ra: e.target.value })}
                             placeholder="0"
                             aria-label={`Ra baris ${idx + 1}`}
-                            className="min-h-9 h-9 px-2 text-xs"
+                            className="min-h-8 h-8 px-1 text-center text-[11px]"
                           />
                         </td>
-                        <td className="border-r border-line p-1.5">
+                        <td className="border-r border-line p-1">
                           <NumInput
                             value={line.ri}
                             onChange={(e) => updateLine(line.key, { ri: e.target.value })}
                             placeholder="0"
                             aria-label={`Ri baris ${idx + 1}`}
-                            className="min-h-9 h-9 px-2 text-xs font-bold"
+                            className="min-h-8 h-8 px-1 text-center text-[11px] font-bold"
                           />
                         </td>
-                        <td className="border-r border-line px-2 py-2 text-center">
-                          <Badge tone={diff < 0 ? "red" : "green"} className="num">
+                        <td className="border-r border-line px-1 py-1.5 text-center">
+                          <Badge tone={diff < 0 ? "red" : "green"} className="num px-1 text-[10px]">
                             {fmtSigned(diff)}
                           </Badge>
                         </td>
-                        <td className="border-r border-line p-1.5">
+                        <td className="border-r border-line p-1">
                           <Input
                             value={line.keterangan}
                             onChange={(e) => updateLine(line.key, { keterangan: e.target.value })}
-                            placeholder="Catatan teknis…"
-                            className="min-h-9 h-9 px-2.5 text-xs"
+                            placeholder="Catatan…"
+                            className="min-h-8 h-8 px-1.5 text-[11px]"
                           />
                         </td>
-                        <td className="px-1.5 py-2">
-                          <div className="flex items-center justify-center gap-1">
+                        <td className="px-1 py-1.5">
+                          <div className="flex items-center justify-center gap-0.5">
                             <button
                               type="button"
                               onClick={() => insertLineAfter(idx)}
                               title="Tambah baris baru di bawah"
-                              className="inline-flex size-8 items-center justify-center rounded-md bg-wika-soft text-wika-dark transition-colors hover:bg-wika hover:text-white"
+                              className="inline-flex size-7 items-center justify-center rounded-md bg-wika-soft text-wika-dark transition-colors hover:bg-wika hover:text-white"
                               aria-label="Tambah baris"
                             >
-                              <Plus className="size-4" />
+                              <Plus className="size-3.5" />
                             </button>
                             {draft.lines.length > 1 ? (
                               <button
                                 type="button"
                                 onClick={() => removeLine(line.key)}
                                 title="Hapus baris ini"
-                                className="inline-flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-alert-soft hover:text-alert"
+                                className="inline-flex size-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-alert-soft hover:text-alert"
                                 aria-label="Hapus baris"
                               >
                                 <Trash2 className="size-3.5" />
@@ -570,16 +651,16 @@ export default function ProduksiPage() {
                 </tbody>
                 <tfoot>
                   <tr className="bg-navy/5 font-bold">
-                    <td colSpan={5} className="border-r border-line px-3 py-2 text-right text-xs text-navy">
+                    <td colSpan={5} className="border-r border-line px-2 py-2 text-right text-[11px] text-navy">
                       TOTAL JALUR {draft.jalurBase}/{draft.shift} ({draft.lines.length} Baris)
                     </td>
-                    <td className="num border-r border-line px-2.5 py-2 text-right text-navy">{fmtNum(totalRa)}</td>
-                    <td className="num border-r border-line px-2.5 py-2 text-right text-wika-dark">{fmtNum(totalRi)}</td>
-                    <td className="border-r border-line px-2 py-2 text-center">
-                      <Badge tone={totalDiff < 0 ? "red" : "green"} className="num">{fmtSigned(totalDiff)}</Badge>
+                    <td className="num border-r border-line px-1 py-2 text-center text-navy">{fmtNum(totalRa)}</td>
+                    <td className="num border-r border-line px-1 py-2 text-center text-wika-dark">{fmtNum(totalRi)}</td>
+                    <td className="border-r border-line px-1 py-2 text-center">
+                      <Badge tone={totalDiff < 0 ? "red" : "green"} className="num px-1 text-[10px]">{fmtSigned(totalDiff)}</Badge>
                     </td>
-                    <td colSpan={2} className="px-2.5 py-2 text-[11px] font-normal text-muted">
-                      Otomatis menghitung selisih Ri − Ra
+                    <td colSpan={2} className="px-2 py-2 text-[10px] font-normal text-muted">
+                      Selisih Ri − Ra
                     </td>
                   </tr>
                 </tfoot>
@@ -605,7 +686,7 @@ export default function ProduksiPage() {
                 </Button>
                 <ExportButton
                   type="produksi"
-                  tanggal={filterDate || undefined}
+                  tanggal={filterDate !== "ALL" ? filterDate : undefined}
                   label="Download Excel (.xlsx)"
                   variant="navy"
                   size="md"
@@ -620,11 +701,10 @@ export default function ProduksiPage() {
       <Card>
         <CardHeader className="flex-wrap">
           <div>
-            <CardTitle>Riwayat Produksi P2 &amp; BA &amp; Antrean Persetujuan 3 Tingkat</CardTitle>
+            <CardTitle>Riwayat Produksi P2 &amp; BA — {filterDate === "ALL" ? activeWikaWeek.label : fmtDate(filterDate)}</CardTitle>
             <p className="mt-0.5 text-xs text-muted">Alur: DRAFT (KKR) → Verifikasi (Ass. Kasi Prod) → Setujui (Kasi Produksi) • Mendukung Edit &amp; Hapus histori langsung.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Input type="date" aria-label="Filter tanggal" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} className="min-h-9 w-auto text-xs" />
             <Select aria-label="Filter status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as "" | StatusApproval)} className="min-h-9 text-xs font-semibold">
               <option value="">Semua Status</option>
               <option value="DRAFT">DRAFT (KKR)</option>

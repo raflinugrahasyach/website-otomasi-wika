@@ -77,19 +77,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { mode, snap, sheetsUrl, syncing, syncNow, refreshing, refresh } = useData();
   const [loggingOut, setLoggingOut] = React.useState(false);
 
-  // Hover dropdown & sidebar collapse states
-  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
+  // Hover dropdown & sidebar collapse states (DEFAULT = collapsed/hidden for full-width workspace)
+  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(true);
   const [monitoringOpen, setMonitoringOpen] = React.useState(false);
   const [penerimaanOpen, setPenerimaanOpen] = React.useState(false);
   const [materialOpen, setMaterialOpen] = React.useState(false);
   const [mobileMenu, setMobileMenu] = React.useState<"monitoring" | "penerimaan" | null>(null);
 
+  const prevPathRef = React.useRef(pathname);
   const monTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const penTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const matTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
     setMobileMenu(null);
+    // Whenever entering a module from `/` ERP Menu Launcher, start with sidebar collapsed (full-width)
+    if (prevPathRef.current === "/" && pathname !== "/") {
+      setSidebarCollapsed(true);
+    }
+    prevPathRef.current = pathname;
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -141,24 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* top bar */}
       <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
         <div className="flex h-14 items-center justify-between gap-2 px-3 md:px-5">
-          <div className="flex min-w-0 items-center gap-2">
-            {!phone && !isPortal ? (
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed((c) => !c)}
-                title={sidebarCollapsed ? "Tampilkan Sidebar Menu" : "Sembunyikan Sidebar Menu"}
-                className="focus-ring hidden min-h-[36px] items-center gap-1 rounded-md border border-line bg-surface px-2 text-xs font-semibold text-navy transition-colors hover:border-wika/50 hover:bg-wika-soft hover:text-wika-dark md:inline-flex"
-              >
-                {sidebarCollapsed ? (
-                  <>
-                    <ChevronRight className="size-4" />
-                    <span>Tampilkan Menu</span>
-                  </>
-                ) : (
-                  <ChevronLeft className="size-4" />
-                )}
-              </button>
-            ) : null}
+          <div className="flex min-w-0 items-center gap-2.5">
             <Link href="/" prefetch={true} className="flex min-w-0 items-center gap-3" title="Kembali ke Portal Menu Utama">
               <BrandLogo size="md" />
             </Link>
@@ -236,29 +225,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : null}
       </header>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
+        {/* Mid-edge vertical floating toggle handle (desktop, all module pages) */}
+        {!phone && !isPortal ? (
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((c) => !c)}
+            title={sidebarCollapsed ? "Tampilkan Sidebar Menu" : "Sembunyikan Sidebar Menu"}
+            aria-label={sidebarCollapsed ? "Tampilkan Sidebar Menu" : "Sembunyikan Sidebar Menu"}
+            className={cn(
+              "no-print focus-ring fixed top-1/2 z-40 hidden -translate-y-1/2 items-center justify-center rounded-r-xl bg-[#0B1F3A] px-1.5 py-4 text-white shadow-md transition-all hover:bg-[#0077C8] md:flex",
+              sidebarCollapsed ? "left-0" : "left-60",
+            )}
+          >
+            {sidebarCollapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
+          </button>
+        ) : null}
+
         {/* sidebar (disembunyikan di halaman Portal Menu Utama `/` atau saat collapsed) */}
         {!phone && !isPortal && !sidebarCollapsed ? (
           <aside className="no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-3 md:flex">
-            {/* Tombol Kembali ke Menu + Hide Sidebar */}
-            <div className="mb-2.5 flex items-center gap-1.5 border-b border-white/10 pb-2.5">
+            {/* Tombol Kembali ke Menu (bersih tanpa tombol panah di sebelahnya) */}
+            <div className="mb-2.5 border-b border-white/10 pb-2.5">
               <Link
                 href="/"
                 prefetch={true}
-                className="focus-ring flex flex-1 items-center gap-2 rounded-md bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-wika"
+                className="focus-ring flex w-full items-center gap-2 rounded-md bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-wika"
               >
                 <ArrowLeft className="size-3.5 shrink-0" />
                 <span>Kembali ke Menu</span>
               </Link>
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed(true)}
-                title="Sembunyikan Sidebar"
-                aria-label="Sembunyikan Sidebar"
-                className="focus-ring grid size-8 shrink-0 place-items-center rounded-md border border-white/15 text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <ChevronLeft className="size-4" />
-              </button>
             </div>
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
               {NAV.map((it) => {
