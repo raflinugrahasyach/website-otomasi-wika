@@ -7,10 +7,12 @@ import {
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton } from "@/components/controls";
 import { WikaWeekPicker } from "@/components/wika-week-picker";
+import { NppProgressBanner, NppSearchInput } from "@/components/npp-search-panel";
 import {
   Badge, Button, Card, CardBody, CardHeader, CardTitle, Dialog, EmptyState, Field, HoverCombobox, HoverDropdown, Input, NumInput, PageHeader, Select, type ComboOption,
 } from "@/components/ui/ui";
 import { FormP2PrintSheet, type P2PrintGroup } from "@/components/form-p2-print";
+import { downloadFormP2Pdf } from "@/lib/pdf-p2";
 import { dayName, fmtDate, fmtNum, fmtSigned } from "@/lib/format";
 import { weekOf } from "@/lib/wika";
 import { getWikaWeek, getWikaWeekForDate } from "@/lib/wika-calendar";
@@ -72,6 +74,7 @@ export default function ProduksiPage() {
   const [calYear, setCalYear] = React.useState(2026);
   const [calWeek, setCalWeek] = React.useState(44);
   const [filterDate, setFilterDate] = React.useState<string | "ALL">("ALL");
+  const [nppQuery, setNppQuery] = React.useState("");
   const [filterStatus, setFilterStatus] = React.useState<"" | StatusApproval>("");
   const [showAdprod, setShowAdprod] = React.useState(false);
   const [printGroup, setPrintGroup] = React.useState<P2PrintGroup | null>(null);
@@ -321,9 +324,14 @@ export default function ProduksiPage() {
   }
 
   const groups = React.useMemo(() => {
+    const q = nppQuery.trim().toLowerCase();
     const logs = (snap?.production_logs ?? []).filter((l) => {
       if (!showAdprod && l.jalur === "ADPROD") return false;
-      if (filterDate === "ALL") {
+      if (q) {
+        const it = itemMap.get(l.order_item_id);
+        const ord = it ? orderMap.get(it.order_id) : undefined;
+        if (!ord || !ord.no_npp.toLowerCase().includes(q)) return false;
+      } else if (filterDate === "ALL") {
         if (l.tanggal < activeWikaWeek.startIso || l.tanggal > activeWikaWeek.endIso) return false;
       } else if (filterDate && l.tanggal !== filterDate) {
         return false;
@@ -339,7 +347,19 @@ export default function ProduksiPage() {
       m.set(k, cur);
     }
     return Array.from(m.values()).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || a.jalur.localeCompare(b.jalur));
-  }, [snap, showAdprod, filterDate, filterStatus, activeWikaWeek.startIso, activeWikaWeek.endIso]);
+  }, [snap, showAdprod, nppQuery, itemMap, orderMap, filterDate, filterStatus, activeWikaWeek.startIso, activeWikaWeek.endIso]);
+
+  function handleDownloadPdf(tanggal: string, jalur?: string) {
+    const dayLogs = (snap?.production_logs ?? []).filter(
+      (l) => l.tanggal === tanggal && l.jalur !== "ADPROD" && (!jalur || l.jalur === jalur),
+    );
+    if (!dayLogs.length) {
+      toast(`Belum ada log produksi P-2 pada tanggal ${fmtDate(tanggal)} untuk diunduh.`, "info");
+      return;
+    }
+    downloadFormP2Pdf({ tanggal, jalurLabel: jalur, logs: dayLogs, orders: orderMap, items: itemMap });
+    toast(`File PDF Form P-2 (${fmtDate(tanggal)}) berhasil diunduh.`, "ok");
+  }
 
   function openPrintForDate(tanggal: string) {
     const dayLogs = (snap?.production_logs ?? []).filter((l) => l.tanggal === tanggal && l.jalur !== "ADPROD");
@@ -419,7 +439,7 @@ export default function ProduksiPage() {
         }
       />
 
-      {/* WIKA 48-Week Calendar & Day Picker (2026 & 2027) */}
+      {/* WIKA 48-Week Calendar & Day Picker + Search NPP */}
       <WikaWeekPicker
         year={calYear}
         weekNumber={calWeek}
@@ -445,7 +465,11 @@ export default function ProduksiPage() {
         countsByDate={p2CountsByDate}
         weeksWithData={p2WeeksWithData}
         allDaysLabel="Semua Hari di Minggu Ini"
+        rightSlot={<NppSearchInput value={nppQuery} onChange={setNppQuery} />}
       />
+
+      {/* Ringkasan Progres NPP (otomatis tampil saat user mencari NPP) */}
+      <NppProgressBanner query={nppQuery} />
 
       {/* FORM INPUT PRODUKSI P2 & BA — FULL-FIT DESKTOP HORIZONTAL GRID */}
       <Card>
@@ -680,7 +704,7 @@ export default function ProduksiPage() {
                   type="button"
                   variant="outline"
                   size="md"
-                  onClick={() => openPrintForDate(draft.tanggal)}
+                  onClick={() => handleDownloadPdf(draft.tanggal)}
                 >
                   <Printer className="size-4 text-navy" /> Download PDF (Form P-2)
                 </Button>
@@ -738,8 +762,8 @@ export default function ProduksiPage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       {g.jalur !== "ADPROD" ? (
                         <>
-                          <Button variant="outline" size="sm" onClick={() => openPrintForDate(g.tanggal)}>
-                            <Printer className="size-3.5" /> Cetak PDF P-2
+                          <Button variant="outline" size="sm" onClick={() => handleDownloadPdf(g.tanggal, g.jalur)}>
+                            <Printer className="size-3.5" /> Download PDF P-2
                           </Button>
                           <ExportButton type="produksi" tanggal={g.tanggal} label="Excel P-2" variant="outline" size="sm" />
                         </>

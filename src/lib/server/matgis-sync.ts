@@ -3,21 +3,32 @@ import { google } from "googleapis";
 import { sheetsCredentials, sheetsConfigured } from "./sheets-sync";
 import type { Dataset, InventoryItem, InventoryTransaction } from "../types";
 
+/**
+ * Target Google Spreadsheet untuk Website Material Strategis
+ * (https://material-strategis-wika-pasuruan.vercel.app/)
+ */
 export const MATGIS_SPREADSHEET_ID =
-  process.env.MATGIS_SPREADSHEET_ID || "18CQf98j5hgAwQp8HGG5L3nMWYG_0wOXq8Fn36ZBu8f8";
-
-export const MATGIS_APPS_SCRIPT_URL =
-  process.env.MATGIS_APPS_SCRIPT_URL ||
-  "https://script.google.com/macros/s/AKfycbz124PhBI4gFmQ1cz3KcrwKjbyItSOMwf_UBVkzSwXpLG5MbwyN0MUNqiBEnnlT6Q/exec";
+  process.env.MATGIS_SPREADSHEET_ID || "186oiNdNlAr-O0kDhsP7PA3lAOOl0ZCVk3DR8CG6gStw";
 
 export interface MatgisSyncPayload {
-  type: "pendatangan" | "pemakaian";
+  type: "pendatangan" | "pemakaian" | "hapus";
   item: InventoryItem;
-  tx: InventoryTransaction;
+  tx?: InventoryTransaction;
   saldoAkhir: number;
 }
 
 const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+const colLetter = (idx: number) => {
+  let n = idx + 1;
+  let s = "";
+  while (n > 0) {
+    const m = (n - 1) % 26;
+    s = String.fromCharCode(65 + m) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+};
 
 /**
  * Compute current Saldo Akhir for an inventory item from the full dataset.
@@ -35,27 +46,25 @@ export function computeItemSaldoAkhir(data: Dataset, itemId: string): number {
 }
 
 /**
- * Step A: Update Google Sheet Opname Pasuruan (18CQf98j5hgAwQp8HGG5L3nMWYG_0wOXq8Fn36ZBu8f8)
+ * Update Google Sheet Material Strategis (`186oiNdNlAr-O0kDhsP7PA3lAOOl0ZCVk3DR8CG6gStw`)
  * - Sheet `Update`: matches row by KSD or Nama Material, updates PENDATANGAN, PEMAKAIAN PER HARI, SALDO AKHIR, Rupiah, HarSat.
- * - Sheet `database`: appends a daily usage log row when type === "pemakaian".
+ * - Sheet `database`: appends daily log row when available.
  */
-async function syncMatgisGoogleSheet(payload: MatgisSyncPayload): Promise<{ ok: boolean; message: string }> {
+export async function syncMatgisExternal(payload: MatgisSyncPayload): Promise<{ ok: boolean; message: string }> {
   if (!sheetsConfigured() || !MATGIS_SPREADSHEET_ID) {
-    return { ok: false, message: "Kredensial Service Account Google belum tersedia" };
+    return { ok: false, message: "Kredensial Service Account Google belum tersedia (dry-run)." };
   }
   try {
     const { email, key } = sheetsCredentials();
     const auth = new google.auth.JWT({ email, key, scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
     const api = google.sheets({ version: "v4", auth });
 
-    // Read sheet `Update` to locate columns & matching material row
     const res = await api.spreadsheets.values.get({
       spreadsheetId: MATGIS_SPREADSHEET_ID,
-      range: "'Update'!A1:Z200",
+      range: "'Update'!A1:Z250",
     });
     const rows = res.data.values ?? [];
     if (rows.length > 0) {
-      // Find header row containing KSD or MATERIAL
       let headerIdx = -1;
       let colKsd = -1, colNama = -1, colPend = -1, colPem = -1, colSaldo = -1, colRp = -1, colHarsat = -1;
       for (let r = 0; r < Math.min(12, rows.length); r++) {
@@ -83,37 +92,26 @@ async function syncMatgisGoogleSheet(payload: MatgisSyncPayload): Promise<{ ok: 
           const rk = colKsd >= 0 ? norm(String(rows[r][colKsd] ?? "")) : "";
           const rn = colNama >= 0 ? norm(String(rows[r][colNama] ?? "")) : "";
           if ((targetKsd && rk && rk === targetKsd) || (targetNama && rn && rn === targetNama)) {
-            matchRow = r + 1; // 1-based sheet row
+            matchRow = r + 1;
             break;
           }
         }
 
-        const colLetter = (idx: number) => {
-          let n = idx + 1;
-          let s = "";
-          while (n > 0) {
-            const m = (n - 1) % 26;
-            s = String.fromCharCode(65 + m) + s;
-            n = Math.floor((n - 1) / 26);
-          }
-          return s;
-        };
-
         if (matchRow > 0) {
           const updates: { range: string; values: (string | number)[][] }[] = [];
-          if (payload.type === "pendatangan" && colPend >= 0) {
+          if (payload.type === "pendatangan" && payload.tx && colPend >= 0) {
             updates.push({ range: `'Update'!${colLetter(colPend)}${matchRow}`, values: [[payload.tx.pendatangan]] });
           }
-          if (payload.type === "pemakaian" && colPem >= 0) {
+          if (payload.type === "pemakaian" && payload.tx && colPem >= 0) {
             updates.push({ range: `'Update'!${colLetter(colPem)}${matchRow}`, values: [[payload.tx.pemakaian]] });
           }
           if (colSaldo >= 0) {
             updates.push({ range: `'Update'!${colLetter(colSaldo)}${matchRow}`, values: [[payload.saldoAkhir]] });
           }
-          if (payload.tx.total_rupiah && colRp >= 0) {
+          if (payload.tx?.total_rupiah && colRp >= 0) {
             updates.push({ range: `'Update'!${colLetter(colRp)}${matchRow}`, values: [[payload.tx.total_rupiah]] });
           }
-          if (payload.tx.harga_satuan && colHarsat >= 0) {
+          if (payload.tx?.harga_satuan && colHarsat >= 0) {
             updates.push({ range: `'Update'!${colLetter(colHarsat)}${matchRow}`, values: [[payload.tx.harga_satuan]] });
           }
           if (updates.length > 0) {
@@ -126,90 +124,88 @@ async function syncMatgisGoogleSheet(payload: MatgisSyncPayload): Promise<{ ok: 
       }
     }
 
-    // Append daily usage log row into `database` sheet
-    if (payload.type === "pemakaian") {
+    if (payload.tx && (payload.type === "pemakaian" || payload.type === "pendatangan")) {
       await api.spreadsheets.values.append({
         spreadsheetId: MATGIS_SPREADSHEET_ID,
-        range: "'database'!A:H",
+        range: "'database'!A:I",
         valueInputOption: "USER_ENTERED",
         requestBody: {
           values: [[
             payload.tx.tanggal,
+            payload.type.toUpperCase(),
             payload.item.kode_sd,
             payload.item.nama_item,
             payload.item.satuan,
+            payload.tx.pendatangan,
             payload.tx.pemakaian,
             payload.tx.jalur_pemakaian ?? "",
-            payload.tx.keterangan ?? "",
             payload.saldoAkhir,
           ]],
         },
       }).catch(() => undefined);
     }
 
-    return { ok: true, message: "Sheet Opname Pasuruan diperbarui" };
+    return { ok: true, message: `Material ${payload.item.nama_item} tersinkron ke Spreadsheet Material Strategis.` };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Gagal update Sheet Opname" };
+    return { ok: false, message: e instanceof Error ? e.message : "Gagal sinkronisasi Material Strategis" };
   }
 }
 
 /**
- * Step B: Trigger Apps Script Dashboard Opname Pasuruan (POST JSON + GET query fallback).
+ * Full manual sync of all MATERIAL balances to Spreadsheet Material Strategis (`186oiNdNlAr-O0kDhsP7PA3lAOOl0ZCVk3DR8CG6gStw`).
  */
-async function triggerMatgisAppsScript(payload: MatgisSyncPayload): Promise<{ ok: boolean; message: string }> {
-  const body = {
-    action: "update_matgis",
-    type: payload.type,
-    ksd: payload.item.kode_sd,
-    material: payload.item.nama_item,
-    satuan: payload.item.satuan,
-    pendatangan: payload.tx.pendatangan,
-    pemakaian: payload.tx.pemakaian,
-    total_rupiah: payload.tx.total_rupiah ?? 0,
-    harga_satuan: payload.tx.harga_satuan ?? payload.item.harga_satuan ?? 0,
-    saldo_akhir: payload.saldoAkhir,
-    jalur: payload.tx.jalur_pemakaian ?? "",
-    tanggal: payload.tx.tanggal,
-    keterangan: payload.tx.keterangan ?? "",
-  };
-
-  try {
-    const res = await fetch(MATGIS_APPS_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      redirect: "follow",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (res.ok) return { ok: true, message: "Apps Script Material Strategis terpicu (POST)" };
-  } catch {
-    // fallback to GET query params for Google Apps Script web app redirects
+export async function syncAllMatgis(data: Dataset): Promise<{ status: "SUCCESS" | "FAILED" | "DRY_RUN"; rows: number; message: string }> {
+  const mats = (data.inventory_items ?? []).filter((i) => i.kategori === "MATERIAL");
+  if (!sheetsConfigured()) {
+    return { status: "DRY_RUN", rows: mats.length, message: `Dry-run Material Strategis: ${mats.length} material siap disinkronkan ke ${MATGIS_SPREADSHEET_ID}.` };
   }
-
   try {
-    const qs = new URLSearchParams();
-    Object.entries(body).forEach(([k, v]) => qs.set(k, String(v ?? "")));
-    const res = await fetch(`${MATGIS_APPS_SCRIPT_URL}?${qs.toString()}`, {
-      method: "GET",
-      redirect: "follow",
-      signal: AbortSignal.timeout(8000),
-    });
-    return { ok: res.ok, message: res.ok ? "Apps Script Material Strategis terpicu (GET)" : `HTTP ${res.status}` };
+    const { email, key } = sheetsCredentials();
+    const auth = new google.auth.JWT({ email, key, scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
+    const api = google.sheets({ version: "v4", auth });
+
+    const res = await api.spreadsheets.values.get({ spreadsheetId: MATGIS_SPREADSHEET_ID, range: "'Update'!A1:Z250" });
+    const rows = res.data.values ?? [];
+    let updated = 0;
+    if (rows.length > 0) {
+      let headerIdx = -1, colKsd = -1, colNama = -1, colSaldo = -1;
+      for (let r = 0; r < Math.min(12, rows.length); r++) {
+        const upper = rows[r].map((c) => String(c ?? "").toUpperCase().trim());
+        const ik = upper.findIndex((c) => c === "KSD" || c.includes("KODE"));
+        const inama = upper.findIndex((c) => c.includes("MATERIAL") || c.includes("URAIAN") || c.includes("NAMA"));
+        if (ik >= 0 || inama >= 0) {
+          headerIdx = r;
+          colKsd = ik;
+          colNama = inama;
+          colSaldo = upper.findIndex((c) => c.includes("SALDO AKHIR") || c === "SALDO");
+          break;
+        }
+      }
+      if (headerIdx >= 0 && colSaldo >= 0) {
+        const batch: { range: string; values: number[][] }[] = [];
+        for (const it of mats) {
+          const tk = norm(it.kode_sd || "");
+          const tn = norm(it.nama_item || "");
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const rk = colKsd >= 0 ? norm(String(rows[r][colKsd] ?? "")) : "";
+            const rn = colNama >= 0 ? norm(String(rows[r][colNama] ?? "")) : "";
+            if ((tk && rk && rk === tk) || (tn && rn && rn === tn)) {
+              batch.push({ range: `'Update'!${colLetter(colSaldo)}${r + 1}`, values: [[computeItemSaldoAkhir(data, it.id)]] });
+              updated++;
+              break;
+            }
+          }
+        }
+        if (batch.length > 0) {
+          await api.spreadsheets.values.batchUpdate({
+            spreadsheetId: MATGIS_SPREADSHEET_ID,
+            requestBody: { valueInputOption: "USER_ENTERED", data: batch },
+          });
+        }
+      }
+    }
+    return { status: "SUCCESS", rows: updated, message: `Material Strategis tersinkron (${updated} baris diperbarui pada sheet Update).` };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Gagal trigger Apps Script" };
+    return { status: "FAILED", rows: 0, message: e instanceof Error ? e.message : "Gagal sinkronisasi Material Strategis" };
   }
-}
-
-/**
- * Non-blocking graceful sync to Spreadsheet Opname Pasuruan + Material Strategis Apps Script.
- */
-export async function syncMatgisExternal(payload: MatgisSyncPayload): Promise<{ sheetOk: boolean; scriptOk: boolean }> {
-  const [sheetRes, scriptRes] = await Promise.allSettled([
-    syncMatgisGoogleSheet(payload),
-    triggerMatgisAppsScript(payload),
-  ]);
-  return {
-    sheetOk: sheetRes.status === "fulfilled" && sheetRes.value.ok,
-    scriptOk: scriptRes.status === "fulfilled" && scriptRes.value.ok,
-  };
 }

@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCheck, Pencil, Plus, Save, Trash2, Truck } from "lu
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton } from "@/components/controls";
 import { WikaWeekPicker } from "@/components/wika-week-picker";
+import { NppProgressBanner, NppSearchInput } from "@/components/npp-search-panel";
 import {
   Badge, Button, Card, CardBody, CardHeader, CardTitle, Combobox, Dialog, EmptyState, Field, Input, NumInput, PageHeader, Segmented, Select, type ComboOption,
 } from "@/components/ui/ui";
@@ -27,6 +28,7 @@ export default function DistribusiPage() {
   const [calYear, setCalYear] = React.useState(2026);
   const [calWeek, setCalWeek] = React.useState(44);
   const [viewDate, setViewDate] = React.useState<string | "ALL">("2026-11-19");
+  const [nppQuery, setNppQuery] = React.useState("");
   const [tanggal, setTanggal] = React.useState("2026-11-19");
   const [orderId, setOrderId] = React.useState("");
   const [itemId, setItemId] = React.useState("");
@@ -167,13 +169,19 @@ export default function DistribusiPage() {
   }, [matrix]);
 
   const dayLogs = React.useMemo(() => {
+    const q = nppQuery.trim().toLowerCase();
     const all = snap?.distribution_logs ?? [];
-    const filtered =
-      viewDate === "ALL"
+    const filtered = q
+      ? all.filter((l) => {
+          const it = itemMap.get(l.order_item_id);
+          const ord = it ? orderMap.get(it.order_id) : undefined;
+          return Boolean(ord && ord.no_npp.toLowerCase().includes(q));
+        })
+      : viewDate === "ALL"
         ? all.filter((l) => l.tanggal >= activeWikaWeek.startIso && l.tanggal <= activeWikaWeek.endIso)
         : all.filter((l) => l.tanggal === viewDate);
-    return filtered.sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.nomor_rit - b.nomor_rit);
-  }, [snap, viewDate, activeWikaWeek.startIso, activeWikaWeek.endIso]);
+    return filtered.sort((a, b) => b.tanggal.localeCompare(a.tanggal) || a.nomor_rit - b.nomor_rit);
+  }, [snap, nppQuery, itemMap, orderMap, viewDate, activeWikaWeek.startIso, activeWikaWeek.endIso]);
 
   function openEditLog(l: DistributionLog) {
     setEditingLog(l);
@@ -254,22 +262,28 @@ export default function DistribusiPage() {
         weeksWithData={distWeeksWithData}
         allDaysLabel="Semua Hari (1 Minggu)"
         rightSlot={
-          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-navy px-3.5 py-2 text-white">
-            <div className="flex items-center gap-1.5">
-              <Truck className="size-4 text-sky-300" />
-              <span className="text-[11px] text-slate-300">{viewDate === "ALL" ? "Total Log Minggu:" : "Total Rit:"}</span>
-              <span className="num text-sm font-extrabold">{fmtNum(viewDate === "ALL" ? dayLogs.length : matrix.totalRit)} Rit</span>
-            </div>
-            <span className="h-4 w-px bg-white/20" />
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-slate-300">Terkirim:</span>
-              <span className="num text-sm font-extrabold text-emerald-300">
-                {fmtNum(viewDate === "ALL" ? dayLogs.reduce((a, l) => a + l.qty_batang, 0) : matrix.totalBatang)} btg
-              </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <NppSearchInput value={nppQuery} onChange={setNppQuery} />
+            <div className="flex flex-wrap items-center gap-3 rounded-lg bg-navy px-3.5 py-2 text-white">
+              <div className="flex items-center gap-1.5">
+                <Truck className="size-4 text-sky-300" />
+                <span className="text-[11px] text-slate-300">{nppQuery || viewDate === "ALL" ? "Total Log:" : "Total Rit:"}</span>
+                <span className="num text-sm font-extrabold">{fmtNum(nppQuery || viewDate === "ALL" ? dayLogs.length : matrix.totalRit)} Rit</span>
+              </div>
+              <span className="h-4 w-px bg-white/20" />
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] text-slate-300">Terkirim:</span>
+                <span className="num text-sm font-extrabold text-emerald-300">
+                  {fmtNum(nppQuery || viewDate === "ALL" ? dayLogs.reduce((a, l) => a + l.qty_batang, 0) : matrix.totalBatang)} btg
+                </span>
+              </div>
             </div>
           </div>
         }
       />
+
+      {/* Ringkasan Progres NPP (otomatis tampil saat user mencari NPP) */}
+      <NppProgressBanner query={nppQuery} />
 
       {/* Fast Ritase Input Interface */}
       <Card>

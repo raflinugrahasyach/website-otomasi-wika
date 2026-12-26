@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowDownCircle, ArrowLeft, ArrowUpCircle, Boxes, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, LayoutGrid, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
+  ArrowDownCircle, ArrowUpCircle, Boxes, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, ExternalLink, Eye, Factory, FilePlus2, FileSpreadsheet, Fuel, Gauge, Layers, Lock, LogOut, PackageCheck, PackageSearch, RefreshCw, Smartphone, Truck, Users, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { AUTH_USER } from "@/lib/auth";
@@ -83,19 +83,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [penerimaanOpen, setPenerimaanOpen] = React.useState(false);
   const [materialOpen, setMaterialOpen] = React.useState(false);
   const [mobileMenu, setMobileMenu] = React.useState<"monitoring" | "penerimaan" | null>(null);
-
-  const prevPathRef = React.useRef(pathname);
   const monTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const penTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const matTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
     setMobileMenu(null);
-    // Whenever entering a module from `/` ERP Menu Launcher, start with sidebar collapsed (full-width)
-    if (prevPathRef.current === "/" && pathname !== "/") {
-      setSidebarCollapsed(true);
-    }
-    prevPathRef.current = pathname;
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -121,8 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const m = MODES[mode];
-  const isPortal = pathname === "/";
-  const phone = mode === "p2" && !isPortal;
+  const phone = mode === "p2";
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const mobileItems = mode === "full"
     ? NAV
@@ -148,19 +140,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
         <div className="flex h-14 items-center justify-between gap-2 px-3 md:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Link href="/" prefetch={true} className="flex min-w-0 items-center gap-3" title="Kembali ke Portal Menu Utama">
+            <Link href="/" prefetch={true} className="flex min-w-0 items-center gap-3" title="Monitoring Keseluruhan Pabrik">
               <BrandLogo size="md" />
             </Link>
-            {!isPortal ? (
-              <Link
-                href="/"
-                prefetch={true}
-                className="focus-ring hidden min-h-[34px] items-center gap-1.5 rounded-md border border-wika/30 bg-wika-soft/70 px-2.5 text-xs font-semibold text-wika-dark transition-colors hover:bg-wika hover:text-white sm:inline-flex"
-              >
-                <LayoutGrid className="size-3.5" />
-                <span>Kembali ke Menu</span>
-              </Link>
-            ) : null}
           </div>
           <div className="flex items-center gap-1.5 md:gap-2">
             <button
@@ -226,8 +208,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        {/* Mid-edge vertical floating toggle handle (desktop, all module pages) */}
-        {!phone && !isPortal ? (
+        {/* Mid-edge vertical floating toggle handle (desktop, all pages including `/`) */}
+        {!phone ? (
           <button
             type="button"
             onClick={() => setSidebarCollapsed((c) => !c)}
@@ -242,26 +224,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         ) : null}
 
-        {/* sidebar (disembunyikan di halaman Portal Menu Utama `/` atau saat collapsed) */}
-        {!phone && !isPortal && !sidebarCollapsed ? (
-          <aside className="no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-3 md:flex">
-            {/* Tombol Kembali ke Menu (bersih tanpa tombol panah di sebelahnya) */}
-            <div className="mb-2.5 border-b border-white/10 pb-2.5">
-              <Link
-                href="/"
-                prefetch={true}
-                className="focus-ring flex w-full items-center gap-2 rounded-md bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-wika"
-              >
-                <ArrowLeft className="size-3.5 shrink-0" />
-                <span>Kembali ke Menu</span>
-              </Link>
-            </div>
+        {/* sidebar (bisa di-collapse kapan saja lewat tombol panah tengah) */}
+        {!phone && !sidebarCollapsed ? (
+          <aside className="no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-4 md:flex">
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
               {NAV.map((it) => {
-                /* 1. Hover Dropdown: Monitoring */
+                /* 1. Hover Dropdown: Monitoring (4 items) */
                 if (it.kind === "monitoring") {
                   const allowed = m.allowed.includes(it.prefix);
-                  const active = pathname.startsWith(it.prefix);
+                  const active = pathname === "/" || pathname.startsWith(it.prefix);
                   const Icon = it.icon;
                   return (
                     <div key={it.key} className="relative" onMouseEnter={openMon} onMouseLeave={closeMon}>
@@ -281,7 +252,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </button>
 
                       {allowed && monitoringOpen ? (
-                        <div className="mt-1 space-y-0.5 overflow-hidden rounded-lg border border-white/25 bg-white/90 p-1.5 shadow-xl backdrop-blur-md slide-up">
+                        <div className="mt-1 space-y-0.5 overflow-hidden rounded-lg border border-white/25 bg-white/95 p-1.5 shadow-xl backdrop-blur-md slide-up">
+                          <Link
+                            href="/"
+                            prefetch={true}
+                            onClick={() => setMonitoringOpen(false)}
+                            className={cn(
+                              "flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
+                              pathname === "/" ? "bg-wika text-white shadow-sm" : "text-navy hover:bg-wika-soft hover:text-wika-dark",
+                            )}
+                          >
+                            <span>Monitoring Keseluruhan</span>
+                          </Link>
                           <Link
                             href="/monitoring"
                             prefetch={true}
@@ -291,7 +273,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               pathname === "/monitoring" ? "bg-wika text-white shadow-sm" : "text-navy hover:bg-wika-soft hover:text-wika-dark",
                             )}
                           >
-                            <span>Produksi Harian (Dashboard)</span>
+                            <span>Produksi Harian (Dashboard P-2)</span>
                           </Link>
                           <a
                             href={DASHBOARD_SMS_URL}
@@ -300,7 +282,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             onClick={() => setMonitoringOpen(false)}
                             className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-navy transition-colors hover:bg-ok-soft hover:text-ok"
                           >
-                            <span>Dashboard SMS</span>
+                            <span>Dashboard SMS (Stockyard)</span>
                             <ExternalLink className="size-3 shrink-0 opacity-70" />
                           </a>
                           <a
@@ -463,11 +445,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="no-print fixed inset-x-3 bottom-16 z-40 rounded-xl border border-slate-200/80 bg-white/95 p-2.5 shadow-2xl backdrop-blur-md slide-up md:hidden">
           <div className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-muted">Monitoring</div>
           <div className="grid gap-1.5">
-            <Link href="/monitoring" onClick={() => setMobileMenu(null)} className="rounded-lg border border-wika/30 bg-wika-soft px-3 py-2 text-xs font-bold text-wika-dark">
-              Produksi Harian (Dashboard)
+            <Link href="/" onClick={() => setMobileMenu(null)} className="rounded-lg border border-wika/30 bg-wika-soft px-3 py-2 text-xs font-bold text-wika-dark">
+              Monitoring Keseluruhan
+            </Link>
+            <Link href="/monitoring" onClick={() => setMobileMenu(null)} className="rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-navy">
+              Produksi Harian (Dashboard P-2)
             </Link>
             <a href={DASHBOARD_SMS_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenu(null)} className="flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-navy">
-              <span>Dashboard SMS</span><ExternalLink className="size-3.5" />
+              <span>Dashboard SMS (Stockyard)</span><ExternalLink className="size-3.5" />
             </a>
             <a href={MATERIAL_STRATEGIS_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenu(null)} className="flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-navy">
               <span>Material Strategis (Website)</span><ExternalLink className="size-3.5" />
@@ -488,49 +473,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
 
-      {/* mobile bottom nav (disembunyikan di halaman Portal Menu Utama `/`) */}
-      {!isPortal ? (
-        <nav
-          className={cn("no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]", !phone && "md:hidden", phone && "mx-auto max-w-[480px]")}
-          aria-label="Navigasi utama"
-        >
-          <ul className="grid" style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}>
-            {mobileItems.map((it) => {
-              const Icon = it.icon;
-              if (it.kind === "monitoring" || it.kind === "penerimaan") {
-                const active = pathname.startsWith(it.prefix);
-                const isOpen = mobileMenu === it.kind;
-                return (
-                  <li key={it.key}>
-                    <button
-                      type="button"
-                      onClick={() => setMobileMenu(isOpen ? null : it.kind)}
-                      className={cn("flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 text-[10px] font-semibold", active || isOpen ? "text-wika" : "text-muted")}
-                    >
-                      <Icon className="size-5" />
-                      {it.short}
-                    </button>
-                  </li>
-                );
-              }
-              const active = isActive(it.href);
-              const primary = m.primary.includes(it.href);
+      {/* mobile bottom nav */}
+      <nav
+        className={cn("no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]", !phone && "md:hidden", phone && "mx-auto max-w-[480px]")}
+        aria-label="Navigasi utama"
+      >
+        <ul className="grid" style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}>
+          {mobileItems.map((it) => {
+            const Icon = it.icon;
+            if (it.kind === "monitoring" || it.kind === "penerimaan") {
+              const active = (it.kind === "monitoring" && pathname === "/") || pathname.startsWith(it.prefix);
+              const isOpen = mobileMenu === it.kind;
               return (
-                <li key={it.href}>
-                  <Link
-                    href={it.href}
-                    prefetch={true}
-                    className={cn("flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold", active ? "text-wika" : primary ? "text-navy" : "text-muted")}
+                <li key={it.key}>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenu(isOpen ? null : it.kind)}
+                    className={cn("flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 text-[10px] font-semibold", active || isOpen ? "text-wika" : "text-muted")}
                   >
                     <Icon className="size-5" />
                     {it.short}
-                  </Link>
+                  </button>
                 </li>
               );
-            })}
-          </ul>
-        </nav>
-      ) : null}
+            }
+            const active = isActive(it.href);
+            const primary = m.primary.includes(it.href);
+            return (
+              <li key={it.href}>
+                <Link
+                  href={it.href}
+                  prefetch={true}
+                  className={cn("flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold", active ? "text-wika" : primary ? "text-navy" : "text-muted")}
+                >
+                  <Icon className="size-5" />
+                  {it.short}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }

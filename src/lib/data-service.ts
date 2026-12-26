@@ -4,7 +4,8 @@ import { addSyncLog, applyMutation, type State } from "./mutations";
 import { localStore, seedDataset } from "./server/local-store";
 import { supabaseConfigured, supabaseStore } from "./server/supabase-store";
 import { pushToGoogleSheets, sheetsConfigured, type SyncResult } from "./server/sheets-sync";
-import { computeItemSaldoAkhir, syncMatgisExternal } from "./server/matgis-sync";
+import { computeItemSaldoAkhir, syncAllMatgis, syncMatgisExternal } from "./server/matgis-sync";
+import { syncStockyardExternal, type StockyardEvent } from "./server/stockyard-sync";
 import { weekOf } from "./wika";
 
 /**
@@ -54,20 +55,42 @@ export async function mutate(m: Mutation): Promise<Snapshot> {
   await s.save(next, changes);
   if (SHEETS_TRIGGER_OPS.has(m.op) && next.settings.auto_sync) scheduleAutoSync();
 
-  // Non-blocking sync to Opname Pasuruan Spreadsheet & Material Strategis Apps Script
-  if (m.op === "addInventoryTransaction" || m.op === "updateInventoryTransaction") {
+  // 1. Non-blocking Auto-Sync ke Material Strategis (186oiNdNlAr-O0kDhsP7PA3lAOOl0ZCVk3DR8CG6gStw)
+  if (
+    m.op === "addInventoryTransaction" ||
+    m.op === "updateInventoryTransaction" ||
+    m.op === "deleteInventoryTransaction"
+  ) {
     const tx =
       m.op === "addInventoryTransaction"
         ? next.data.inventory_transactions[0]
-        : next.data.inventory_transactions.find((t) => t.id === m.id);
+        : m.op === "updateInventoryTransaction"
+          ? next.data.inventory_transactions.find((t) => t.id === m.id)
+          : state.data.inventory_transactions.find((t) => t.id === m.id);
     if (tx) {
       const item = next.data.inventory_items.find((i) => i.id === tx.item_id);
       if (item && item.kategori === "MATERIAL") {
         const saldoAkhir = computeItemSaldoAkhir(next.data, item.id);
-        const type = tx.pemakaian > 0 && tx.pendatangan === 0 ? "pemakaian" : "pendatangan";
+        const type =
+          m.op === "deleteInventoryTransaction"
+            ? "hapus"
+            : tx.pemakaian > 0 && tx.pendatangan === 0
+              ? "pemakaian"
+              : "pendatangan";
         void syncMatgisExternal({ type, item, tx, saldoAkhir }).catch(() => undefined);
       }
     }
+  }
+
+  // 2. Non-blocking Auto-Sync ke Stockyard / SMS (18CQf98j5... + Apps Script Webhook)
+  if (SHEETS_TRIGGER_OPS.has(m.op)) {
+    const source: StockyardEvent["source"] =
+      m.op.includes("Production") ? "produksi" : m.op.includes("Distribution") ? "distribusi" : "koran";
+    void syncStockyardExternal(next.data, {
+      source,
+      action: m.op,
+      summary: `Auto-sync ${m.op} dari ${source}`,
+    }).catch(() => undefined);
   }
 
   return getSnapshot();
@@ -93,6 +116,42 @@ export async function runSheetsSync(weekStart?: string, trigger: "manual" | "aut
   });
   await s.save(next, changes);
   return res;
+}
+
+export async function runMatgisManualSync() {
+  const s = store();
+  const state = await s.load();
+  const res = await syncAllMatgis(state.data);
+  const fresh = await s.load();
+  const { state: next, changes } = addSyncLog(fresh, {
+    target: "GOOGLE_SHEETS",
+    status: res.status,
+    sheets_updated: ["MATGIS:Update"],
+    rows_synced: res.rows,
+    message: `[Manual Material Strategis] ${res.message}`,
+  });
+  await s.save(next, changes);
+  return { ...res, sheets: ["MATGIS:Update"], preview: [] };
+}
+
+export async function runStockyardManualSync() {
+  const s = store();
+  const state = await s.load();
+  const res = await syncStockyardExternal(state.data, {
+    source: "koran",
+    action: "manual_sync",
+    summary: "Sinkronisasi manual dari halaman Integrasi",
+  });
+  const fresh = await s.load();
+  const { state: next, changes } = addSyncLog(fresh, {
+    target: "GOOGLE_SHEETS",
+    status: res.status,
+    sheets_updated: ["STOCKYARD:SMS"],
+    rows_synced: res.rows,
+    message: `[Manual Stockyard SMS] ${res.message}`,
+  });
+  await s.save(next, changes);
+  return { ...res, sheets: ["STOCKYARD:SMS"], preview: [] };
 }
 
 export async function logExport(sheets: string[], rows: number, label: string) {

@@ -25,6 +25,25 @@ export default function IntegrasiPage() {
   const [preview, setPreview] = React.useState<{ name: string; rows: (string | number | null)[][] }[] | null>(null);
   const [previewTab, setPreviewTab] = React.useState(0);
   const [setupOpen, setSetupOpen] = React.useState(false);
+  const [syncingTarget, setSyncingTarget] = React.useState<"matgis" | "stockyard" | null>(null);
+
+  async function syncExternalTarget(target: "matgis" | "stockyard") {
+    setSyncingTarget(target);
+    try {
+      const res = await fetch("/api/sync/google-sheets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target }),
+      });
+      const json = await res.json();
+      await refresh();
+      toast(json.message ?? "Sinkronisasi selesai", json.status === "FAILED" ? "err" : json.status === "DRY_RUN" ? "info" : "ok");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Sinkronisasi gagal", "err");
+    } finally {
+      setSyncingTarget(null);
+    }
+  }
 
   // Import Excel state (Upsert vs Append)
   const [importMode, setImportMode] = React.useState<"upsert" | "append">("upsert");
@@ -139,28 +158,73 @@ export default function IntegrasiPage() {
               <Button type="submit" variant="outline" className="sm:mb-5"><Save className="size-4" /> Simpan ID</Button>
             </form>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ok/30 bg-ok-soft/70 px-3.5 py-2.5 text-xs">
-              <div className="min-w-0">
-                <div className="font-bold text-navy">Live Google Sheets (6 Master Sheet ADPROD)</div>
-                <div className="text-[11px] text-muted">
-                  Menyinkronkan: <b>PRACETAK</b>, <b>TP KOTAK</b>, <b>TP.BULAT</b>, <b>TL.2026</b>, <b>LAPORAN STOCK TITIPAN</b>, dan <b>PROYEK BERJALAN</b>.
+            <div className="space-y-2">
+              {/* Target 1: Master Monitoring 6 Sheet */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ok/30 bg-ok-soft/70 px-3.5 py-2.5 text-xs">
+                <div className="min-w-0">
+                  <div className="font-bold text-navy">1. Master Monitoring (6 Sheet ADPROD)</div>
+                  <div className="text-[11px] text-muted">
+                    <b>PRACETAK</b>, <b>TP KOTAK</b>, <b>TP.BULAT</b>, <b>TL.2026</b>, <b>LAPORAN STOCK TITIPAN</b>, <b>PROYEK BERJALAN</b>.
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Button asChild variant="outline" size="sm" className="border-ok/40 bg-surface text-ok hover:bg-ok-soft">
+                    <a href={sheetsUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="size-3.5" /> Buka Sheet
+                    </a>
+                  </Button>
+                  <Button size="sm" onClick={handleSyncNow} disabled={syncing}>
+                    {syncing ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+                    Sync Master
+                  </Button>
                 </div>
               </div>
-              <Button asChild variant="outline" size="sm" className="border-ok/40 bg-surface text-ok hover:bg-ok-soft">
-                <a href={sheetsUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-3.5" /> Buka Google Sheets
-                </a>
-              </Button>
+
+              {/* Target 2: Material Strategis (MATGIS) */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-wika/30 bg-wika-soft/50 px-3.5 py-2.5 text-xs">
+                <div className="min-w-0">
+                  <div className="font-bold text-navy">2. Material Strategis (MATGIS)</div>
+                  <div className="num text-[10px] text-muted">Sheet ID: 186oiNdNlAr-O0kDhsP7PA3lAOOl0ZCVk3DR8CG6gStw</div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Button asChild variant="outline" size="sm">
+                    <a href="https://material-strategis-wika-pasuruan.vercel.app/" target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="size-3.5" /> Buka Web
+                    </a>
+                  </Button>
+                  <Button size="sm" variant="primary" onClick={() => syncExternalTarget("matgis")} disabled={syncingTarget === "matgis"}>
+                    {syncingTarget === "matgis" ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+                    Sync MATGIS
+                  </Button>
+                </div>
+              </div>
+
+              {/* Target 3: Stockyard / SMS (Opname Pasuruan) */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs">
+                <div className="min-w-0">
+                  <div className="font-bold text-navy">3. Stockyard / SMS (Opname Pasuruan)</div>
+                  <div className="num text-[10px] text-muted">Sheet ID: 18CQf98j5hgAwQp8HGG5L3nMWYG_0wOXq8Fn36ZBu8f8</div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Button asChild variant="outline" size="sm">
+                    <a
+                      href="https://script.google.com/macros/s/AKfycbz124PhBI4gFmQ1cz3KcrwKjbyItSOMwf_UBVkzSwXpLG5MbwyN0MUNqiBEnnlT6Q/exec"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="size-3.5" /> Buka SMS
+                    </a>
+                  </Button>
+                  <Button size="sm" variant="navy" onClick={() => syncExternalTarget("stockyard")} disabled={syncingTarget === "stockyard"}>
+                    {syncingTarget === "stockyard" ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+                    Sync Stockyard
+                  </Button>
+                </div>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-              <div className="text-xs text-muted">
-                Status koneksi: <b className={health?.health.ok ? "text-ok" : "text-warn"}>{health?.health.message ?? "Memeriksa…"}</b>
-              </div>
-              <Button onClick={handleSyncNow} disabled={syncing}>
-                {syncing ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-                {syncing ? "Menyinkronkan…" : "Sync Now"}
-              </Button>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-xs text-muted">
+              <span>Status koneksi Service Account: <b className={health?.health.ok ? "text-ok" : "text-warn"}>{health?.health.message ?? "Memeriksa…"}</b></span>
             </div>
           </CardBody>
         </Card>
