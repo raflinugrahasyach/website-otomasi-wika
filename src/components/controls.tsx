@@ -57,7 +57,7 @@ export function SyncPill({ withButton = true }: { withButton?: boolean }) {
           </Button>
           <Button asChild variant="outline" size="sm" className="min-h-[36px] border-ok/40 bg-ok-soft text-ok hover:bg-emerald-100">
             <a href={sheetsUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="size-3.5" /> Buka Google Sheets
+              <ExternalLink className="size-3.5" /> KORAN
             </a>
           </Button>
         </>
