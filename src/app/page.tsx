@@ -3,33 +3,19 @@ import * as React from "react";
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { Boxes, Coins, Factory, Layers, Package, TrendingUp } from "lucide-react";
+import { AlertTriangle, BarChart3, Boxes, Coins, Factory, Package, PieChart as PieIcon, TrendingUp } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
 import { ExportButton, SyncPill } from "@/components/controls";
-import { Badge, Card, CardBody, CardHeader, CardTitle, PageHeader, Segmented } from "@/components/ui/ui";
-import { dayMonthShort, fmtNum, fmtPct, fmtRp, safeDiv } from "@/lib/format";
-import { KATEGORI_LABEL } from "@/lib/wika";
-import { getWikaWeekForDate } from "@/lib/wika-calendar";
-import type { KategoriSheet, StatusApproval } from "@/lib/types";
+import { Badge, Card, CardBody, CardHeader, CardTitle, PageHeader, Segmented, Select } from "@/components/ui/ui";
+import { dayMonthShort, fmtDate, fmtDec, fmtNum, fmtPct, fmtRp, safeDiv } from "@/lib/format";
+import { getWikaWeek, getWikaWeekForDate, getWikaWeeksForYear, SUPPORTED_WIKA_YEARS } from "@/lib/wika-calendar";
+import type { KategoriSheet } from "@/lib/types";
 
-const PIE_KAT_COLORS: Record<KategoriSheet, string> = {
-  TP_BULAT: "#0077C8",
-  TP_KOTAK: "#0B1F3A",
-  TL: "#10B981",
-  PRACETAK: "#D97706",
-};
-
-const PIE_STATUS_COLORS: Record<StatusApproval, string> = {
-  DISETUJUI: "#10B981",
-  DIPERIKSA: "#0077C8",
-  DRAFT: "#D97706",
-};
-
-const STATUS_LABEL: Record<StatusApproval, string> = {
-  DISETUJUI: "Disetujui",
-  DIPERIKSA: "Diperiksa",
-  DRAFT: "Draft",
-};
+// Bright Eggshell-Blue & Industrial Teal Palette for Jalur slices
+const JALUR_COLORS = [
+  "#0E7490", "#0D9488", "#0284C7", "#14B8A6", "#38BDF8",
+  "#F59E0B", "#6366F1", "#EC4899", "#10B981", "#8B5CF6",
+];
 
 // Fallback estimasi konservatif harga per batang jika harga_satuan belum diisi pada SPPrB
 const EST_UNIT_PRICE: Record<KategoriSheet, number> = {
@@ -48,11 +34,56 @@ function classifyMatGroup(name: string): MatGroup {
   return "PLAT";
 }
 
+function fmtRpCompact(n: number): string {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? "-" : "";
+  if (abs >= 1_000_000_000) return `${sign}Rp ${(abs / 1_000_000_000).toFixed(2).replace(".", ",")} M`;
+  if (abs >= 1_000_000) return `${sign}Rp ${(abs / 1_000_000).toFixed(1).replace(".", ",")} Jt`;
+  if (abs >= 1_000) return `${sign}Rp ${Math.round(abs / 1_000)} Rb`;
+  return `${sign}Rp ${Math.round(abs)}`;
+}
+
+function normalizeJalur(raw: string): string {
+  const clean = (raw || "Tanpa Jalur").trim();
+  const base = clean.split("/")[0]?.trim() || clean;
+  if (/^JALUR/i.test(base)) return base;
+  return `Jalur ${base}`;
+}
+
 export default function OverallPlantDashboardPage() {
   const { snap, loading, error } = useData();
-  const [period, setPeriod] = React.useState<"ALL" | "2026" | "2027">("ALL");
-  const [pieMode, setPieMode] = React.useState<"KATEGORI" | "STATUS">("KATEGORI");
+
+  // WIKA Calendar Week selector (MG 1-48 + ALL)
+  const [selectedYear, setSelectedYear] = React.useState<number>(2026);
+  const [selectedWeek, setSelectedWeek] = React.useState<string>("AUTO");
+  const [chart2Day, setChart2Day] = React.useState<string>("ALL");
   const [matGroup, setMatGroup] = React.useState<MatGroup>("TOP");
+
+  const wikaWeeks = React.useMemo(() => getWikaWeeksForYear(selectedYear), [selectedYear]);
+
+  // Resolve default week to the most recent week containing P-2 data
+  const effectiveWeek = React.useMemo(() => {
+    if (selectedWeek !== "AUTO") return selectedWeek;
+    if (!snap?.production_logs.length) return "ALL";
+    let latestIso = "";
+    for (const l of snap.production_logs) {
+      if (l.tanggal > latestIso) latestIso = l.tanggal;
+    }
+    if (!latestIso) return "ALL";
+    const wk = getWikaWeekForDate(latestIso);
+    if (wk.year === selectedYear) return String(wk.weekNumber);
+    return "ALL";
+  }, [selectedWeek, snap?.production_logs, selectedYear]);
+
+  // Reset day filter when week changes
+  React.useEffect(() => {
+    setChart2Day("ALL");
+  }, [effectiveWeek, selectedYear]);
+
+  const activeWeekObj = React.useMemo(() => {
+    if (effectiveWeek === "ALL") return null;
+    return getWikaWeek(selectedYear, Number(effectiveWeek));
+  }, [effectiveWeek, selectedYear]);
 
   const data = React.useMemo(() => {
     if (!snap) return null;
@@ -60,105 +91,155 @@ export default function OverallPlantDashboardPage() {
     const orderMap = new Map(snap.orders.map((o) => [o.id, o]));
     const itemMap = new Map(snap.order_items.map((i) => [i.id, i]));
 
-    // Filter production & distribution logs by period
-    const prodLogs = snap.production_logs.filter((l) => (period === "ALL" ? true : l.tanggal.startsWith(period)));
-    const distLogs = snap.distribution_logs.filter((l) => (period === "ALL" ? true : l.tanggal.startsWith(period)));
-
-    // 1. Line Chart: Rencana vs Realisasi across weeks (or dates if only 1 week exists)
-    const byWeek = new Map<string, { sortKey: string; label: string; Rencana: number; Realisasi: number }>();
-    const byDate = new Map<string, { sortKey: string; label: string; Rencana: number; Realisasi: number }>();
-    const byKat: Record<KategoriSheet, number> = { TP_KOTAK: 0, TP_BULAT: 0, TL: 0, PRACETAK: 0 };
-    const byStatus: Record<StatusApproval, number> = { DISETUJUI: 0, DIPERIKSA: 0, DRAFT: 0 };
-
-    let totalRa = 0;
-    let totalRi = 0;
-
-    for (const l of prodLogs) {
-      const ra = l.ra_rencana > 0 ? l.ra_rencana : l.ri_realisasi || 0;
-      const ri = l.ri_realisasi || 0;
-      totalRa += ra;
-      totalRi += ri;
-
-      const wk = getWikaWeekForDate(l.tanggal);
-      const wKey = `${wk.year}-${String(wk.weekNumber).padStart(2, "0")}`;
-      const curW = byWeek.get(wKey) ?? { sortKey: wKey, label: `MG ${wk.weekNumber}/${String(wk.year).slice(2)}`, Rencana: 0, Realisasi: 0 };
-      curW.Rencana += ra;
-      curW.Realisasi += ri;
-      byWeek.set(wKey, curW);
-
-      const curD = byDate.get(l.tanggal) ?? { sortKey: l.tanggal, label: dayMonthShort(l.tanggal).replace(/ \w{3}$/, ""), Rencana: 0, Realisasi: 0 };
-      curD.Rencana += ra;
-      curD.Realisasi += ri;
-      byDate.set(l.tanggal, curD);
-
-      const it = itemMap.get(l.order_item_id);
+    const getUnitPrice = (orderItemId: string): number => {
+      const it = itemMap.get(orderItemId);
       const ord = it ? orderMap.get(it.order_id) : undefined;
-      if (ord) byKat[ord.kategori_sheet] = (byKat[ord.kategori_sheet] ?? 0) + ri;
-      byStatus[l.status_approval] = (byStatus[l.status_approval] ?? 0) + 1;
+      if (it?.harga_satuan && it.harga_satuan > 0) return it.harga_satuan;
+      if (ord?.harga_satuan && ord.harga_satuan > 0) return ord.harga_satuan;
+      return ord ? EST_UNIT_PRICE[ord.kategori_sheet] : 3_000_000;
+    };
+
+    // Filter P-2 logs by selected WIKA Week (or ALL)
+    const weekDateSet = activeWeekObj ? new Set(activeWeekObj.dates.map((d) => d.iso)) : null;
+    const filteredProd = snap.production_logs.filter((l) => {
+      if (effectiveWeek === "ALL") return true;
+      if (weekDateSet && weekDateSet.has(l.tanggal)) return true;
+      return l.tahun === selectedYear && l.minggu_ke === Number(effectiveWeek);
+    });
+
+    // Available dates inside filtered P-2 logs (for Chart 2 per-day dropdown)
+    const availableDays = Array.from(new Set(filteredProd.map((l) => l.tanggal))).sort();
+
+    // CHART 1: Produktivitas Harian terhadap Nilai Rupiah (Line Chart)
+    const byDateMap = new Map<string, { iso: string; label: string; rupiah: number; ri: number; ra: number }>();
+    if (activeWeekObj) {
+      for (const d of activeWeekObj.dates) {
+        byDateMap.set(d.iso, {
+          iso: d.iso,
+          label: `${d.dayShort} ${d.dateNum} ${d.monthShort}`,
+          rupiah: 0,
+          ri: 0,
+          ra: 0,
+        });
+      }
     }
+    for (const l of filteredProd) {
+      const ri = l.ri_realisasi || 0;
+      const ra = l.ra_rencana > 0 ? l.ra_rencana : ri;
+      const nilai = ri * getUnitPrice(l.order_item_id);
+      const cur = byDateMap.get(l.tanggal) ?? {
+        iso: l.tanggal,
+        label: dayMonthShort(l.tanggal),
+        rupiah: 0,
+        ri: 0,
+        ra: 0,
+      };
+      cur.rupiah += nilai;
+      cur.ri += ri;
+      cur.ra += ra;
+      byDateMap.set(l.tanggal, cur);
+    }
+    const lineData = Array.from(byDateMap.values()).sort((a, b) => a.iso.localeCompare(b.iso));
+    const totalProdRp = lineData.reduce((s, d) => s + d.rupiah, 0);
+    const totalProdRi = lineData.reduce((s, d) => s + d.ri, 0);
+    const totalProdRa = lineData.reduce((s, d) => s + d.ra, 0);
 
-    // If multiple weeks exist show weekly trend, otherwise show daily progression trend
-    const trendSource = byWeek.size >= 2 ? byWeek : byDate;
-    const lineData = Array.from(trendSource.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+    // CHART 2: Persentase Nilai Rupiah per Jalur (Pie / Donut Chart, supports per-day filter)
+    const jalurRpMap = new Map<string, { name: string; value: number; ri: number }>();
+    const prodForChart2 = chart2Day === "ALL" ? filteredProd : filteredProd.filter((l) => l.tanggal === chart2Day);
+    for (const l of prodForChart2) {
+      const j = normalizeJalur(l.jalur);
+      const ri = l.ri_realisasi || 0;
+      const nilai = ri * getUnitPrice(l.order_item_id);
+      const cur = jalurRpMap.get(j) ?? { name: j, value: 0, ri: 0 };
+      cur.value += nilai;
+      cur.ri += ri;
+      jalurRpMap.set(j, cur);
+    }
+    const totalJalurRp = Array.from(jalurRpMap.values()).reduce((s, x) => s + x.value, 0);
+    const jalurPie = Array.from(jalurRpMap.values())
+      .filter((x) => x.value > 0)
+      .sort((a, b) => b.value - a.value)
+      .map((x, idx) => ({
+        ...x,
+        pct: safeDiv(x.value, totalJalurRp) * 100,
+        color: JALUR_COLORS[idx % JALUR_COLORS.length],
+      }));
 
-    // 2. Pie Chart: Proporsi Produksi P-2 (Overall)
-    // Include baseline historical production if prodLogs is sparse so pie always reflects full plant scale
-    const katPie = (["TP_KOTAK", "TP_BULAT", "TL", "PRACETAK"] as KategoriSheet[])
-      .map((k) => ({ name: KATEGORI_LABEL[k], value: byKat[k], color: PIE_KAT_COLORS[k] }))
-      .filter((x) => x.value > 0);
-    const statusPie = (["DISETUJUI", "DIPERIKSA", "DRAFT"] as StatusApproval[])
-      .map((s) => ({ name: STATUS_LABEL[s], value: byStatus[s], color: PIE_STATUS_COLORS[s] }))
-      .filter((x) => x.value > 0);
+    // CHART 3: Rencana (Ra) vs Realisasi (Ri) per Jalur (Grouped Bar Chart)
+    const jalurBarMap = new Map<string, { jalur: string; Rencana: number; Realisasi: number }>();
+    for (const l of filteredProd) {
+      const j = normalizeJalur(l.jalur);
+      const ri = l.ri_realisasi || 0;
+      const ra = l.ra_rencana > 0 ? l.ra_rencana : ri;
+      const cur = jalurBarMap.get(j) ?? { jalur: j, Rencana: 0, Realisasi: 0 };
+      cur.Rencana += ra;
+      cur.Realisasi += ri;
+      jalurBarMap.set(j, cur);
+    }
+    const jalurBar = Array.from(jalurBarMap.values())
+      .sort((a, b) => a.jalur.localeCompare(b.jalur, "id", { numeric: true }))
+      .map((x) => ({
+        ...x,
+        pct: safeDiv(x.Realisasi, x.Rencana) * 100,
+      }));
 
-    // 3. Bar Chart: Ketersediaan Stok Material (MATGIS)
+    // CHART 4: Ketersediaan Stok Material — Stok Sekarang vs Titik Minimal (Kumulatif, konversi Kg -> Ton)
     const matItems = (snap.inventory_items ?? []).filter((i) => i.kategori === "MATERIAL");
     const matNet = new Map<string, number>();
-    const matOutTotal = new Map<string, number>();
-    const matOutDays = new Map<string, Set<string>>();
-
     for (const tx of snap.inventory_transactions ?? []) {
       matNet.set(tx.item_id, (matNet.get(tx.item_id) ?? 0) + (tx.pendatangan || 0) - (tx.pemakaian || 0));
-      if (tx.pemakaian > 0) {
-        matOutTotal.set(tx.item_id, (matOutTotal.get(tx.item_id) ?? 0) + tx.pemakaian);
-        const s = matOutDays.get(tx.item_id) ?? new Set<string>();
-        s.add(tx.tanggal);
-        matOutDays.set(tx.item_id, s);
-      }
     }
 
     let totalMatValueRp = 0;
-    let kritisMatCount = 0;
+    let belowMinCount = 0;
     const allMaterials = matItems.map((it) => {
-      const saldo = Math.max(0, Math.round(((it.stok_awal || 0) + (matNet.get(it.id) ?? 0)) * 100) / 100);
-      const daysUsed = matOutDays.get(it.id)?.size ?? 0;
-      const avgOut = daysUsed > 0 ? (matOutTotal.get(it.id) ?? 0) / daysUsed : 0;
-      const umur = avgOut > 0 ? saldo / avgOut : null;
-      const isKritis = saldo <= 0 || (umur !== null && umur < 5);
-      if (isKritis) kritisMatCount++;
-      const valRp = saldo * (it.harga_satuan || 0);
+      const isKg = it.satuan.trim().toUpperCase() === "KG";
+      const saldoRaw = Math.max(0, Math.round(((it.stok_awal || 0) + (matNet.get(it.id) ?? 0)) * 100) / 100);
+      const minRaw =
+        it.stok_minimal !== undefined && it.stok_minimal !== null && it.stok_minimal > 0
+          ? it.stok_minimal
+          : isKg
+            ? 50_000
+            : 50;
+
+      // Convert Kg to Ton (/ 1000) so Y-axis is clean in Ton
+      const displayUnit = isKg ? "Ton" : it.satuan;
+      const stokDisplay = isKg ? Math.round((saldoRaw / 1000) * 100) / 100 : saldoRaw;
+      const minDisplay = isKg ? Math.round((minRaw / 1000) * 100) / 100 : minRaw;
+      const isBelowMin = saldoRaw < minRaw;
+      if (isBelowMin) belowMinCount++;
+
+      const valRp = saldoRaw * (it.harga_satuan || 0);
       totalMatValueRp += valRp;
+
       return {
         id: it.id,
-        shortName: it.nama_item.length > 20 ? `${it.nama_item.slice(0, 19)}…` : it.nama_item,
+        shortName: it.nama_item.length > 16 ? `${it.nama_item.slice(0, 15)}…` : it.nama_item,
         fullName: it.nama_item,
-        satuan: it.satuan,
-        saldo,
-        umur,
-        isKritis,
+        satuanAsli: it.satuan,
+        displayUnit,
+        StokMinimal: minDisplay,
+        StokSekarang: stokDisplay,
+        saldoRaw,
+        minRaw,
+        isBelowMin,
         group: classifyMatGroup(it.nama_item),
         valRp,
       };
     });
 
-    // 4. Stock Aktif & Stock Titipan Produk Jadi + Nilai Total Rupiah Keseluruhan Pabrik
+    // CHART 5: Stock Aktif & Stock Titipan Produk + Nilai Total Rupiah Keseluruhan Pabrik
     const prodByItem = new Map<string, number>();
     const distByItem = new Map<string, number>();
     const titipDistByItem = new Map<string, number>();
     const titipAwalByItem = new Map<string, number>();
     const titipNilaiByItem = new Map<string, number>();
 
-    for (const l of prodLogs) prodByItem.set(l.order_item_id, (prodByItem.get(l.order_item_id) ?? 0) + (l.ri_realisasi || 0));
-    for (const l of distLogs) {
+    for (const l of snap.production_logs) {
+      prodByItem.set(l.order_item_id, (prodByItem.get(l.order_item_id) ?? 0) + (l.ri_realisasi || 0));
+    }
+    for (const l of snap.distribution_logs) {
       distByItem.set(l.order_item_id, (distByItem.get(l.order_item_id) ?? 0) + (l.qty_batang || 0));
       if (l.jenis_stok === "TITIPAN") {
         titipDistByItem.set(l.order_item_id, (titipDistByItem.get(l.order_item_id) ?? 0) + (l.qty_batang || 0));
@@ -173,7 +254,8 @@ export default function OverallPlantDashboardPage() {
 
     let totalStockAktif = 0;
     let totalStockTitipan = 0;
-    let totalProdukValueRp = 0;
+    let totalAktifValueRp = 0;
+    let totalTitipanValueRp = 0;
 
     for (const it of snap.order_items) {
       const ord = orderMap.get(it.order_id);
@@ -185,50 +267,55 @@ export default function OverallPlantDashboardPage() {
       totalStockAktif += aktif;
       totalStockTitipan += titipan;
 
-      const unitPrice = it.harga_satuan && it.harga_satuan > 0 ? it.harga_satuan : EST_UNIT_PRICE[ord.kategori_sheet];
+      const unitPrice = getUnitPrice(it.id);
+      totalAktifValueRp += aktif * unitPrice;
       const titipVal = titipNilaiByItem.get(it.id) ?? titipan * unitPrice;
-      totalProdukValueRp += aktif * unitPrice + titipVal;
+      totalTitipanValueRp += titipVal;
     }
 
+    const totalProdukValueRp = Math.round(totalAktifValueRp + totalTitipanValueRp);
     const totalPlantValueRp = Math.round(totalProdukValueRp + totalMatValueRp);
+
     const stockPie = [
-      { name: "Stock Aktif (Yard)", value: totalStockAktif, color: "#0077C8" },
-      { name: "Stock Titipan (BAT)", value: totalStockTitipan, color: "#D97706" },
+      { name: "Stock Aktif (Yard)", value: totalStockAktif, rupiah: Math.round(totalAktifValueRp), color: "#0E7490" },
+      { name: "Stock Titipan (BAT)", value: totalStockTitipan, rupiah: Math.round(totalTitipanValueRp), color: "#F59E0B" },
     ].filter((x) => x.value > 0);
 
     return {
-      totalRa,
-      totalRi,
-      pctProd: safeDiv(totalRi, totalRa) * 100,
+      availableDays,
       lineData,
-      katPie,
-      statusPie,
+      totalProdRp,
+      totalProdRi,
+      totalProdRa,
+      pctProd: safeDiv(totalProdRi, totalProdRa) * 100,
+      jalurPie,
+      totalJalurRp,
+      jalurBar,
       allMaterials,
-      kritisMatCount,
+      belowMinCount,
       totalStockAktif,
       totalStockTitipan,
-      stockPie,
-      totalProdukValueRp: Math.round(totalProdukValueRp),
+      totalAktifValueRp: Math.round(totalAktifValueRp),
+      totalTitipanValueRp: Math.round(totalTitipanValueRp),
+      totalProdukValueRp,
       totalMatValueRp: Math.round(totalMatValueRp),
       totalPlantValueRp,
+      stockPie,
     };
-  }, [snap, period]);
+  }, [snap, activeWeekObj, effectiveWeek, selectedYear, chart2Day]);
 
   const matBarData = React.useMemo(() => {
     if (!data) return [];
-    const list =
-      matGroup === "TOP"
-        ? data.allMaterials
-        : data.allMaterials.filter((m) => m.group === matGroup);
+    const list = matGroup === "TOP" ? data.allMaterials : data.allMaterials.filter((m) => m.group === matGroup);
     return [...list]
-      .sort((a, b) => (a.isKritis === b.isKritis ? b.saldo - a.saldo : a.isKritis ? -1 : 1))
+      .sort((a, b) => (a.isBelowMin === b.isBelowMin ? b.StokSekarang - a.StokSekarang : a.isBelowMin ? -1 : 1))
       .slice(0, 10);
   }, [data, matGroup]);
 
   if (loading && !snap) {
     return (
       <div className="space-y-4" aria-busy="true">
-        <div className="h-8 w-72 animate-pulse rounded bg-slate-200" />
+        <div className="h-8 w-80 animate-pulse rounded bg-slate-200" />
         <div className="grid gap-4 lg:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-80 animate-pulse rounded-xl bg-slate-200/70" />)}
         </div>
@@ -238,249 +325,416 @@ export default function OverallPlantDashboardPage() {
   if (error && !snap) return <div className="rounded-lg border border-alert/30 bg-alert-soft p-4 text-sm text-alert">Gagal memuat data: {error}</div>;
   if (!data) return null;
 
-  const pieData = pieMode === "KATEGORI" ? data.katPie : data.statusPie;
-
   return (
     <div className="space-y-4">
       <PageHeader
         title="Dashboard Monitoring Keseluruhan Pabrik"
-        subtitle="Ringkasan agregasi menyeluruh PCP - PSR - PEP (Plant 2F Pasuruan): Produksi, Material Strategis & Valuasi Stockyard."
+        subtitle="PCP - PSR - PEP • Plant 2F Pasuruan — Produktivitas Rupiah P-2, Capaian per Jalur, Ketersediaan Material & Valuasi Stockyard."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Segmented<"ALL" | "2026" | "2027">
-              value={period}
-              onChange={setPeriod}
-              options={[
-                { value: "ALL", label: "Semua Periode" },
-                { value: "2026", label: "2026" },
-                { value: "2027", label: "2027" },
-              ]}
-            />
             <SyncPill />
             <ExportButton type="master" label="Export Master (.xlsx)" variant="navy" />
           </div>
         }
       />
 
-      {/* 2x2 Executive Overall Plant Grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* CARD 1: Grafik Rencana vs Realisasi (Line Chart) */}
-        <Card className="flex flex-col">
-          <CardHeader className="flex-wrap">
+      {/* Bar Filter Minggu WIKA (MG 1–48 + Semua Minggu) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B2E2E8] bg-[#E6F4F5]/90 px-4 py-2.5 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-bold text-navy">Filter Periode Produksi P-2:</span>
+          <Select
+            aria-label="Pilih Tahun WIKA"
+            value={String(selectedYear)}
+            onChange={(e) => setSelectedYear(Number(e.target.value))}
+            className="h-9 min-h-9 w-24 border-[#B2E2E8] bg-white text-xs font-bold text-navy"
+          >
+            {SUPPORTED_WIKA_YEARS.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </Select>
+          <Select
+            aria-label="Pilih Minggu WIKA"
+            value={effectiveWeek}
+            onChange={(e) => setSelectedWeek(e.target.value)}
+            className="h-9 min-h-9 min-w-[230px] border-[#B2E2E8] bg-white text-xs font-semibold text-navy"
+          >
+            <option value="ALL">Semua Minggu (All-Time)</option>
+            {wikaWeeks.map((w) => (
+              <option key={w.weekNumber} value={String(w.weekNumber)}>
+                {w.label}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Badge tone="blue" className="num">Ra: {fmtNum(data.totalProdRa)} btg</Badge>
+          <Badge tone="green" className="num">Ri: {fmtNum(data.totalProdRi)} btg ({fmtPct(data.pctProd)})</Badge>
+          <Badge tone="navy" className="num">Nilai P-2: {fmtRpCompact(data.totalProdRp)}</Badge>
+        </div>
+      </div>
+
+      {/* ROW 1: Chart 1 (Line Chart Produktivitas Rupiah) + Chart 2 (Pie Persentase Rupiah per Jalur) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* CHART 1: Produktivitas Harian terhadap Nilai Rupiah (Line Chart) */}
+        <Card className="flex flex-col border-slate-200/90 bg-white/90 backdrop-blur-md lg:col-span-7">
+          <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
             <div>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="size-4 text-wika" /> Tren Rencana (Ra) vs Realisasi (Ri) Keseluruhan
+              <CardTitle className="flex items-center gap-2 text-navy">
+                <TrendingUp className="size-4 text-[#0E7490]" /> Produktivitas Harian terhadap Nilai Rupiah
               </CardTitle>
               <p className="mt-0.5 text-xs text-muted">
-                Total Ra: <b className="num text-navy">{fmtNum(data.totalRa)}</b> btg · Total Ri: <b className="num text-ok">{fmtNum(data.totalRi)}</b> btg (<b className="num text-wika-dark">{fmtPct(data.pctProd)}</b>)
+                Akumulasi <span className="num font-semibold text-navy">Ri × Harga Satuan SPPrB</span> — Total: <b className="num text-[#0E7490]">{fmtRp(data.totalProdRp)}</b>
               </p>
             </div>
-            <Badge tone="blue" className="num">Line Chart</Badge>
+            <Badge tone="blue">
+              {effectiveWeek === "ALL" ? "Semua Minggu" : `MG ${effectiveWeek} / ${selectedYear}`}
+            </Badge>
           </CardHeader>
           <CardBody className="flex-1">
-            <div className="h-72 w-full" role="img" aria-label="Grafik garis rencana versus realisasi produksi keseluruhan">
-              {data.lineData.length > 0 ? (
+            <div className="h-72 w-full" role="img" aria-label="Grafik garis produktivitas harian terhadap nilai Rupiah">
+              {data.lineData.some((d) => d.rupiah > 0) ? (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <LineChart data={data.lineData} margin={{ top: 10, right: 16, left: -10, bottom: 0 }}>
+                  <LineChart data={data.lineData} margin={{ top: 12, right: 18, left: 4, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                    <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#E2E8F0" }} tick={{ fontSize: 11, fill: "#64748b" }} />
-                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => fmtNum(v)} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#CBD5E1" }} tick={{ fontSize: 11, fill: "#475569" }} />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      width={78}
+                      tick={{ fontSize: 11, fill: "#475569" }}
+                      tickFormatter={(v) => fmtRpCompact(Number(v))}
+                    />
                     <Tooltip
-                      formatter={(v) => `${fmtNum(Number(v))} btg`}
-                      contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }}
+                      formatter={(val) => [fmtRp(Number(val)), "Nilai Produksi (Ri × Harga)"]}
+                      labelFormatter={(lbl, payload) => {
+                        const row = payload?.[0]?.payload as { ri?: number; ra?: number } | undefined;
+                        return row ? `${lbl} • Ri: ${fmtNum(row.ri ?? 0)} / Ra: ${fmtNum(row.ra ?? 0)} btg` : String(lbl);
+                      }}
+                      contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
                     />
                     <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />
-                    <Line type="monotone" dataKey="Rencana" name="Rencana (Ra)" stroke="#0077C8" strokeWidth={2.5} dot={{ r: 4, fill: "#0077C8" }} activeDot={{ r: 6 }} />
-                    <Line type="monotone" dataKey="Realisasi" name="Realisasi (Ri)" stroke="#10B981" strokeWidth={2.5} dot={{ r: 4, fill: "#10B981" }} activeDot={{ r: 6 }} />
+                    <Line
+                      type="monotone"
+                      dataKey="rupiah"
+                      name="Nilai Produksi (Rp)"
+                      stroke="#0E7490"
+                      strokeWidth={3}
+                      dot={{ r: 4.5, fill: "#0D9488", stroke: "#FFFFFF", strokeWidth: 1.5 }}
+                      activeDot={{ r: 6.5, fill: "#0E7490" }}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data produksi pada periode terpilih.</div>
+                <div className="grid h-full place-items-center text-sm text-muted">
+                  Belum ada data produksi P-2 pada minggu yang dipilih.
+                </div>
               )}
             </div>
           </CardBody>
         </Card>
 
-        {/* CARD 2: Proporsi Produksi P-2 (Pie / Donut Chart) */}
-        <Card className="flex flex-col">
-          <CardHeader className="flex-wrap">
+        {/* CHART 2: Persentase Nilai Rupiah per Jalur (Pie / Donut Chart) */}
+        <Card className="flex flex-col border-slate-200/90 bg-white/90 backdrop-blur-md lg:col-span-5">
+          <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
             <div>
-              <CardTitle className="flex items-center gap-2">
-                <Factory className="size-4 text-wika" /> Proporsi Produksi P-2 (Keseluruhan)
+              <CardTitle className="flex items-center gap-2 text-navy">
+                <PieIcon className="size-4 text-[#0E7490]" /> Persentase Nilai Rupiah per Jalur
               </CardTitle>
-              <p className="mt-0.5 text-xs text-muted">Distribusi kategori produk &amp; status persetujuan laporan P-2</p>
+              <p className="mt-0.5 text-xs text-muted">
+                Kontribusi Rupiah P-2 tiap jalur ({fmtRpCompact(data.totalJalurRp)})
+              </p>
             </div>
-            <Segmented<"KATEGORI" | "STATUS">
-              value={pieMode}
-              onChange={setPieMode}
-              options={[
-                { value: "KATEGORI", label: "Kategori Produk" },
-                { value: "STATUS", label: "Status Approval" },
-              ]}
-            />
+            <Select
+              aria-label="Filter hari untuk Pie Jalur"
+              value={chart2Day}
+              onChange={(e) => setChart2Day(e.target.value)}
+              className="h-8 min-h-8 w-auto border-[#B2E2E8] bg-white px-2 text-[11px] font-semibold text-navy"
+            >
+              <option value="ALL">Semua Hari ({effectiveWeek === "ALL" ? "All" : `MG ${effectiveWeek}`})</option>
+              {data.availableDays.map((iso) => (
+                <option key={iso} value={iso}>
+                  {fmtDate(iso)}
+                </option>
+              ))}
+            </Select>
           </CardHeader>
-          <CardBody className="flex-1">
-            <div className="h-72 w-full" role="img" aria-label="Diagram donat proporsi produksi P-2 keseluruhan">
-              {pieData.length > 0 ? (
+          <CardBody className="flex flex-1 flex-col justify-between gap-2">
+            <div className="h-52 w-full" role="img" aria-label="Diagram lingkaran persentase nilai Rupiah per jalur">
+              {data.jalurPie.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <PieChart>
                     <Pie
-                      data={pieData}
+                      data={data.jalurPie}
                       dataKey="value"
                       nameKey="name"
                       cx="50%"
-                      cy="46%"
-                      innerRadius={58}
-                      outerRadius={94}
+                      cy="50%"
+                      innerRadius={48}
+                      outerRadius={82}
                       paddingAngle={2}
                     >
-                      {pieData.map((entry) => (
+                      {data.jalurPie.map((entry) => (
                         <Cell key={entry.name} fill={entry.color} />
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(v) => `${fmtNum(Number(v))} ${pieMode === "KATEGORI" ? "btg" : "log"}`}
-                      contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }}
+                      formatter={(val, _name, item) => {
+                        const p = item?.payload as { pct?: number; ri?: number } | undefined;
+                        return [`${fmtRp(Number(val))} (${fmtPct(p?.pct ?? 0)}) · ${fmtNum(p?.ri ?? 0)} btg`, String(item?.name ?? "")];
+                      }}
+                      contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
                     />
-                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data produksi pada periode ini.</div>
+                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data jalur pada filter ini.</div>
               )}
             </div>
+            {data.jalurPie.length > 0 ? (
+              <div className="grid grid-cols-2 gap-1.5 border-t border-slate-100 pt-2">
+                {data.jalurPie.slice(0, 6).map((j) => (
+                  <div key={j.name} className="flex items-center justify-between gap-1.5 rounded-md bg-slate-50 px-2 py-1 text-[11px]">
+                    <span className="flex items-center gap-1.5 truncate font-semibold text-navy">
+                      <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: j.color }} />
+                      <span className="truncate">{j.name}</span>
+                    </span>
+                    <span className="num shrink-0 font-bold text-[#0E7490]">{fmtPct(j.pct)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </CardBody>
+        </Card>
+      </div>
+
+      {/* ROW 2: Chart 3 (Grouped Bar Ra vs Ri per Jalur) + Chart 4 (Grouped Bar Stok Material vs Titik Minimal) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* CHART 3: Rencana (Ra) vs Realisasi (Ri) per Jalur (Grouped Bar Chart) */}
+        <Card className="flex flex-col border-slate-200/90 bg-white/90 backdrop-blur-md">
+          <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-navy">
+                <BarChart3 className="size-4 text-[#0E7490]" /> Rencana (Ra) vs Realisasi (Ri) per Jalur
+              </CardTitle>
+              <p className="mt-0.5 text-xs text-muted">
+                Perbandingan target dan realisasi produksi P-2 tiap jalur ({effectiveWeek === "ALL" ? "Semua Minggu" : `MG ${effectiveWeek}`})
+              </p>
+            </div>
+            <Badge tone="green" className="num">Capaian: {fmtPct(data.pctProd)}</Badge>
+          </CardHeader>
+          <CardBody className="flex flex-1 flex-col gap-3">
+            <div className="h-64 w-full" role="img" aria-label="Diagram batang rencana versus realisasi per jalur produksi">
+              {data.jalurBar.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart data={data.jalurBar} margin={{ top: 10, right: 12, left: -12, bottom: 0 }} barGap={4}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis dataKey="jalur" tickLine={false} axisLine={{ stroke: "#CBD5E1" }} tick={{ fontSize: 11, fill: "#475569" }} />
+                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(v) => fmtNum(v)} />
+                    <Tooltip
+                      formatter={(val, name) => [`${fmtNum(Number(val))} btg`, String(name)]}
+                      labelFormatter={(lbl, payload) => {
+                        const row = payload?.[0]?.payload as { pct?: number } | undefined;
+                        return row ? `${lbl} • Capaian ${fmtPct(row.pct ?? 0)}` : String(lbl);
+                      }}
+                      contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
+                    />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                    <Bar dataKey="Rencana" name="Rencana (Ra)" fill="#94A3B8" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="Realisasi" name="Realisasi (Ri)" fill="#0D9488" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data jalur pada minggu ini.</div>
+              )}
+            </div>
+            {data.jalurBar.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5 border-t border-slate-100 pt-2">
+                {data.jalurBar.map((j) => (
+                  <span
+                    key={j.jalur}
+                    className="num inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px]"
+                  >
+                    <strong className="text-navy">{j.jalur}:</strong>
+                    <span className="text-muted">{fmtNum(j.Realisasi)}/{fmtNum(j.Rencana)}</span>
+                    <span className={j.pct >= 100 ? "font-bold text-[#0D9488]" : "font-bold text-amber-600"}>
+                      ({fmtPct(j.pct)})
+                    </span>
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </CardBody>
         </Card>
 
-        {/* CARD 3: Ketersediaan Stok Material (Bar Chart) */}
-        <Card className="flex flex-col">
-          <CardHeader className="flex-wrap">
+        {/* CHART 4: Ketersediaan Stok Material — Stok Sekarang vs Titik Minimal (Grouped Bar Chart Kumulatif) */}
+        <Card className="flex flex-col border-slate-200/90 bg-white/90 backdrop-blur-md">
+          <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
             <div>
-              <CardTitle className="flex items-center gap-2">
-                <Boxes className="size-4 text-wika" /> Ketersediaan Stok Material (MATGIS)
+              <CardTitle className="flex items-center gap-2 text-navy">
+                <Boxes className="size-4 text-[#0E7490]" /> Ketersediaan Stok Material vs Titik Minimal
               </CardTitle>
               <p className="mt-0.5 text-xs text-muted">
-                <span className="num font-semibold text-navy">{fmtNum(data.allMaterials.length)}</span> material terdaftar ·{" "}
-                <span className={data.kritisMatCount > 0 ? "font-bold text-alert" : "font-semibold text-ok"}>
-                  {fmtNum(data.kritisMatCount)} kritis (&lt; 5 hari / habis)
-                </span>
+                Kumulatif MATGIS (satuan Ton untuk Kg; titik minimal default 50 Ton)
               </p>
             </div>
-            <Segmented<MatGroup>
-              value={matGroup}
-              onChange={setMatGroup}
-              options={[
-                { value: "TOP", label: "Top" },
-                { value: "BESI", label: "Besi/Wire" },
-                { value: "SEMEN", label: "Semen/Agregat" },
-                { value: "PLAT", label: "Plat/Lain" },
-              ]}
-            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              {data.belowMinCount > 0 ? (
+                <Badge tone="red" className="num">
+                  <AlertTriangle className="size-3" /> {data.belowMinCount} Di Bawah Minimal
+                </Badge>
+              ) : (
+                <Badge tone="green">Semua Aman</Badge>
+              )}
+              <Segmented<MatGroup>
+                value={matGroup}
+                onChange={setMatGroup}
+                options={[
+                  { value: "TOP", label: "Top" },
+                  { value: "BESI", label: "Besi" },
+                  { value: "SEMEN", label: "Agregat" },
+                  { value: "PLAT", label: "Lainnya" },
+                ]}
+              />
+            </div>
           </CardHeader>
           <CardBody className="flex-1">
-            <div className="h-72 w-full" role="img" aria-label="Diagram batang ketersediaan stok material MATGIS">
+            <div className="h-72 w-full" role="img" aria-label="Diagram batang stok material saat ini versus titik minimal">
               {matBarData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart data={matBarData} layout="vertical" margin={{ top: 4, right: 16, left: 6, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
-                    <XAxis type="number" tickLine={false} axisLine={{ stroke: "#E2E8F0" }} tick={{ fontSize: 10, fill: "#64748b" }} tickFormatter={(v) => fmtNum(v)} />
-                    <YAxis type="category" dataKey="shortName" width={125} tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "#0F172A" }} />
-                    <Tooltip
-                      formatter={(v, _n, item) => {
-                        const p = item?.payload as (typeof matBarData)[number] | undefined;
-                        return [`${fmtNum(Number(v))} ${p?.satuan ?? ""}${p?.isKritis ? " (KRITIS)" : ""}`, p?.fullName ?? "Saldo Akhir"];
-                      }}
-                      contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 11 }}
+                  <BarChart data={matBarData} margin={{ top: 10, right: 12, left: -6, bottom: 26 }} barGap={3}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                    <XAxis
+                      dataKey="shortName"
+                      interval={0}
+                      angle={-22}
+                      textAnchor="end"
+                      height={50}
+                      tickLine={false}
+                      axisLine={{ stroke: "#CBD5E1" }}
+                      tick={{ fontSize: 10, fill: "#475569" }}
                     />
-                    <Bar dataKey="saldo" name="Saldo Akhir" radius={[0, 4, 4, 0]} maxBarSize={20}>
+                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(v) => `${fmtNum(v)}`} />
+                    <Tooltip
+                      formatter={(val, name, item) => {
+                        const row = item?.payload as { displayUnit?: string; isBelowMin?: boolean } | undefined;
+                        const statusNote = name === "Stok Saat Ini" && row?.isBelowMin ? " — DI BAWAH MINIMAL" : "";
+                        return [`${fmtDec(Number(val))} ${row?.displayUnit ?? "Ton"}${statusNote}`, String(name)];
+                      }}
+                      labelFormatter={(_lbl, payload) => {
+                        const row = payload?.[0]?.payload as { fullName?: string } | undefined;
+                        return row?.fullName ?? "";
+                      }}
+                      contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
+                    />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                    <Bar dataKey="StokMinimal" name="Stok Minimal" fill="#94A3B8" radius={[4, 4, 0, 0]} maxBarSize={20} />
+                    <Bar dataKey="StokSekarang" name="Stok Saat Ini" fill="#0D9488" radius={[4, 4, 0, 0]} maxBarSize={20}>
                       {matBarData.map((entry) => (
-                        <Cell key={entry.id} fill={entry.isKritis ? "#D9232E" : "#0077C8"} />
+                        <Cell key={entry.id} fill={entry.isBelowMin ? "#EF4444" : "#0D9488"} />
                       ))}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data material pada grup ini.</div>
+                <div className="grid h-full place-items-center text-sm text-muted">Tidak ada item material pada kategori ini.</div>
               )}
             </div>
           </CardBody>
         </Card>
-
-        {/* CARD 4: Stock Aktif & Titipan Produk + Nilai Total Rupiah Keseluruhan Pabrik */}
-        <Card className="flex flex-col">
-          <CardHeader className="flex-wrap">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Coins className="size-4 text-ok" /> Stock Produk Jadi &amp; Nilai Total Pabrik
-              </CardTitle>
-              <p className="mt-0.5 text-xs text-muted">Perbandingan Stock Aktif vs Stock Titipan (BAT) &amp; valuasi aset keseluruhan</p>
-            </div>
-            <Badge tone="green" className="num"><Layers className="size-3" /> {fmtNum(data.totalStockAktif + data.totalStockTitipan)} btg</Badge>
-          </CardHeader>
-          <CardBody className="flex flex-1 flex-col justify-between gap-3">
-            {/* Prominent Total Plant Rupiah Valuation Banner */}
-            <div className="rounded-xl border border-navy/15 bg-gradient-to-r from-navy to-wika-dark p-3.5 text-white">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-sky-200">
-                Nilai Total Rupiah Keseluruhan Pabrik (Plant 2F)
-              </div>
-              <div className="num mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
-                {fmtRp(data.totalPlantValueRp)}
-              </div>
-              <div className="num mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-sky-100/90">
-                <span>Produk Jadi: <b>{fmtRp(data.totalProdukValueRp)}</b></span>
-                <span>•</span>
-                <span>Material MATGIS: <b>{fmtRp(data.totalMatValueRp)}</b></span>
-              </div>
-            </div>
-
-            {/* Donut Chart Stock Aktif vs Stock Titipan */}
-            <div className="grid items-center gap-2 sm:grid-cols-12">
-              <div className="h-48 w-full sm:col-span-7" role="img" aria-label="Diagram donat stock aktif versus stock titipan">
-                {data.stockPie.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                    <PieChart>
-                      <Pie
-                        data={data.stockPie}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={44}
-                        outerRadius={72}
-                        paddingAngle={3}
-                      >
-                        {data.stockPie.map((entry) => (
-                          <Cell key={entry.name} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        formatter={(v) => `${fmtNum(Number(v))} btg`}
-                        contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="grid h-full place-items-center text-xs text-muted">Tidak ada stok tercatat.</div>
-                )}
-              </div>
-              <div className="space-y-2.5 sm:col-span-5">
-                <div className="rounded-lg border border-wika/25 bg-wika-soft/50 p-2.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-wika-dark">
-                    <span className="size-2.5 rounded-full bg-wika" /> Stock Aktif (Yard)
-                  </div>
-                  <div className="num mt-1 text-lg font-extrabold text-navy">{fmtNum(data.totalStockAktif)} <span className="text-[11px] font-normal text-muted">btg</span></div>
-                </div>
-                <div className="rounded-lg border border-amber-300/60 bg-amber-50/70 p-2.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-800">
-                    <Package className="size-3.5 text-amber-600" /> Stock Titipan (BAT)
-                  </div>
-                  <div className="num mt-1 text-lg font-extrabold text-navy">{fmtNum(data.totalStockTitipan)} <span className="text-[11px] font-normal text-muted">btg</span></div>
-                </div>
-              </div>
-            </div>
-          </CardBody>
-        </Card>
       </div>
+
+      {/* ROW 3: Chart 5 (Full-Width Stock Aktif & Titipan Produk + Nilai Total Rupiah Keseluruhan Pabrik ala Dashboard SMS) */}
+      <Card className="border-slate-200/90 bg-white/90 backdrop-blur-md">
+        <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-navy">
+              <Package className="size-4 text-[#0E7490]" /> Stock Aktif &amp; Titipan Produk + Nilai Total Rupiah Keseluruhan Pabrik
+            </CardTitle>
+            <p className="mt-0.5 text-xs text-muted">
+              Rekapitulasi Stockyard (KORAN) &amp; valuasi aset keseluruhan PPB Pasuruan (Plant 2F)
+            </p>
+          </div>
+          <Badge tone="navy" className="num">
+            <Factory className="size-3" /> Total Yard: {fmtNum(data.totalStockAktif + data.totalStockTitipan)} btg
+          </Badge>
+        </CardHeader>
+        <CardBody>
+          <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
+            {/* Left: Prominent Total Plant Valuation Banner & Breakdown */}
+            <div className="space-y-3 lg:col-span-7">
+              <div className="rounded-xl border border-[#B2E2E8] bg-gradient-to-br from-[#E6F4F5] via-[#F2FAFB] to-white p-5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0E7490]">
+                  <Coins className="size-4" /> Nilai Total Rupiah Keseluruhan Pabrik
+                </div>
+                <div className="num mt-1.5 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
+                  {fmtRp(data.totalPlantValueRp)}
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Akumulasi nilai Stock Aktif Yard + Stock Titipan (BAT) + Persediaan Material Strategis (MATGIS).
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="rounded-lg border border-slate-200 bg-slate-50/90 p-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                    <span className="size-2.5 rounded-full bg-[#0E7490]" /> Stock Aktif (Yard)
+                  </div>
+                  <div className="num mt-1 text-base font-extrabold text-navy">{fmtNum(data.totalStockAktif)} btg</div>
+                  <div className="num text-[11px] font-semibold text-[#0E7490]">{fmtRpCompact(data.totalAktifValueRp)}</div>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50/90 p-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                    <span className="size-2.5 rounded-full bg-amber-500" /> Stock Titipan (BAT)
+                  </div>
+                  <div className="num mt-1 text-base font-extrabold text-navy">{fmtNum(data.totalStockTitipan)} btg</div>
+                  <div className="num text-[11px] font-semibold text-amber-700">{fmtRpCompact(data.totalTitipanValueRp)}</div>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50/90 p-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                    <span className="size-2.5 rounded-full bg-[#0D9488]" /> Aset Material MATGIS
+                  </div>
+                  <div className="num mt-1 text-base font-extrabold text-navy">{fmtNum(data.allMaterials.length)} item</div>
+                  <div className="num text-[11px] font-semibold text-[#0D9488]">{fmtRpCompact(data.totalMatValueRp)}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Donut Chart Stock Aktif vs Stock Titipan */}
+            <div className="h-64 w-full lg:col-span-5" role="img" aria-label="Diagram donat perbandingan stock aktif dan stock titipan produk">
+              {data.stockPie.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <PieChart>
+                    <Pie
+                      data={data.stockPie}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="46%"
+                      innerRadius={56}
+                      outerRadius={90}
+                      paddingAngle={3}
+                    >
+                      {data.stockPie.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(val, _name, item) => {
+                        const row = item?.payload as { rupiah?: number } | undefined;
+                        return [`${fmtNum(Number(val))} btg (${fmtRp(row?.rupiah ?? 0)})`, String(item?.name ?? "")];
+                      }}
+                      contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
+                    />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data stok produk jadi.</div>
+              )}
+            </div>
+          </div>
+        </CardBody>
+      </Card>
     </div>
   );
 }

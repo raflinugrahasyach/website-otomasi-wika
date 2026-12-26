@@ -121,6 +121,7 @@ export function PenerimaanView({
   const [fNama, setFNama] = React.useState("");
   const [fSatuan, setFSatuan] = React.useState(meta.defaultSatuan);
   const [fStokAwal, setFStokAwal] = React.useState("0");
+  const [fStokMin, setFStokMin] = React.useState(kategori === "MATERIAL" ? "50000" : "0");
   const [fHarga, setFHarga] = React.useState("");
   const [savingItem, setSavingItem] = React.useState(false);
 
@@ -259,12 +260,18 @@ export function PenerimaanView({
     }
   }
 
+  function defaultStokMinFor(satuan: string): string {
+    if (kategori !== "MATERIAL") return "0";
+    return satuan.trim().toUpperCase() === "KG" ? "50000" : "50";
+  }
+
   function openCreateItem() {
     setEditingItem(null);
     setFKode("");
     setFNama("");
     setFSatuan(meta.defaultSatuan);
     setFStokAwal("0");
+    setFStokMin(defaultStokMinFor(meta.defaultSatuan));
     setFHarga("");
     setOpenItemModal(true);
   }
@@ -275,6 +282,11 @@ export function PenerimaanView({
     setFNama(item.nama_item);
     setFSatuan(item.satuan);
     setFStokAwal(String(item.stok_awal));
+    setFStokMin(
+      item.stok_minimal !== undefined && item.stok_minimal !== null
+        ? String(item.stok_minimal)
+        : defaultStokMinFor(item.satuan),
+    );
     setFHarga(item.harga_satuan !== null ? String(item.harga_satuan) : "");
     setOpenItemModal(true);
   }
@@ -285,6 +297,7 @@ export function PenerimaanView({
       toast("Nama item wajib diisi.", "err");
       return;
     }
+    const stokMinVal = fStokMin !== "" ? Math.max(0, Number(fStokMin) || 0) : null;
     setSavingItem(true);
     let ok = false;
     if (editingItem) {
@@ -297,6 +310,7 @@ export function PenerimaanView({
             nama_item: fNama.trim(),
             satuan: fSatuan.trim() || meta.defaultSatuan,
             stok_awal: Math.max(0, Number(fStokAwal) || 0),
+            stok_minimal: stokMinVal,
             harga_satuan: fHarga !== "" ? Number(fHarga) : null,
           },
         },
@@ -312,6 +326,7 @@ export function PenerimaanView({
             nama_item: fNama.trim(),
             satuan: fSatuan.trim() || meta.defaultSatuan,
             stok_awal: Math.max(0, Number(fStokAwal) || 0),
+            stok_minimal: stokMinVal,
             harga_satuan: fHarga !== "" ? Number(fHarga) : null,
           },
         },
@@ -623,6 +638,9 @@ export function PenerimaanView({
                     <th className="border-r border-white/15 px-3 py-2.5 text-right text-[11px] font-bold uppercase">Pendatangan</th>
                     <th className="border-r border-white/15 px-3 py-2.5 text-right text-[11px] font-bold uppercase">Pemakaian (Per Hari)</th>
                     <th className="border-r border-white/15 bg-wika px-3 py-2.5 text-right text-[11px] font-bold uppercase">Volume / Stok Saat Ini (Saldo Akhir)</th>
+                    {kategori === "MATERIAL" ? (
+                      <th className="border-r border-white/15 px-3 py-2.5 text-right text-[11px] font-bold uppercase">Stok Minimal</th>
+                    ) : null}
                     <th className="border-r border-white/15 px-3 py-2.5 text-right text-[11px] font-bold uppercase">Umur Stok (Hari)</th>
                     <th className="border-r border-white/15 px-2.5 py-2.5 text-center text-[11px] font-bold uppercase">Status</th>
                     <th className="w-20 px-2.5 py-2.5 text-center text-[11px] font-bold uppercase">Aksi</th>
@@ -630,7 +648,13 @@ export function PenerimaanView({
                 </thead>
                 <tbody>
                   {filteredRows.map((r) => {
-                    const isCritical = r.status === "KRITIS" || r.status === "HABIS";
+                    const minVal = kategori === "MATERIAL"
+                      ? (r.item.stok_minimal !== undefined && r.item.stok_minimal !== null
+                          ? r.item.stok_minimal
+                          : r.item.satuan.trim().toUpperCase() === "KG" ? 50000 : 50)
+                      : 0;
+                    const belowMin = kategori === "MATERIAL" && minVal > 0 && r.saldoAkhir < minVal;
+                    const isCritical = r.status === "KRITIS" || r.status === "HABIS" || belowMin;
                     return (
                       <tr
                         key={r.item.id}
@@ -652,12 +676,22 @@ export function PenerimaanView({
                         <td className={cn("num border-r border-line/70 bg-wika-soft/30 px-3 py-2 text-right font-extrabold", isCritical ? "text-alert" : "text-navy")}>
                           {fmtQty(r.saldoAkhir)}
                         </td>
+                        {kategori === "MATERIAL" ? (
+                          <td className="num border-r border-line/70 px-3 py-2 text-right text-muted">
+                            {fmtQty(minVal)}
+                            {r.item.satuan.trim().toUpperCase() === "KG" ? (
+                              <span className="ml-1 text-[10px] text-slate-400">({fmtQty(minVal / 1000)} T)</span>
+                            ) : null}
+                          </td>
+                        ) : null}
                         <td className={cn("num border-r border-line/70 px-3 py-2 text-right font-bold", r.umurHari !== null && r.umurHari < 5 ? "text-alert" : "text-ink")}>
                           {r.umurHari !== null ? `${fmtDec(r.umurHari)} hr` : "–"}
                         </td>
                         <td className="border-r border-line/70 px-2.5 py-2 text-center">
                           {r.status === "HABIS" ? (
                             <Badge tone="red">HABIS</Badge>
+                          ) : belowMin ? (
+                            <Badge tone="red">DI BAWAH MIN</Badge>
                           ) : r.status === "KRITIS" ? (
                             <Badge tone="red">KRITIS</Badge>
                           ) : (
@@ -775,7 +809,16 @@ export function PenerimaanView({
               <Input value={fKode} onChange={(e) => setFKode(e.target.value)} placeholder="121003" className="num" />
             </Field>
             <Field label="Satuan *">
-              <Select value={fSatuan} onChange={(e) => setFSatuan(e.target.value)}>
+              <Select
+                value={fSatuan}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setFSatuan(next);
+                  if (!editingItem && kategori === "MATERIAL") {
+                    setFStokMin(defaultStokMinFor(next));
+                  }
+                }}
+              >
                 {(SATUAN_OPTS.includes(fSatuan) ? SATUAN_OPTS : [fSatuan, ...SATUAN_OPTS]).map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -785,11 +828,17 @@ export function PenerimaanView({
           <Field label={`${meta.itemCol} *`}>
             <Input value={fNama} onChange={(e) => setFNama(e.target.value)} placeholder="Mis. Pc Wire 7 mm / Solar Industri HSD" required />
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Volume / Stok Awal">
               <Input type="number" step="any" min={0} value={fStokAwal} onChange={(e) => setFStokAwal(e.target.value)} className="num text-right" required />
             </Field>
-            <Field label="Harga Satuan (Rp, opsional)">
+            <Field
+              label={`Stok Minimal (${fSatuan})`}
+              hint={kategori === "MATERIAL" && fSatuan.toUpperCase() === "KG" ? "Default 50.000 Kg (50 Ton)" : undefined}
+            >
+              <Input type="number" step="any" min={0} value={fStokMin} onChange={(e) => setFStokMin(e.target.value)} className="num text-right" placeholder="50000" />
+            </Field>
+            <Field label="Harga Satuan (Rp)">
               <Input type="number" step="any" min={0} value={fHarga} onChange={(e) => setFHarga(e.target.value)} className="num text-right" placeholder="0" />
             </Field>
           </div>

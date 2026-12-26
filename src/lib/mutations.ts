@@ -92,6 +92,7 @@ export function applyMutation(state: State, m: Mutation, seed?: () => Dataset): 
               qty_spprb: Math.max(0, Math.round(row.qty_spprb || 0)),
               prod_sd_minggu_lalu: row.prod_sd_minggu_lalu !== undefined ? Math.max(0, Math.round(row.prod_sd_minggu_lalu)) : orig.prod_sd_minggu_lalu,
               dist_sd_minggu_lalu: row.dist_sd_minggu_lalu !== undefined ? Math.max(0, Math.round(row.dist_sd_minggu_lalu)) : orig.dist_sd_minggu_lalu,
+              harga_satuan: row.harga_satuan !== undefined ? row.harga_satuan : orig.harga_satuan,
             };
             nextOrderItems.push(upd);
             keptIds.add(upd.id);
@@ -105,7 +106,7 @@ export function applyMutation(state: State, m: Mutation, seed?: () => Dataset): 
               prod_sd_minggu_lalu: Math.max(0, Math.round(row.prod_sd_minggu_lalu ?? 0)),
               dist_sd_minggu_lalu: Math.max(0, Math.round(row.dist_sd_minggu_lalu ?? 0)),
               volume_m3_per_unit: null,
-              harga_satuan: null,
+              harga_satuan: row.harga_satuan ?? null,
               created_at: t,
             };
             nextOrderItems.push(created);
@@ -367,12 +368,18 @@ export function applyMutation(state: State, m: Mutation, seed?: () => Dataset): 
 
     case "createInventoryItem": {
       const t = nowIso();
+      const defaultMin = m.item.kategori === "MATERIAL"
+        ? (m.item.satuan.toUpperCase() === "KG" ? 50000 : 50)
+        : 0;
       const item: InventoryItem = {
         id: uid(),
         created_at: t,
         updated_at: t,
         ...m.item,
         stok_awal: Math.max(0, Number(m.item.stok_awal) || 0),
+        stok_minimal: m.item.stok_minimal !== undefined && m.item.stok_minimal !== null
+          ? Math.max(0, Number(m.item.stok_minimal) || 0)
+          : defaultMin,
       };
       changes.push({ table: "inventory_items", type: "upsert", rows: [item as never] });
       return {
@@ -393,6 +400,9 @@ export function applyMutation(state: State, m: Mutation, seed?: () => Dataset): 
         ...existing,
         ...m.patch,
         stok_awal: m.patch.stok_awal !== undefined ? Math.max(0, Number(m.patch.stok_awal) || 0) : existing.stok_awal,
+        stok_minimal: m.patch.stok_minimal !== undefined
+          ? (m.patch.stok_minimal === null ? null : Math.max(0, Number(m.patch.stok_minimal) || 0))
+          : existing.stok_minimal,
         updated_at: nowIso(),
       };
       changes.push({ table: "inventory_items", type: "upsert", rows: [updated as never] });

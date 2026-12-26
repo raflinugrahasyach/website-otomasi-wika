@@ -17,6 +17,7 @@ export interface Order {
   kategori_sheet: KategoriSheet;
   tanggal_penerimaan_spprb: string | null;
   jalur_default: string | null;
+  harga_satuan?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -93,6 +94,7 @@ export interface InventoryItem {
   nama_item: string;
   satuan: string;
   stok_awal: number;
+  stok_minimal?: number | null;
   harga_satuan: number | null;
   created_at?: string;
   updated_at: string;
@@ -181,7 +183,7 @@ export type Mutation =
       op: "updateOrder";
       id: string;
       order: Partial<Omit<Order, "id" | "created_at" | "updated_at">>;
-      items?: { id?: string; kode_sumber_daya: string; type_produk: string; qty_spprb: number; prod_sd_minggu_lalu?: number; dist_sd_minggu_lalu?: number }[];
+      items?: { id?: string; kode_sumber_daya: string; type_produk: string; qty_spprb: number; harga_satuan?: number | null; prod_sd_minggu_lalu?: number; dist_sd_minggu_lalu?: number }[];
     }
   | { op: "deleteOrder"; id: string }
   | { op: "addProductionLogs"; logs: Omit<ProductionLog, "id" | "created_at" | "selisih">[] }

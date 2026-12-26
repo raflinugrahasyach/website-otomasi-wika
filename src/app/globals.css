@@ -4,25 +4,25 @@
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #f8fafc;
+  --color-canvas: #f3f5f7;
   --color-surface: #ffffff;
   --color-line: #e2e8f0;
-  --color-hover: #f1f5f9;
+  --color-hover: #eef6f7;
 
-  --color-wika: #0077c8;
-  --color-wika-dark: #005f9f;
-  --color-wika-soft: #e6f2fb;
-  --color-navy: #0b1f3a;
-  --color-navy-2: #14305a;
+  --color-wika: #0e7490;
+  --color-wika-dark: #0f766e;
+  --color-wika-soft: #e6f4f5;
+  --color-navy: #0f172a;
+  --color-navy-2: #1e293b;
   --color-ink: #0f172a;
   --color-muted: #64748b;
 
-  --color-alert: #d9232e;
-  --color-alert-soft: #fdecee;
-  --color-ok: #059669;
-  --color-ok-soft: #e6f6f0;
+  --color-alert: #ef4444;
+  --color-alert-soft: #fef2f2;
+  --color-ok: #0d9488;
+  --color-ok-soft: #e6f4f5;
   --color-warn: #d97706;
-  --color-warn-soft: #fdf3e3;
+  --color-warn-soft: #fffbeb;
 }
 
 :root {

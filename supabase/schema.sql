@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   kategori_sheet           TEXT NOT NULL CHECK (kategori_sheet IN ('TL', 'TP_BULAT', 'TP_KOTAK', 'PRACETAK')),
   tanggal_penerimaan_spprb DATE,
   jalur_default            TEXT,
+  harga_satuan             NUMERIC(16, 2) DEFAULT 0,
   created_at               TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at               TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

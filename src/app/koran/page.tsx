@@ -20,16 +20,18 @@ interface ItemDraft {
   kode_sumber_daya: string;
   type_produk: string;
   qty_spprb: string;
+  harga_satuan: string;
   prod_sd_minggu_lalu: string;
   dist_sd_minggu_lalu: string;
 }
 
 let itemSeq = 1;
 const emptyItem = (key?: string): ItemDraft => ({
-  key: key ?? `item-${Date.now()}-${++itemSeq}`,
+  key: key ?? `item-k-${++itemSeq}`,
   kode_sumber_daya: "",
   type_produk: "",
   qty_spprb: "",
+  harga_satuan: "",
   prod_sd_minggu_lalu: "0",
   dist_sd_minggu_lalu: "0",
 });
@@ -151,6 +153,11 @@ export default function KoranPage() {
               kode_sumber_daya: i.kode_sumber_daya,
               type_produk: i.type_produk,
               qty_spprb: String(i.qty_spprb),
+              harga_satuan: i.harga_satuan !== null && i.harga_satuan !== undefined && i.harga_satuan > 0
+                ? String(i.harga_satuan)
+                : ord.harga_satuan && ord.harga_satuan > 0
+                  ? String(ord.harga_satuan)
+                  : "",
               prod_sd_minggu_lalu: String(i.prod_sd_minggu_lalu),
               dist_sd_minggu_lalu: String(i.dist_sd_minggu_lalu),
             }))
@@ -190,6 +197,10 @@ export default function KoranPage() {
       toast("Lengkapi No. NPP, Pelanggan, dan minimal 1 Type Produk.", "err");
       return;
     }
+    const totalQtyValid = validItems.reduce((s, i) => s + Math.round(Number(i.qty_spprb) || 0), 0);
+    const totalNilaiValid = validItems.reduce((s, i) => s + Math.round(Number(i.qty_spprb) || 0) * Math.max(0, Number(i.harga_satuan) || 0), 0);
+    const avgHarga = totalQtyValid > 0 && totalNilaiValid > 0 ? Math.round(totalNilaiValid / totalQtyValid) : 0;
+
     setSavingOrder(true);
     let ok = false;
     if (editingOrder) {
@@ -207,12 +218,14 @@ export default function KoranPage() {
             kategori_sheet: kategori,
             tanggal_penerimaan_spprb: tanggalTerima || null,
             jalur_default: jalurDefault.trim() || null,
+            harga_satuan: avgHarga > 0 ? avgHarga : null,
           },
           items: validItems.map((i) => ({
             id: i.id,
             kode_sumber_daya: i.kode_sumber_daya.trim() || "-",
             type_produk: i.type_produk.trim(),
             qty_spprb: Math.round(Number(i.qty_spprb) || 0),
+            harga_satuan: i.harga_satuan !== "" && Number(i.harga_satuan) > 0 ? Math.max(0, Number(i.harga_satuan)) : null,
             prod_sd_minggu_lalu: Math.round(Number(i.prod_sd_minggu_lalu) || 0),
             dist_sd_minggu_lalu: Math.round(Number(i.dist_sd_minggu_lalu) || 0),
           })),
@@ -233,6 +246,7 @@ export default function KoranPage() {
             kategori_sheet: kategori,
             tanggal_penerimaan_spprb: tanggalTerima || null,
             jalur_default: jalurDefault.trim() || null,
+            harga_satuan: avgHarga > 0 ? avgHarga : null,
           },
           items: validItems.map((i) => ({
             kode_sumber_daya: i.kode_sumber_daya.trim() || "-",
@@ -241,7 +255,7 @@ export default function KoranPage() {
             prod_sd_minggu_lalu: Math.round(Number(i.prod_sd_minggu_lalu) || 0),
             dist_sd_minggu_lalu: Math.round(Number(i.dist_sd_minggu_lalu) || 0),
             volume_m3_per_unit: null,
-            harga_satuan: null,
+            harga_satuan: i.harga_satuan !== "" && Number(i.harga_satuan) > 0 ? Math.max(0, Number(i.harga_satuan)) : null,
           })),
         },
         `Pesanan SPPrB ${noSpprb.trim()} ditambahkan ke kategori ${KATEGORI_LABEL[kategori]}.`,
@@ -563,32 +577,44 @@ export default function KoranPage() {
               <span className="text-xs font-bold uppercase tracking-wide text-navy">Daftar Item Produk (SPPrB)</span>
               <Button type="button" variant="soft" size="sm" onClick={() => setItems((p) => [...p, emptyItem()])}><Plus className="size-3.5" /> Tambah Item</Button>
             </div>
-            {items.map((it, idx) => (
-              <div key={it.key} className="grid grid-cols-12 items-end gap-2 rounded-md border border-line bg-slate-50/70 p-2.5">
-                <Field label={`Kode SD #${idx + 1}`} className="col-span-4 sm:col-span-2">
-                  <Input value={it.kode_sumber_daya} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, kode_sumber_daya: e.target.value } : x)))} placeholder="BAA112PF15" className="num min-h-9" />
-                </Field>
-                <Field label="Type Produk *" className="col-span-8 sm:col-span-4">
-                  <Input value={it.type_produk} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, type_produk: e.target.value } : x)))} placeholder="W.500.A.1000.L-18" className="num min-h-9" required />
-                </Field>
-                <Field label="Qty SPPrB" className="col-span-4 sm:col-span-2">
-                  <NumInput value={it.qty_spprb} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, qty_spprb: e.target.value } : x)))} placeholder="100" className="min-h-9" required />
-                </Field>
-                <Field label="Prod LL" className="col-span-3 sm:col-span-1">
-                  <NumInput value={it.prod_sd_minggu_lalu} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, prod_sd_minggu_lalu: e.target.value } : x)))} className="min-h-9 px-1.5" />
-                </Field>
-                <Field label="Dist LL" className="col-span-3 sm:col-span-2">
-                  <NumInput value={it.dist_sd_minggu_lalu} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, dist_sd_minggu_lalu: e.target.value } : x)))} className="min-h-9 px-1.5" />
-                </Field>
-                <div className="col-span-2 flex justify-end sm:col-span-1">
-                  {items.length > 1 ? (
-                    <button type="button" onClick={() => setItems((p) => p.filter((x) => x.key !== it.key))} className="rounded p-2 text-muted hover:bg-alert-soft hover:text-alert" aria-label="Hapus item">
-                      <Trash2 className="size-4" />
-                    </button>
-                  ) : null}
+            {items.map((it, idx) => {
+              const sub = (Number(it.qty_spprb) || 0) * (Number(it.harga_satuan) || 0);
+              return (
+                <div key={it.key} className="grid grid-cols-12 items-end gap-2 rounded-md border border-line bg-slate-50/70 p-2.5">
+                  <Field label={`Kode SD #${idx + 1}`} className="col-span-4 sm:col-span-2">
+                    <Input value={it.kode_sumber_daya} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, kode_sumber_daya: e.target.value } : x)))} placeholder="BAA112PF15" className="num min-h-9" />
+                  </Field>
+                  <Field label="Type Produk *" className="col-span-8 sm:col-span-3">
+                    <Input value={it.type_produk} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, type_produk: e.target.value } : x)))} placeholder="W.500.A.1000.L-18" className="num min-h-9" required />
+                  </Field>
+                  <Field label="Qty SPPrB" className="col-span-4 sm:col-span-1">
+                    <NumInput value={it.qty_spprb} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, qty_spprb: e.target.value } : x)))} placeholder="100" className="min-h-9 px-1.5" required />
+                  </Field>
+                  <Field label="Harga (Rp/btg)" hint={sub > 0 ? fmtRp(sub) : undefined} className="col-span-8 sm:col-span-3">
+                    <NumInput value={it.harga_satuan} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, harga_satuan: e.target.value } : x)))} placeholder="2500000" className="min-h-9" />
+                  </Field>
+                  <Field label="Prod LL" className="col-span-5 sm:col-span-1">
+                    <NumInput value={it.prod_sd_minggu_lalu} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, prod_sd_minggu_lalu: e.target.value } : x)))} className="min-h-9 px-1.5" />
+                  </Field>
+                  <Field label="Dist LL" className="col-span-5 sm:col-span-1">
+                    <NumInput value={it.dist_sd_minggu_lalu} onChange={(e) => setItems((p) => p.map((x) => (x.key === it.key ? { ...x, dist_sd_minggu_lalu: e.target.value } : x)))} className="min-h-9 px-1.5" />
+                  </Field>
+                  <div className="col-span-2 flex justify-end sm:col-span-1">
+                    {items.length > 1 ? (
+                      <button type="button" onClick={() => setItems((p) => p.filter((x) => x.key !== it.key))} className="rounded p-2 text-muted hover:bg-alert-soft hover:text-alert" aria-label="Hapus item">
+                        <Trash2 className="size-4" />
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-wika/30 bg-wika-soft/70 px-3.5 py-2 text-xs">
+              <span className="font-semibold text-navy">Total Nilai SPPrB (Qty × Harga Satuan)</span>
+              <span className="num text-sm font-extrabold text-wika-dark">
+                {fmtRp(items.reduce((s, i) => s + (Number(i.qty_spprb) || 0) * (Number(i.harga_satuan) || 0), 0))}
+              </span>
+            </div>
           </div>
 
           <div className="flex justify-end gap-2 border-t border-line pt-3">

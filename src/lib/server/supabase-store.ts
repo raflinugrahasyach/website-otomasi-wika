@@ -40,7 +40,7 @@ const ALLOWED_COLUMNS: Record<string, readonly string[]> = {
   orders: [
     "id", "no_npp", "no_spprb", "pelanggan", "proyek", "wilayah_penjualan",
     "kode_klasifikasi", "kategori_sheet", "tanggal_penerimaan_spprb", "jalur_default",
-    "created_at", "updated_at",
+    "harga_satuan", "created_at", "updated_at",
   ],
   order_items: [
     "id", "order_id", "kode_sumber_daya", "type_produk", "qty_spprb",
@@ -63,7 +63,7 @@ const ALLOWED_COLUMNS: Record<string, readonly string[]> = {
   ],
   inventory_items: [
     "id", "kategori", "kode_sd", "nama_item", "satuan", "stok_awal",
-    "harga_satuan", "created_at", "updated_at",
+    "stok_minimal", "harga_satuan", "created_at", "updated_at",
   ],
   inventory_transactions: [
     "id", "item_id", "tanggal", "pendatangan", "pemakaian",
@@ -116,6 +116,7 @@ export const supabaseStore = {
       ...i,
       stok_awal: Number(i.stok_awal) || 0,
       harga_satuan: num(i.harga_satuan),
+      stok_minimal: num(i.stok_minimal),
     }));
     const invTx: InventoryTransaction[] = (invTxRaw ?? seedFallback?.inventory_transactions ?? []).map((tx) => ({
       ...tx,
@@ -126,7 +127,7 @@ export const supabaseStore = {
 
     const data: Dataset = {
       meta: { pabrik: "Plant 2F Pasuruan", kode_pabrik: "2F", minggu_ke: 44, tahun: 2026, week_start: "2026-11-19", week_end: "2026-11-25", as_of: "2026-11-24", generated_at: new Date().toISOString(), sources: ["Supabase"] },
-      orders: orders ?? [],
+      orders: (orders ?? []).map((o) => ({ ...o, harga_satuan: num(o.harga_satuan) })),
       order_items: (items ?? []).map((i) => ({ ...i, volume_m3_per_unit: num(i.volume_m3_per_unit), harga_satuan: num(i.harga_satuan) })),
       production_logs: prod ?? [],
       distribution_logs: dist ?? [],

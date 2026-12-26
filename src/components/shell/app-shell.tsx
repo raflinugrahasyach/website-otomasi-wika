@@ -216,7 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             title={sidebarCollapsed ? "Tampilkan Sidebar Menu" : "Sembunyikan Sidebar Menu"}
             aria-label={sidebarCollapsed ? "Tampilkan Sidebar Menu" : "Sembunyikan Sidebar Menu"}
             className={cn(
-              "no-print focus-ring fixed top-1/2 z-40 hidden -translate-y-1/2 items-center justify-center rounded-r-xl bg-[#0B1F3A] px-1.5 py-4 text-white shadow-md transition-all hover:bg-[#0077C8] md:flex",
+              "no-print focus-ring fixed top-1/2 z-40 hidden -translate-y-1/2 items-center justify-center rounded-r-xl bg-[#0E7490] px-1.5 py-4 text-white shadow-md transition-all hover:bg-[#0F766E] md:flex",
               sidebarCollapsed ? "left-0" : "left-60",
             )}
           >
@@ -224,9 +224,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         ) : null}
 
-        {/* sidebar (bisa di-collapse kapan saja lewat tombol panah tengah) */}
+        {/* Light Frosted Eggshell-Gray Sidebar */}
         {!phone && !sidebarCollapsed ? (
-          <aside className="no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col bg-navy px-3 py-4 md:flex">
+          <aside className="no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col border-r border-slate-200/90 bg-[#EBF5F6]/95 px-3 py-4 backdrop-blur-md md:flex">
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
               {NAV.map((it) => {
                 /* 1. Hover Dropdown: Monitoring (4 items) */
@@ -241,8 +241,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         disabled={!allowed}
                         onClick={() => allowed && setMonitoringOpen((o) => !o)}
                         className={cn(
-                          "group flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[13px] font-semibold transition-colors",
-                          active ? "bg-white/12 text-white" : allowed ? "text-slate-300 hover:bg-white/5 hover:text-white" : "cursor-not-allowed text-slate-500",
+                          "group flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-semibold transition-colors",
+                          active ? "bg-[#0E7490] text-white shadow-xs" : allowed ? "text-slate-700 hover:bg-[#CFECEF]/80 hover:text-slate-900" : "cursor-not-allowed text-slate-400",
                         )}
                         aria-expanded={monitoringOpen}
                       >
@@ -252,14 +252,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </button>
 
                       {allowed && monitoringOpen ? (
-                        <div className="mt-1 space-y-0.5 overflow-hidden rounded-lg border border-white/25 bg-white/95 p-1.5 shadow-xl backdrop-blur-md slide-up">
+                        <div className="mt-1 space-y-0.5 overflow-hidden rounded-lg border border-slate-200 bg-white/95 p-1.5 shadow-lg backdrop-blur-md slide-up">
                           <Link
                             href="/"
                             prefetch={true}
                             onClick={() => setMonitoringOpen(false)}
                             className={cn(
                               "flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
-                              pathname === "/" ? "bg-wika text-white shadow-sm" : "text-navy hover:bg-wika-soft hover:text-wika-dark",
+                              pathname === "/" ? "bg-[#0E7490] text-white shadow-xs" : "text-slate-700 hover:bg-[#E6F4F5] hover:text-[#0E7490]",
                             )}
                           >
                             <span>Monitoring Keseluruhan</span>
@@ -270,7 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             onClick={() => setMonitoringOpen(false)}
                             className={cn(
                               "flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
-                              pathname === "/monitoring" ? "bg-wika text-white shadow-sm" : "text-navy hover:bg-wika-soft hover:text-wika-dark",
+                              pathname === "/monitoring" ? "bg-[#0E7490] text-white shadow-xs" : "text-slate-700 hover:bg-[#E6F4F5] hover:text-[#0E7490]",
                             )}
                           >
                             <span>Produksi Harian (Dashboard P-2)</span>
@@ -280,7 +280,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => setMonitoringOpen(false)}
-                            className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-navy transition-colors hover:bg-ok-soft hover:text-ok"
+                            className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#E6F4F5] hover:text-[#0D9488]"
                           >
                             <span>Dashboard SMS (Stockyard)</span>
                             <ExternalLink className="size-3 shrink-0 opacity-70" />
@@ -290,7 +290,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => setMonitoringOpen(false)}
-                            className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-navy transition-colors hover:bg-wika-soft hover:text-wika-dark"
+                            className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#E6F4F5] hover:text-[#0E7490]"
                           >
                             <span>Material Strategis (Website)</span>
                             <ExternalLink className="size-3 shrink-0 opacity-70" />
@@ -313,8 +313,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         disabled={!allowed}
                         onClick={() => allowed && setPenerimaanOpen((o) => !o)}
                         className={cn(
-                          "group flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[13px] font-semibold transition-colors",
-                          active ? "bg-white/12 text-white" : allowed ? "text-slate-300 hover:bg-white/5 hover:text-white" : "cursor-not-allowed text-slate-500",
+                          "group flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-semibold transition-colors",
+                          active ? "bg-[#0E7490] text-white shadow-xs" : allowed ? "text-slate-700 hover:bg-[#CFECEF]/80 hover:text-slate-900" : "cursor-not-allowed text-slate-400",
                         )}
                         aria-expanded={penerimaanOpen}
                       >
@@ -326,7 +326,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       {allowed && (penerimaanOpen || active) ? (
                         <div className={cn(
                           "mt-1 space-y-0.5 overflow-hidden rounded-lg p-1.5",
-                          penerimaanOpen ? "border border-white/25 bg-white/90 shadow-xl backdrop-blur-md slide-up" : "pl-3",
+                          penerimaanOpen ? "border border-slate-200 bg-white/95 shadow-lg backdrop-blur-md slide-up" : "bg-white/60 pl-2.5",
                         )}>
                           {PENERIMAAN_ITEMS.map((sub) => {
                             const SubIcon = sub.icon;
@@ -339,9 +339,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                     prefetch={true}
                                     className={cn(
                                       "flex items-center gap-2 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
-                                      penerimaanOpen
-                                        ? subActive ? "bg-wika text-white" : "text-navy hover:bg-wika-soft hover:text-wika-dark"
-                                        : subActive ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
+                                      subActive ? "bg-[#CFECEF] text-[#0E7490]" : "text-slate-700 hover:bg-[#E6F4F5] hover:text-[#0E7490]",
                                     )}
                                   >
                                     <SubIcon className="size-3.5 shrink-0" />
@@ -361,9 +359,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                             onClick={() => { setPenerimaanOpen(false); setMaterialOpen(false); }}
                                             className={cn(
                                               "flex items-center gap-2 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors",
-                                              penerimaanOpen
-                                                ? msActive ? "bg-navy text-white" : "text-slate-700 hover:bg-wika-soft hover:text-wika-dark"
-                                                : msActive ? "bg-wika text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
+                                              msActive ? "bg-[#0E7490] text-white shadow-xs" : "text-slate-600 hover:bg-[#E6F4F5] hover:text-[#0E7490]",
                                             )}
                                           >
                                             <MsIcon className="size-3 shrink-0" />
@@ -384,9 +380,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 onClick={() => setPenerimaanOpen(false)}
                                 className={cn(
                                   "flex items-center gap-2 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
-                                  penerimaanOpen
-                                    ? subActive ? "bg-wika text-white shadow-sm" : "text-navy hover:bg-wika-soft hover:text-wika-dark"
-                                    : subActive ? "bg-wika text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
+                                  subActive ? "bg-[#0E7490] text-white shadow-xs" : "text-slate-700 hover:bg-[#E6F4F5] hover:text-[#0E7490]",
                                 )}
                               >
                                 <SubIcon className="size-3.5 shrink-0" />
@@ -405,14 +399,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 const primary = m.primary.includes(it.href);
                 const Icon = it.icon;
                 const cls = cn(
-                  "group flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[13px] font-semibold transition-colors",
-                  isActive(it.href) ? "bg-white/12 text-white" : allowed ? "text-slate-300 hover:bg-white/5 hover:text-white" : "cursor-not-allowed text-slate-500",
+                  "group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-semibold transition-colors",
+                  isActive(it.href) ? "bg-[#0E7490] text-white shadow-xs" : allowed ? "text-slate-700 hover:bg-[#CFECEF]/80 hover:text-slate-900" : "cursor-not-allowed text-slate-400",
                 );
                 const inner = (
                   <>
-                    <Icon className={cn("size-4 shrink-0", primary && "text-sky-300")} />
+                    <Icon className={cn("size-4 shrink-0", primary && !isActive(it.href) && "text-[#0E7490]")} />
                     <span className="flex-1 truncate">{it.label}</span>
-                    {!allowed ? <Lock className="size-3.5" /> : primary ? <span className="size-1.5 rounded-full bg-sky-300" /> : null}
+                    {!allowed ? <Lock className="size-3.5" /> : primary ? <span className="size-1.5 rounded-full bg-[#0D9488]" /> : null}
                   </>
                 );
                 return allowed ? (
@@ -424,11 +418,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
-            <div className="rounded-md border border-white/10 p-3 text-[11px] text-slate-400">
-              <div className="mb-1 flex items-center gap-1.5 font-semibold text-slate-200">
-                <PackageSearch className="size-3.5" /> Penyimpanan
+            <div className="rounded-lg border border-slate-200/90 bg-white/75 p-3 text-[11px] text-slate-600">
+              <div className="mb-1 flex items-center gap-1.5 font-semibold text-slate-800">
+                <PackageSearch className="size-3.5 text-[#0E7490]" /> Penyimpanan
               </div>
-              <div className="num">{snap ? (snap.backend === "supabase" ? "Supabase PostgreSQL" : "Lokal (JSON)") : "…"}</div>
+              <div className="num font-medium text-slate-700">{snap ? (snap.backend === "supabase" ? "Supabase PostgreSQL" : "Lokal (JSON)") : "…"}</div>
             </div>
           </aside>
         ) : null}
