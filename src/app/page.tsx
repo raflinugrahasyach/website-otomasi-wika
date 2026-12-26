@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import {
-  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { AlertTriangle, BarChart3, Boxes, Coins, Factory, Package, PieChart as PieIcon, TrendingUp } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
@@ -50,10 +50,38 @@ function normalizeJalur(raw: string): string {
   return `Jalur ${base}`;
 }
 
+interface LineLabelProps {
+  x?: string | number;
+  y?: string | number;
+  value?: string | number | boolean | null;
+}
+
+function renderLineValueLabel(props: LineLabelProps) {
+  const nx = Number(props.x);
+  const ny = Number(props.y);
+  const nv = Number(props.value);
+  if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nv)) return null;
+  return (
+    <text
+      x={nx}
+      y={ny - 11}
+      textAnchor="middle"
+      fill="#0F172A"
+      stroke="#FFFFFF"
+      strokeWidth={3.5}
+      paintOrder="stroke"
+      fontSize={10.5}
+      fontWeight={700}
+    >
+      {fmtRpCompact(nv)}
+    </text>
+  );
+}
+
 export default function OverallPlantDashboardPage() {
   const { snap, loading, error } = useData();
 
-  // WIKA Calendar Week selector (MG 1-48 + ALL)
+  // Global WIKA Calendar Week selector (MG 1–48 + ALL) — shared by Charts 1, 2, 3, 5 (NOT Chart 4 Material)
   const [selectedYear, setSelectedYear] = React.useState<number>(2026);
   const [selectedWeek, setSelectedWeek] = React.useState<string>("AUTO");
   const [chart2Day, setChart2Day] = React.useState<string>("ALL");
@@ -61,7 +89,7 @@ export default function OverallPlantDashboardPage() {
 
   const wikaWeeks = React.useMemo(() => getWikaWeeksForYear(selectedYear), [selectedYear]);
 
-  // Resolve default week to the most recent week containing P-2 data
+  // Resolve initial AUTO week only once to the latest week with P-2 data; never override explicit "ALL" or specific week
   const effectiveWeek = React.useMemo(() => {
     if (selectedWeek !== "AUTO") return selectedWeek;
     if (!snap?.production_logs.length) return "ALL";
@@ -71,25 +99,33 @@ export default function OverallPlantDashboardPage() {
     }
     if (!latestIso) return "ALL";
     const wk = getWikaWeekForDate(latestIso);
-    if (wk.year === selectedYear) return String(wk.weekNumber);
-    return "ALL";
+    return wk.year === selectedYear ? String(wk.weekNumber) : "ALL";
   }, [selectedWeek, snap?.production_logs, selectedYear]);
 
-  // Reset day filter when week changes
+  const isAllWeeks = effectiveWeek === "ALL";
+
+  // Reset Chart 2 day drill-down whenever global week changes
   React.useEffect(() => {
     setChart2Day("ALL");
   }, [effectiveWeek, selectedYear]);
 
   const activeWeekObj = React.useMemo(() => {
-    if (effectiveWeek === "ALL") return null;
+    if (isAllWeeks) return null;
     return getWikaWeek(selectedYear, Number(effectiveWeek));
-  }, [effectiveWeek, selectedYear]);
+  }, [isAllWeeks, effectiveWeek, selectedYear]);
+
+  const periodBadgeLabel = isAllWeeks
+    ? "Semua Minggu (All-Time)"
+    : activeWeekObj
+      ? `MG ${activeWeekObj.weekNumber} / ${activeWeekObj.year}`
+      : `MG ${effectiveWeek} / ${selectedYear}`;
 
   const data = React.useMemo(() => {
     if (!snap) return null;
 
     const orderMap = new Map(snap.orders.map((o) => [o.id, o]));
     const itemMap = new Map(snap.order_items.map((i) => [i.id, i]));
+    const baselineStart = snap.meta.week_start || "2026-11-19";
 
     const getUnitPrice = (orderItemId: string): number => {
       const it = itemMap.get(orderItemId);
@@ -99,52 +135,108 @@ export default function OverallPlantDashboardPage() {
       return ord ? EST_UNIT_PRICE[ord.kategori_sheet] : 3_000_000;
     };
 
-    // Filter P-2 logs by selected WIKA Week (or ALL)
+    // Filter P-2 logs strictly by global week (when isAllWeeks === true, include ALL production logs across all weeks/years)
     const weekDateSet = activeWeekObj ? new Set(activeWeekObj.dates.map((d) => d.iso)) : null;
-    const filteredProd = snap.production_logs.filter((l) => {
-      if (effectiveWeek === "ALL") return true;
-      if (weekDateSet && weekDateSet.has(l.tanggal)) return true;
-      return l.tahun === selectedYear && l.minggu_ke === Number(effectiveWeek);
-    });
+    const weekEndIso = activeWeekObj ? activeWeekObj.dates[activeWeekObj.dates.length - 1]?.iso : null;
+
+    const filteredProd = isAllWeeks
+      ? snap.production_logs
+      : snap.production_logs.filter((l) => {
+          if (weekDateSet && weekDateSet.has(l.tanggal)) return true;
+          return l.tahun === selectedYear && l.minggu_ke === Number(effectiveWeek);
+        });
 
     // Available dates inside filtered P-2 logs (for Chart 2 per-day dropdown)
     const availableDays = Array.from(new Set(filteredProd.map((l) => l.tanggal))).sort();
 
+    // =========================================================================
     // CHART 1: Produktivitas Harian terhadap Nilai Rupiah (Line Chart)
-    const byDateMap = new Map<string, { iso: string; label: string; rupiah: number; ri: number; ra: number }>();
-    if (activeWeekObj) {
-      for (const d of activeWeekObj.dates) {
-        byDateMap.set(d.iso, {
-          iso: d.iso,
-          label: `${d.dayShort} ${d.dateNum} ${d.monthShort}`,
+    // =========================================================================
+    let lineData: { sortKey: string; label: string; rupiah: number; ri: number; ra: number }[] = [];
+    let allWeeksCount = 0;
+
+    if (isAllWeeks) {
+      // Combine ALL production logs chronologically across all weeks
+      const byDateAll = new Map<string, { sortKey: string; label: string; rupiah: number; ri: number; ra: number }>();
+      const byWeekAll = new Map<string, { sortKey: string; label: string; rupiah: number; ri: number; ra: number }>();
+
+      for (const l of filteredProd) {
+        const ri = l.ri_realisasi || 0;
+        const ra = l.ra_rencana > 0 ? l.ra_rencana : ri;
+        const nilai = ri * getUnitPrice(l.order_item_id);
+
+        const curD = byDateAll.get(l.tanggal) ?? {
+          sortKey: l.tanggal,
+          label: dayMonthShort(l.tanggal),
           rupiah: 0,
           ri: 0,
           ra: 0,
-        });
+        };
+        curD.rupiah += nilai;
+        curD.ri += ri;
+        curD.ra += ra;
+        byDateAll.set(l.tanggal, curD);
+
+        const wk = getWikaWeekForDate(l.tanggal);
+        const wKey = `${wk.year}-${String(wk.weekNumber).padStart(2, "0")}`;
+        const curW = byWeekAll.get(wKey) ?? {
+          sortKey: wKey,
+          label: `MG ${wk.weekNumber}/${String(wk.year).slice(2)}`,
+          rupiah: 0,
+          ri: 0,
+          ra: 0,
+        };
+        curW.rupiah += nilai;
+        curW.ri += ri;
+        curW.ra += ra;
+        byWeekAll.set(wKey, curW);
       }
+
+      allWeeksCount = byWeekAll.size;
+      // If data spans multiple weeks with many dates (> 14 points), aggregate cleanly by WIKA Week;
+      // otherwise show all active chronological dates across all weeks.
+      const source = byWeekAll.size >= 2 && byDateAll.size > 14 ? byWeekAll : byDateAll;
+      lineData = Array.from(source.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+    } else {
+      const byDateWeek = new Map<string, { sortKey: string; label: string; rupiah: number; ri: number; ra: number }>();
+      if (activeWeekObj) {
+        for (const d of activeWeekObj.dates) {
+          byDateWeek.set(d.iso, {
+            sortKey: d.iso,
+            label: `${d.dayShort} ${d.dateNum} ${d.monthShort}`,
+            rupiah: 0,
+            ri: 0,
+            ra: 0,
+          });
+        }
+      }
+      for (const l of filteredProd) {
+        const ri = l.ri_realisasi || 0;
+        const ra = l.ra_rencana > 0 ? l.ra_rencana : ri;
+        const nilai = ri * getUnitPrice(l.order_item_id);
+        const cur = byDateWeek.get(l.tanggal) ?? {
+          sortKey: l.tanggal,
+          label: dayMonthShort(l.tanggal),
+          rupiah: 0,
+          ri: 0,
+          ra: 0,
+        };
+        cur.rupiah += nilai;
+        cur.ri += ri;
+        cur.ra += ra;
+        byDateWeek.set(l.tanggal, cur);
+      }
+      lineData = Array.from(byDateWeek.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+      allWeeksCount = 1;
     }
-    for (const l of filteredProd) {
-      const ri = l.ri_realisasi || 0;
-      const ra = l.ra_rencana > 0 ? l.ra_rencana : ri;
-      const nilai = ri * getUnitPrice(l.order_item_id);
-      const cur = byDateMap.get(l.tanggal) ?? {
-        iso: l.tanggal,
-        label: dayMonthShort(l.tanggal),
-        rupiah: 0,
-        ri: 0,
-        ra: 0,
-      };
-      cur.rupiah += nilai;
-      cur.ri += ri;
-      cur.ra += ra;
-      byDateMap.set(l.tanggal, cur);
-    }
-    const lineData = Array.from(byDateMap.values()).sort((a, b) => a.iso.localeCompare(b.iso));
+
     const totalProdRp = lineData.reduce((s, d) => s + d.rupiah, 0);
     const totalProdRi = lineData.reduce((s, d) => s + d.ri, 0);
     const totalProdRa = lineData.reduce((s, d) => s + d.ra, 0);
 
-    // CHART 2: Persentase Nilai Rupiah per Jalur (Pie / Donut Chart, supports per-day filter)
+    // =========================================================================
+    // CHART 2: Persentase Nilai Rupiah per Jalur (Pie / Donut Chart)
+    // =========================================================================
     const jalurRpMap = new Map<string, { name: string; value: number; ri: number }>();
     const prodForChart2 = chart2Day === "ALL" ? filteredProd : filteredProd.filter((l) => l.tanggal === chart2Day);
     for (const l of prodForChart2) {
@@ -157,6 +249,7 @@ export default function OverallPlantDashboardPage() {
       jalurRpMap.set(j, cur);
     }
     const totalJalurRp = Array.from(jalurRpMap.values()).reduce((s, x) => s + x.value, 0);
+    const totalJalurRi = Array.from(jalurRpMap.values()).reduce((s, x) => s + x.ri, 0);
     const jalurPie = Array.from(jalurRpMap.values())
       .filter((x) => x.value > 0)
       .sort((a, b) => b.value - a.value)
@@ -166,7 +259,9 @@ export default function OverallPlantDashboardPage() {
         color: JALUR_COLORS[idx % JALUR_COLORS.length],
       }));
 
+    // =========================================================================
     // CHART 3: Rencana (Ra) vs Realisasi (Ri) per Jalur (Grouped Bar Chart)
+    // =========================================================================
     const jalurBarMap = new Map<string, { jalur: string; Rencana: number; Realisasi: number }>();
     for (const l of filteredProd) {
       const j = normalizeJalur(l.jalur);
@@ -184,7 +279,10 @@ export default function OverallPlantDashboardPage() {
         pct: safeDiv(x.Realisasi, x.Rencana) * 100,
       }));
 
-    // CHART 4: Ketersediaan Stok Material — Stok Sekarang vs Titik Minimal (Kumulatif, konversi Kg -> Ton)
+    // =========================================================================
+    // CHART 4: Ketersediaan Stok Material vs Titik Minimal (KUMULATIF REAL-TIME)
+    // Sengaja TIDAK terpengaruh filter Minggu WIKA.
+    // =========================================================================
     const matItems = (snap.inventory_items ?? []).filter((i) => i.kategori === "MATERIAL");
     const matNet = new Map<string, number>();
     for (const tx of snap.inventory_transactions ?? []) {
@@ -203,7 +301,6 @@ export default function OverallPlantDashboardPage() {
             ? 50_000
             : 50;
 
-      // Convert Kg to Ton (/ 1000) so Y-axis is clean in Ton
       const displayUnit = isKg ? "Ton" : it.satuan;
       const stokDisplay = isKg ? Math.round((saldoRaw / 1000) * 100) / 100 : saldoRaw;
       const minDisplay = isKg ? Math.round((minRaw / 1000) * 100) / 100 : minRaw;
@@ -229,23 +326,36 @@ export default function OverallPlantDashboardPage() {
       };
     });
 
-    // CHART 5: Stock Aktif & Stock Titipan Produk + Nilai Total Rupiah Keseluruhan Pabrik
+    // =========================================================================
+    // CHART 5: Stock Aktif & Titipan Produk + Nilai Total Rupiah (MENGIKUTI FILTER MINGGU WIKA)
+    // =========================================================================
+    const includeBaseline = isAllWeeks || !weekEndIso || weekEndIso >= baselineStart;
+    const prodLogsForStock = isAllWeeks
+      ? snap.production_logs
+      : snap.production_logs.filter((l) => !weekEndIso || l.tanggal <= weekEndIso);
+    const distLogsForStock = isAllWeeks
+      ? snap.distribution_logs
+      : snap.distribution_logs.filter((l) => !weekEndIso || l.tanggal <= weekEndIso);
+    const titipanForStock = isAllWeeks
+      ? snap.stock_titipan
+      : snap.stock_titipan.filter((t) => !weekEndIso || t.tanggal_bat <= weekEndIso);
+
     const prodByItem = new Map<string, number>();
     const distByItem = new Map<string, number>();
     const titipDistByItem = new Map<string, number>();
     const titipAwalByItem = new Map<string, number>();
     const titipNilaiByItem = new Map<string, number>();
 
-    for (const l of snap.production_logs) {
+    for (const l of prodLogsForStock) {
       prodByItem.set(l.order_item_id, (prodByItem.get(l.order_item_id) ?? 0) + (l.ri_realisasi || 0));
     }
-    for (const l of snap.distribution_logs) {
+    for (const l of distLogsForStock) {
       distByItem.set(l.order_item_id, (distByItem.get(l.order_item_id) ?? 0) + (l.qty_batang || 0));
       if (l.jenis_stok === "TITIPAN") {
         titipDistByItem.set(l.order_item_id, (titipDistByItem.get(l.order_item_id) ?? 0) + (l.qty_batang || 0));
       }
     }
-    for (const t of snap.stock_titipan) {
+    for (const t of titipanForStock) {
       titipAwalByItem.set(t.order_item_id, (titipAwalByItem.get(t.order_item_id) ?? 0) + (t.qty_awal || 0));
       if (t.nilai_rp && t.nilai_rp > 0) {
         titipNilaiByItem.set(t.order_item_id, (titipNilaiByItem.get(t.order_item_id) ?? 0) + t.nilai_rp);
@@ -260,8 +370,10 @@ export default function OverallPlantDashboardPage() {
     for (const it of snap.order_items) {
       const ord = orderMap.get(it.order_id);
       if (!ord) continue;
-      const prodIni = (it.prod_sd_minggu_lalu || 0) + (prodByItem.get(it.id) ?? 0);
-      const distIni = (it.dist_sd_minggu_lalu || 0) + (distByItem.get(it.id) ?? 0);
+      const baseProd = includeBaseline ? it.prod_sd_minggu_lalu || 0 : 0;
+      const baseDist = includeBaseline ? it.dist_sd_minggu_lalu || 0 : 0;
+      const prodIni = baseProd + (prodByItem.get(it.id) ?? 0);
+      const distIni = baseDist + (distByItem.get(it.id) ?? 0);
       const titipan = Math.max(0, (titipAwalByItem.get(it.id) ?? 0) - (titipDistByItem.get(it.id) ?? 0));
       const aktif = Math.max(0, prodIni - distIni - titipan);
       totalStockAktif += aktif;
@@ -273,6 +385,7 @@ export default function OverallPlantDashboardPage() {
       totalTitipanValueRp += titipVal;
     }
 
+    const totalStockGabungan = totalStockAktif + totalStockTitipan;
     const totalProdukValueRp = Math.round(totalAktifValueRp + totalTitipanValueRp);
     const totalPlantValueRp = Math.round(totalProdukValueRp + totalMatValueRp);
 
@@ -283,6 +396,8 @@ export default function OverallPlantDashboardPage() {
 
     return {
       availableDays,
+      allWeeksCount,
+      weekEndIso,
       lineData,
       totalProdRp,
       totalProdRi,
@@ -290,11 +405,13 @@ export default function OverallPlantDashboardPage() {
       pctProd: safeDiv(totalProdRi, totalProdRa) * 100,
       jalurPie,
       totalJalurRp,
+      totalJalurRi,
       jalurBar,
       allMaterials,
       belowMinCount,
       totalStockAktif,
       totalStockTitipan,
+      totalStockGabungan,
       totalAktifValueRp: Math.round(totalAktifValueRp),
       totalTitipanValueRp: Math.round(totalTitipanValueRp),
       totalProdukValueRp,
@@ -302,7 +419,7 @@ export default function OverallPlantDashboardPage() {
       totalPlantValueRp,
       stockPie,
     };
-  }, [snap, activeWeekObj, effectiveWeek, selectedYear, chart2Day]);
+  }, [snap, activeWeekObj, isAllWeeks, effectiveWeek, selectedYear, chart2Day]);
 
   const matBarData = React.useMemo(() => {
     if (!data) return [];
@@ -338,15 +455,16 @@ export default function OverallPlantDashboardPage() {
         }
       />
 
-      {/* Bar Filter Minggu WIKA (MG 1–48 + Semua Minggu) */}
+      {/* Global WIKA Week Filter Bar (mengendalikan Chart 1, 2, 3, dan 5; Chart 4 Material selalu Kumulatif) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B2E2E8] bg-[#E6F4F5]/90 px-4 py-2.5 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-bold text-navy">Filter Periode Produksi P-2:</span>
+          <span className="font-bold text-navy">Filter Minggu WIKA:</span>
           <Select
             aria-label="Pilih Tahun WIKA"
             value={String(selectedYear)}
             onChange={(e) => setSelectedYear(Number(e.target.value))}
-            className="h-9 min-h-9 w-24 border-[#B2E2E8] bg-white text-xs font-bold text-navy"
+            disabled={isAllWeeks}
+            className="h-9 min-h-9 w-24 border-[#B2E2E8] bg-white text-xs font-bold text-navy disabled:opacity-60"
           >
             {SUPPORTED_WIKA_YEARS.map((y) => (
               <option key={y} value={y}>{y}</option>
@@ -356,7 +474,7 @@ export default function OverallPlantDashboardPage() {
             aria-label="Pilih Minggu WIKA"
             value={effectiveWeek}
             onChange={(e) => setSelectedWeek(e.target.value)}
-            className="h-9 min-h-9 min-w-[230px] border-[#B2E2E8] bg-white text-xs font-semibold text-navy"
+            className="h-9 min-h-9 min-w-[240px] border-[#B2E2E8] bg-white text-xs font-semibold text-navy"
           >
             <option value="ALL">Semua Minggu (All-Time)</option>
             {wikaWeeks.map((w) => (
@@ -369,13 +487,13 @@ export default function OverallPlantDashboardPage() {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Badge tone="blue" className="num">Ra: {fmtNum(data.totalProdRa)} btg</Badge>
           <Badge tone="green" className="num">Ri: {fmtNum(data.totalProdRi)} btg ({fmtPct(data.pctProd)})</Badge>
-          <Badge tone="navy" className="num">Nilai P-2: {fmtRpCompact(data.totalProdRp)}</Badge>
+          <Badge tone="navy" className="num">Total Stok: {fmtNum(data.totalStockGabungan)} btg</Badge>
         </div>
       </div>
 
       {/* ROW 1: Chart 1 (Line Chart Produktivitas Rupiah) + Chart 2 (Pie Persentase Rupiah per Jalur) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* CHART 1: Produktivitas Harian terhadap Nilai Rupiah (Line Chart) */}
+        {/* CHART 1: Produktivitas Harian terhadap Nilai Rupiah (Line Chart + Always-Visible Data Labels) */}
         <Card className="flex flex-col border-slate-200/90 bg-white/90 backdrop-blur-md lg:col-span-7">
           <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
             <div>
@@ -387,20 +505,21 @@ export default function OverallPlantDashboardPage() {
               </p>
             </div>
             <Badge tone="blue">
-              {effectiveWeek === "ALL" ? "Semua Minggu" : `MG ${effectiveWeek} / ${selectedYear}`}
+              {isAllWeeks ? `Semua Minggu (${data.allWeeksCount} MG • ${data.lineData.length} Titik)` : periodBadgeLabel}
             </Badge>
           </CardHeader>
           <CardBody className="flex-1">
-            <div className="h-72 w-full" role="img" aria-label="Grafik garis produktivitas harian terhadap nilai Rupiah">
-              {data.lineData.some((d) => d.rupiah > 0) ? (
+            <div className="h-80 w-full" role="img" aria-label="Grafik garis produktivitas harian terhadap nilai Rupiah">
+              {data.lineData.length > 0 && data.lineData.some((d) => d.rupiah > 0) ? (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <LineChart data={data.lineData} margin={{ top: 12, right: 18, left: 4, bottom: 0 }}>
+                  <LineChart data={data.lineData} margin={{ top: 34, right: 28, left: 16, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                     <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#CBD5E1" }} tick={{ fontSize: 11, fill: "#475569" }} />
                     <YAxis
                       tickLine={false}
                       axisLine={false}
                       width={78}
+                      domain={[0, (dataMax: number) => Math.ceil((dataMax || 1) * 1.18)]}
                       tick={{ fontSize: 11, fill: "#475569" }}
                       tickFormatter={(v) => fmtRpCompact(Number(v))}
                     />
@@ -421,19 +540,22 @@ export default function OverallPlantDashboardPage() {
                       strokeWidth={3}
                       dot={{ r: 4.5, fill: "#0D9488", stroke: "#FFFFFF", strokeWidth: 1.5 }}
                       activeDot={{ r: 6.5, fill: "#0E7490" }}
-                    />
+                      isAnimationActive={false}
+                    >
+                      <LabelList dataKey="rupiah" content={renderLineValueLabel} />
+                    </Line>
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
                 <div className="grid h-full place-items-center text-sm text-muted">
-                  Belum ada data produksi P-2 pada minggu yang dipilih.
+                  Belum ada data produksi P-2 pada periode yang dipilih.
                 </div>
               )}
             </div>
           </CardBody>
         </Card>
 
-        {/* CHART 2: Persentase Nilai Rupiah per Jalur (Pie / Donut Chart) */}
+        {/* CHART 2: Persentase Nilai Rupiah per Jalur (Pie / Donut Chart — Sinkron Minggu WIKA + Ringkasan Total Stok) */}
         <Card className="flex flex-col border-slate-200/90 bg-white/90 backdrop-blur-md lg:col-span-5">
           <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
             <div>
@@ -441,7 +563,7 @@ export default function OverallPlantDashboardPage() {
                 <PieIcon className="size-4 text-[#0E7490]" /> Persentase Nilai Rupiah per Jalur
               </CardTitle>
               <p className="mt-0.5 text-xs text-muted">
-                Kontribusi Rupiah P-2 tiap jalur ({fmtRpCompact(data.totalJalurRp)})
+                {periodBadgeLabel} · Produksi: <b className="num text-navy">{fmtNum(data.totalJalurRi)} btg</b> ({fmtRpCompact(data.totalJalurRp)})
               </p>
             </div>
             <Select
@@ -450,7 +572,7 @@ export default function OverallPlantDashboardPage() {
               onChange={(e) => setChart2Day(e.target.value)}
               className="h-8 min-h-8 w-auto border-[#B2E2E8] bg-white px-2 text-[11px] font-semibold text-navy"
             >
-              <option value="ALL">Semua Hari ({effectiveWeek === "ALL" ? "All" : `MG ${effectiveWeek}`})</option>
+              <option value="ALL">Semua Hari ({isAllWeeks ? "All" : `MG ${effectiveWeek}`})</option>
               {data.availableDays.map((iso) => (
                 <option key={iso} value={iso}>
                   {fmtDate(iso)}
@@ -503,11 +625,22 @@ export default function OverallPlantDashboardPage() {
                 ))}
               </div>
             ) : null}
+            {/* Ringkasan Total Stok (Aktif & Titipan) selaras dengan filter Minggu WIKA */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#B2E2E8]/80 bg-[#E6F4F5]/60 px-2.5 py-1.5 text-[11px]">
+              <span className="font-semibold text-navy">Stok ({isAllWeeks ? "Keseluruhan" : `MG ${effectiveWeek}`}):</span>
+              <div className="num flex flex-wrap items-center gap-2">
+                <span className="text-[#0E7490] font-bold">Aktif {fmtNum(data.totalStockAktif)}</span>
+                <span className="text-slate-300">|</span>
+                <span className="text-amber-700 font-bold">Titipan {fmtNum(data.totalStockTitipan)}</span>
+                <span className="text-slate-300">|</span>
+                <span className="text-navy font-extrabold">Total {fmtNum(data.totalStockGabungan)} btg</span>
+              </div>
+            </div>
           </CardBody>
         </Card>
       </div>
 
-      {/* ROW 2: Chart 3 (Grouped Bar Ra vs Ri per Jalur) + Chart 4 (Grouped Bar Stok Material vs Titik Minimal) */}
+      {/* ROW 2: Chart 3 (Grouped Bar Ra vs Ri per Jalur) + Chart 4 (Grouped Bar Stok Material vs Titik Minimal — Kumulatif) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* CHART 3: Rencana (Ra) vs Realisasi (Ri) per Jalur (Grouped Bar Chart) */}
         <Card className="flex flex-col border-slate-200/90 bg-white/90 backdrop-blur-md">
@@ -517,7 +650,7 @@ export default function OverallPlantDashboardPage() {
                 <BarChart3 className="size-4 text-[#0E7490]" /> Rencana (Ra) vs Realisasi (Ri) per Jalur
               </CardTitle>
               <p className="mt-0.5 text-xs text-muted">
-                Perbandingan target dan realisasi produksi P-2 tiap jalur ({effectiveWeek === "ALL" ? "Semua Minggu" : `MG ${effectiveWeek}`})
+                Perbandingan target dan realisasi produksi P-2 tiap jalur ({periodBadgeLabel})
               </p>
             </div>
             <Badge tone="green" className="num">Capaian: {fmtPct(data.pctProd)}</Badge>
@@ -544,7 +677,7 @@ export default function OverallPlantDashboardPage() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data jalur pada minggu ini.</div>
+                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data jalur pada periode ini.</div>
               )}
             </div>
             {data.jalurBar.length > 0 ? (
@@ -566,15 +699,18 @@ export default function OverallPlantDashboardPage() {
           </CardBody>
         </Card>
 
-        {/* CHART 4: Ketersediaan Stok Material — Stok Sekarang vs Titik Minimal (Grouped Bar Chart Kumulatif) */}
+        {/* CHART 4: Ketersediaan Stok Material — Stok Sekarang vs Titik Minimal (KUMULATIF REAL-TIME, TIDAK IKUT FILTER MINGGU) */}
         <Card className="flex flex-col border-slate-200/90 bg-white/90 backdrop-blur-md">
           <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
             <div>
-              <CardTitle className="flex items-center gap-2 text-navy">
-                <Boxes className="size-4 text-[#0E7490]" /> Ketersediaan Stok Material vs Titik Minimal
+              <CardTitle className="flex flex-wrap items-center gap-2 text-navy">
+                <span className="inline-flex items-center gap-2">
+                  <Boxes className="size-4 text-[#0E7490]" /> Ketersediaan Stok Material vs Titik Minimal
+                </span>
+                <Badge tone="blue" className="text-[10px]">Kumulatif • Real-Time</Badge>
               </CardTitle>
               <p className="mt-0.5 text-xs text-muted">
-                Kumulatif MATGIS (satuan Ton untuk Kg; titik minimal default 50 Ton)
+                Stok aktual MATGIS saat ini (satuan Ton untuk Kg; minimal default 50 Ton)
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -643,7 +779,7 @@ export default function OverallPlantDashboardPage() {
         </Card>
       </div>
 
-      {/* ROW 3: Chart 5 (Full-Width Stock Aktif & Titipan Produk + Nilai Total Rupiah Keseluruhan Pabrik ala Dashboard SMS) */}
+      {/* ROW 3: Chart 5 (Stock Aktif & Titipan Produk + Nilai Total Rupiah Keseluruhan Pabrik — Sinkron Minggu WIKA) */}
       <Card className="border-slate-200/90 bg-white/90 backdrop-blur-md">
         <CardHeader className="flex-wrap gap-2 bg-[#E6F4F5]/40">
           <div>
@@ -651,47 +787,59 @@ export default function OverallPlantDashboardPage() {
               <Package className="size-4 text-[#0E7490]" /> Stock Aktif &amp; Titipan Produk + Nilai Total Rupiah Keseluruhan Pabrik
             </CardTitle>
             <p className="mt-0.5 text-xs text-muted">
-              Rekapitulasi Stockyard (KORAN) &amp; valuasi aset keseluruhan PPB Pasuruan (Plant 2F)
+              Posisi Stockyard (KORAN) pada <b className="text-navy">{periodBadgeLabel}</b>
+              {!isAllWeeks && data.weekEndIso ? ` (s/d ${fmtDate(data.weekEndIso)})` : ""} &amp; valuasi aset PPB Pasuruan (Plant 2F)
             </p>
           </div>
-          <Badge tone="navy" className="num">
-            <Factory className="size-3" /> Total Yard: {fmtNum(data.totalStockAktif + data.totalStockTitipan)} btg
-          </Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone="blue">{periodBadgeLabel}</Badge>
+            <Badge tone="navy" className="num">
+              <Factory className="size-3" /> Total Stok: {fmtNum(data.totalStockGabungan)} btg
+            </Badge>
+          </div>
         </CardHeader>
         <CardBody>
           <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
-            {/* Left: Prominent Total Plant Valuation Banner & Breakdown */}
+            {/* Left: Prominent Total Plant Valuation Banner & Stock Breakdown */}
             <div className="space-y-3 lg:col-span-7">
               <div className="rounded-xl border border-[#B2E2E8] bg-gradient-to-br from-[#E6F4F5] via-[#F2FAFB] to-white p-5">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0E7490]">
-                  <Coins className="size-4" /> Nilai Total Rupiah Keseluruhan Pabrik
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0E7490]">
+                    <Coins className="size-4" /> Nilai Total Rupiah Keseluruhan Pabrik ({isAllWeeks ? "Semua Minggu" : `MG ${effectiveWeek}`})
+                  </div>
+                  <Badge tone="navy" className="num">{fmtNum(data.totalStockGabungan)} btg</Badge>
                 </div>
                 <div className="num mt-1.5 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
                   {fmtRp(data.totalPlantValueRp)}
                 </div>
                 <p className="mt-1 text-xs text-muted">
-                  Akumulasi nilai Stock Aktif Yard + Stock Titipan (BAT) + Persediaan Material Strategis (MATGIS).
+                  Total Produk Jadi: <b className="num text-navy">{fmtRp(data.totalProdukValueRp)}</b> ({fmtNum(data.totalStockAktif)} Aktif + {fmtNum(data.totalStockTitipan)} Titipan) + Material MATGIS: <b className="num text-[#0D9488]">{fmtRp(data.totalMatValueRp)}</b>.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-4">
                 <div className="rounded-lg border border-slate-200 bg-slate-50/90 p-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
-                    <span className="size-2.5 rounded-full bg-[#0E7490]" /> Stock Aktif (Yard)
+                    <span className="size-2.5 rounded-full bg-[#0E7490]" /> Stok Aktif
                   </div>
                   <div className="num mt-1 text-base font-extrabold text-navy">{fmtNum(data.totalStockAktif)} btg</div>
                   <div className="num text-[11px] font-semibold text-[#0E7490]">{fmtRpCompact(data.totalAktifValueRp)}</div>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50/90 p-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
-                    <span className="size-2.5 rounded-full bg-amber-500" /> Stock Titipan (BAT)
+                    <span className="size-2.5 rounded-full bg-amber-500" /> Stok Titipan (BAT)
                   </div>
                   <div className="num mt-1 text-base font-extrabold text-navy">{fmtNum(data.totalStockTitipan)} btg</div>
                   <div className="num text-[11px] font-semibold text-amber-700">{fmtRpCompact(data.totalTitipanValueRp)}</div>
                 </div>
+                <div className="rounded-lg border border-[#B2E2E8] bg-[#E6F4F5]/60 p-3">
+                  <div className="text-[11px] font-bold text-[#0E7490]">Total Stok (Aktif+Titipan)</div>
+                  <div className="num mt-1 text-base font-extrabold text-navy">{fmtNum(data.totalStockGabungan)} btg</div>
+                  <div className="num text-[11px] font-semibold text-navy">{fmtRpCompact(data.totalProdukValueRp)}</div>
+                </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50/90 p-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
-                    <span className="size-2.5 rounded-full bg-[#0D9488]" /> Aset Material MATGIS
+                    <span className="size-2.5 rounded-full bg-[#0D9488]" /> Material MATGIS
                   </div>
                   <div className="num mt-1 text-base font-extrabold text-navy">{fmtNum(data.allMaterials.length)} item</div>
                   <div className="num text-[11px] font-semibold text-[#0D9488]">{fmtRpCompact(data.totalMatValueRp)}</div>
@@ -729,7 +877,9 @@ export default function OverallPlantDashboardPage() {
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">Belum ada data stok produk jadi.</div>
+                <div className="grid h-full place-items-center text-sm text-muted">
+                  Belum ada stok produk jadi pada periode {periodBadgeLabel}.
+                </div>
               )}
             </div>
           </div>
