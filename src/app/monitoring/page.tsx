@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import {
-  Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { CheckCircle2, ClipboardCheck, Factory, FileCheck2, Gauge, TrendingUp } from "lucide-react";
 import { useData } from "@/components/providers/data-provider";
@@ -31,6 +31,51 @@ const STATUS_LABEL: Record<StatusApproval, string> = {
   DIPERIKSA: "Diperiksa",
   DRAFT: "Draft",
 };
+
+interface BarLabelProps {
+  x?: string | number;
+  y?: string | number;
+  width?: string | number;
+  value?: string | number | boolean | null;
+}
+
+function renderBarNumLabel(color: string) {
+  return function BarNumLabel(props: BarLabelProps) {
+    const nx = Number(props.x);
+    const ny = Number(props.y);
+    const nw = Number(props.width);
+    const nv = Number(props.value);
+    if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nw) || !Number.isFinite(nv) || nv <= 0) return null;
+    return (
+      <text x={nx + nw / 2} y={ny - 6} textAnchor="middle" fill={color} fontSize={10.5} fontWeight={600}>
+        {fmtNum(Math.round(nv))}
+      </text>
+    );
+  };
+}
+
+interface PieSliceLabelProps {
+  cx?: number;
+  cy?: number;
+  midAngle?: number;
+  innerRadius?: number;
+  outerRadius?: number;
+  percent?: number;
+}
+
+function renderDonutPct(props: PieSliceLabelProps) {
+  const { cx = 0, cy = 0, midAngle = 0, innerRadius = 0, outerRadius = 0, percent = 0 } = props;
+  if (percent < 0.05) return null;
+  const RADIAN = Math.PI / 180;
+  const radius = innerRadius + (outerRadius - innerRadius) * 0.52;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  return (
+    <text x={x} y={y} fill="#FFFFFF" textAnchor="middle" dominantBaseline="central" fontSize={10.5} fontWeight={700}>
+      {`${Math.round(percent * 100)}%`}
+    </text>
+  );
+}
 
 function StatCard({ icon: Icon, label, value, sub, tone = "blue", children }: {
   icon: typeof Factory; label: string; value: string; sub?: React.ReactNode; tone?: "blue" | "green" | "red" | "amber" | "navy"; children?: React.ReactNode;
@@ -177,6 +222,7 @@ export default function MonitoringProduksiPage() {
 
   const barData = barMode === "JALUR" ? analytics.jalurData : analytics.dayData;
   const pieData = pieMode === "KATEGORI" ? analytics.katPie : analytics.statusPie;
+  const pieTotal = pieData.reduce((s, x) => s + x.value, 0);
   const periodLabel = filterDate
     ? fmtDate(filterDate)
     : activeWeek === "ALL"
@@ -278,21 +324,31 @@ export default function MonitoringProduksiPage() {
             />
           </CardHeader>
           <CardBody>
-            <div className="h-72 w-full" role="img" aria-label="Diagram batang rencana versus realisasi produksi">
+            <div className="h-76 w-full" role="img" aria-label="Diagram batang rencana versus realisasi produksi">
               {barData.length > 0 && barData.some((d) => d.Rencana > 0 || d.Realisasi > 0) ? (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart data={barData} margin={{ top: 8, right: 10, left: -12, bottom: 0 }} barGap={4}>
+                  <BarChart data={barData} margin={{ top: 28, right: 10, left: -12, bottom: 0 }} barGap={4}>
                     <CartesianGrid vertical={false} stroke="#E2E8F0" />
                     <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#E2E8F0" }} tick={{ fontSize: 11, fill: "#64748b" }} />
-                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => fmtNum(v)} />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      domain={[0, (dataMax: number) => Math.ceil((dataMax || 1) * 1.18)]}
+                      tick={{ fontSize: 11, fill: "#64748b" }}
+                      tickFormatter={(v) => fmtNum(v)}
+                    />
                     <Tooltip
                       cursor={{ fill: "#F1F5F9" }}
                       formatter={(v) => `${fmtNum(Number(v))} btg`}
                       contentStyle={{ borderRadius: 6, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }}
                     />
                     <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="Rencana" name="Rencana (Ra)" fill="#0B1F3A" radius={[3, 3, 0, 0]} maxBarSize={28} />
-                    <Bar dataKey="Realisasi" name="Realisasi (Ri)" fill="#0077C8" radius={[3, 3, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="Rencana" name="Rencana (Ra)" fill="#94A3B8" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                      <LabelList dataKey="Rencana" content={renderBarNumLabel("#475569")} />
+                    </Bar>
+                    <Bar dataKey="Realisasi" name="Realisasi (Ri)" fill="#0D9488" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                      <LabelList dataKey="Realisasi" content={renderBarNumLabel("#0F172A")} />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
@@ -309,7 +365,7 @@ export default function MonitoringProduksiPage() {
           </CardBody>
         </Card>
 
-        {/* Chart 2: Donut / Pie Chart Kategori & Status Approval */}
+        {/* Chart 2: Donut / Pie Chart Kategori & Status Approval + Center Total & HTML Legend */}
         <Card className="lg:col-span-5">
           <CardHeader className="flex-wrap">
             <CardTitle>Proporsi Produksi P-2</CardTitle>
@@ -322,36 +378,67 @@ export default function MonitoringProduksiPage() {
               ]}
             />
           </CardHeader>
-          <CardBody>
-            <div className="h-72 w-full" role="img" aria-label="Diagram lingkaran proporsi produksi">
+          <CardBody className="flex flex-col gap-3">
+            <div className="relative h-56 w-full" role="img" aria-label="Diagram lingkaran proporsi produksi">
               {pieData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <PieChart>
-                    <Pie
-                      data={pieData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="46%"
-                      innerRadius={56}
-                      outerRadius={92}
-                      paddingAngle={2}
-                    >
-                      {pieData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(v) => `${fmtNum(Number(v))} ${pieMode === "KATEGORI" ? "btg" : "log"}`}
-                      contentStyle={{ borderRadius: 6, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }}
-                    />
-                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <>
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                    <PieChart>
+                      <Pie
+                        data={pieData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={58}
+                        outerRadius={88}
+                        paddingAngle={2}
+                        label={renderDonutPct}
+                        labelLine={false}
+                        isAnimationActive={false}
+                      >
+                        {pieData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        formatter={(v) => `${fmtNum(Number(v))} ${pieMode === "KATEGORI" ? "btg" : "log"}`}
+                        contentStyle={{ borderRadius: 6, border: "1px solid #E2E8F0", boxShadow: "none", fontSize: 12 }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      {pieMode === "KATEGORI" ? "TOTAL REALISASI" : "TOTAL LAPORAN"}
+                    </span>
+                    <span className="num text-lg font-bold leading-tight text-slate-900">
+                      {fmtNum(pieTotal)} {pieMode === "KATEGORI" ? "btg" : "log"}
+                    </span>
+                    <span className="num text-[11px] font-medium text-teal-700">Capaian {fmtPct(analytics.pct)}</span>
+                  </div>
+                </>
               ) : (
                 <div className="grid h-full place-items-center text-sm text-muted">Belum ada data pada periode ini.</div>
               )}
             </div>
+            {pieData.length > 0 ? (
+              <div className="grid grid-cols-1 gap-1.5 border-t border-slate-100 pt-2 sm:grid-cols-2">
+                {pieData.map((item) => {
+                  const pct = safeDiv(item.value, pieTotal) * 100;
+                  return (
+                    <div key={item.name} className="flex items-center justify-between gap-2 rounded-md bg-slate-50 px-2.5 py-1.5 text-[11px]">
+                      <span className="flex items-center gap-1.5 truncate font-semibold text-navy">
+                        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+                        <span className="truncate">{item.name}</span>
+                      </span>
+                      <span className="num shrink-0 font-bold text-slate-900">
+                        {fmtNum(item.value)} <span className="font-semibold text-[#0E7490]">({fmtPct(pct)})</span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
           </CardBody>
         </Card>
       </section>

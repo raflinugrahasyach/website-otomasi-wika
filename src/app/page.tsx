@@ -61,19 +61,88 @@ function renderLineValueLabel(props: LineLabelProps) {
   const ny = Number(props.y);
   const nv = Number(props.value);
   if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nv)) return null;
+  const isZero = nv === 0;
   return (
     <text
       x={nx}
       y={ny - 11}
       textAnchor="middle"
-      fill="#0F172A"
+      fill={isZero ? "#94A3B8" : "#0F172A"}
       stroke="#FFFFFF"
       strokeWidth={3.5}
       paintOrder="stroke"
+      fontSize={isZero ? 9.5 : 10.5}
+      fontWeight={isZero ? 600 : 700}
+    >
+      {isZero ? "0" : fmtRpCompact(nv)}
+    </text>
+  );
+}
+
+function fmtTonCompact(n: number): string {
+  if (!Number.isFinite(n)) return "";
+  if (n >= 100) return `${Math.round(n)}t`;
+  if (n >= 10) return `${Number(n.toFixed(1))}t`;
+  return `${Number(n.toFixed(1))}t`;
+}
+
+interface BarLabelProps {
+  x?: string | number;
+  y?: string | number;
+  width?: string | number;
+  value?: string | number | boolean | null;
+  index?: number;
+}
+
+function renderIntBarLabel(color: string) {
+  return function IntBarLabel(props: BarLabelProps) {
+    const nx = Number(props.x);
+    const ny = Number(props.y);
+    const nw = Number(props.width);
+    const nv = Number(props.value);
+    if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nw) || !Number.isFinite(nv) || nv <= 0) return null;
+    return (
+      <text
+        x={nx + nw / 2}
+        y={ny - 6}
+        textAnchor="middle"
+        fill={color}
+        fontSize={10.5}
+        fontWeight={600}
+      >
+        {fmtNum(Math.round(nv))}
+      </text>
+    );
+  };
+}
+
+interface PieSliceLabelProps {
+  cx?: number;
+  cy?: number;
+  midAngle?: number;
+  innerRadius?: number;
+  outerRadius?: number;
+  percent?: number;
+}
+
+function renderDonutSlicePct(props: PieSliceLabelProps) {
+  const { cx = 0, cy = 0, midAngle = 0, innerRadius = 0, outerRadius = 0, percent = 0 } = props;
+  if (percent < 0.05) return null;
+  const RADIAN = Math.PI / 180;
+  const radius = innerRadius + (outerRadius - innerRadius) * 0.52;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  return (
+    <text
+      x={x}
+      y={y}
+      fill="#FFFFFF"
+      textAnchor="middle"
+      dominantBaseline="central"
       fontSize={10.5}
       fontWeight={700}
     >
-      {fmtRpCompact(nv)}
+      {`${Math.round(percent * 100)}%`}
     </text>
   );
 }
@@ -390,8 +459,20 @@ export default function OverallPlantDashboardPage() {
     const totalPlantValueRp = Math.round(totalProdukValueRp + totalMatValueRp);
 
     const stockPie = [
-      { name: "Stock Aktif (Yard)", value: totalStockAktif, rupiah: Math.round(totalAktifValueRp), color: "#0E7490" },
-      { name: "Stock Titipan (BAT)", value: totalStockTitipan, rupiah: Math.round(totalTitipanValueRp), color: "#F59E0B" },
+      {
+        name: "Stock Aktif (Yard)",
+        value: totalStockAktif,
+        rupiah: Math.round(totalAktifValueRp),
+        pct: safeDiv(totalStockAktif, totalStockGabungan) * 100,
+        color: "#0E7490",
+      },
+      {
+        name: "Stock Titipan (BAT)",
+        value: totalStockTitipan,
+        rupiah: Math.round(totalTitipanValueRp),
+        pct: safeDiv(totalStockTitipan, totalStockGabungan) * 100,
+        color: "#F59E0B",
+      },
     ].filter((x) => x.value > 0);
 
     return {
@@ -580,47 +661,59 @@ export default function OverallPlantDashboardPage() {
               ))}
             </Select>
           </CardHeader>
-          <CardBody className="flex flex-1 flex-col justify-between gap-2">
-            <div className="h-52 w-full" role="img" aria-label="Diagram lingkaran persentase nilai Rupiah per jalur">
+          <CardBody className="flex flex-1 flex-col justify-between gap-2.5">
+            <div className="relative h-56 w-full" role="img" aria-label="Diagram lingkaran persentase nilai Rupiah per jalur">
               {data.jalurPie.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <PieChart>
-                    <Pie
-                      data={data.jalurPie}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={48}
-                      outerRadius={82}
-                      paddingAngle={2}
-                    >
-                      {data.jalurPie.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(val, _name, item) => {
-                        const p = item?.payload as { pct?: number; ri?: number } | undefined;
-                        return [`${fmtRp(Number(val))} (${fmtPct(p?.pct ?? 0)}) · ${fmtNum(p?.ri ?? 0)} btg`, String(item?.name ?? "")];
-                      }}
-                      contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+                <>
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                    <PieChart>
+                      <Pie
+                        data={data.jalurPie}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={58}
+                        outerRadius={88}
+                        paddingAngle={2}
+                        label={renderDonutSlicePct}
+                        labelLine={false}
+                        isAnimationActive={false}
+                      >
+                        {data.jalurPie.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        formatter={(val, _name, item) => {
+                          const p = item?.payload as { pct?: number; ri?: number } | undefined;
+                          return [`${fmtRp(Number(val))} (${fmtPct(p?.pct ?? 0)}) · ${fmtNum(p?.ri ?? 0)} btg`, String(item?.name ?? "")];
+                        }}
+                        contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">TOTAL RUPIAH</span>
+                    <span className="num text-base font-bold leading-tight text-slate-900 sm:text-lg">{fmtRpCompact(data.totalJalurRp)}</span>
+                    <span className="num text-[11px] font-medium text-teal-700">{fmtNum(data.totalJalurRi)} btg</span>
+                  </div>
+                </>
               ) : (
                 <div className="grid h-full place-items-center text-sm text-muted">Belum ada data jalur pada filter ini.</div>
               )}
             </div>
             {data.jalurPie.length > 0 ? (
-              <div className="grid grid-cols-2 gap-1.5 border-t border-slate-100 pt-2">
-                {data.jalurPie.slice(0, 6).map((j) => (
+              <div className="grid grid-cols-1 gap-1.5 border-t border-slate-100 pt-2 sm:grid-cols-2">
+                {data.jalurPie.slice(0, 8).map((j) => (
                   <div key={j.name} className="flex items-center justify-between gap-1.5 rounded-md bg-slate-50 px-2 py-1 text-[11px]">
                     <span className="flex items-center gap-1.5 truncate font-semibold text-navy">
                       <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: j.color }} />
                       <span className="truncate">{j.name}</span>
                     </span>
-                    <span className="num shrink-0 font-bold text-[#0E7490]">{fmtPct(j.pct)}</span>
+                    <span className="num shrink-0 font-bold text-[#0E7490]">
+                      {Math.round(j.pct)}% <span className="font-medium text-slate-500">({fmtRpCompact(j.value)})</span>
+                    </span>
                   </div>
                 ))}
               </div>
@@ -656,13 +749,19 @@ export default function OverallPlantDashboardPage() {
             <Badge tone="green" className="num">Capaian: {fmtPct(data.pctProd)}</Badge>
           </CardHeader>
           <CardBody className="flex flex-1 flex-col gap-3">
-            <div className="h-64 w-full" role="img" aria-label="Diagram batang rencana versus realisasi per jalur produksi">
+            <div className="h-68 w-full" role="img" aria-label="Diagram batang rencana versus realisasi per jalur produksi">
               {data.jalurBar.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart data={data.jalurBar} margin={{ top: 10, right: 12, left: -12, bottom: 0 }} barGap={4}>
+                  <BarChart data={data.jalurBar} margin={{ top: 28, right: 12, left: -12, bottom: 0 }} barGap={4}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                     <XAxis dataKey="jalur" tickLine={false} axisLine={{ stroke: "#CBD5E1" }} tick={{ fontSize: 11, fill: "#475569" }} />
-                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(v) => fmtNum(v)} />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      domain={[0, (dataMax: number) => Math.ceil((dataMax || 1) * 1.18)]}
+                      tick={{ fontSize: 11, fill: "#475569" }}
+                      tickFormatter={(v) => fmtNum(v)}
+                    />
                     <Tooltip
                       formatter={(val, name) => [`${fmtNum(Number(val))} btg`, String(name)]}
                       labelFormatter={(lbl, payload) => {
@@ -672,8 +771,12 @@ export default function OverallPlantDashboardPage() {
                       contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="Rencana" name="Rencana (Ra)" fill="#94A3B8" radius={[4, 4, 0, 0]} maxBarSize={28} />
-                    <Bar dataKey="Realisasi" name="Realisasi (Ri)" fill="#0D9488" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="Rencana" name="Rencana (Ra)" fill="#94A3B8" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                      <LabelList dataKey="Rencana" content={renderIntBarLabel("#475569")} />
+                    </Bar>
+                    <Bar dataKey="Realisasi" name="Realisasi (Ri)" fill="#0D9488" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                      <LabelList dataKey="Realisasi" content={renderIntBarLabel("#0F172A")} />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
@@ -734,10 +837,10 @@ export default function OverallPlantDashboardPage() {
             </div>
           </CardHeader>
           <CardBody className="flex-1">
-            <div className="h-72 w-full" role="img" aria-label="Diagram batang stok material saat ini versus titik minimal">
+            <div className="h-76 w-full" role="img" aria-label="Diagram batang stok material saat ini versus titik minimal">
               {matBarData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart data={matBarData} margin={{ top: 10, right: 12, left: -6, bottom: 26 }} barGap={3}>
+                  <BarChart data={matBarData} margin={{ top: 28, right: 12, left: -6, bottom: 26 }} barGap={3}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                     <XAxis
                       dataKey="shortName"
@@ -749,7 +852,13 @@ export default function OverallPlantDashboardPage() {
                       axisLine={{ stroke: "#CBD5E1" }}
                       tick={{ fontSize: 10, fill: "#475569" }}
                     />
-                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(v) => `${fmtNum(v)}`} />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      domain={[0, (dataMax: number) => Math.ceil((dataMax || 1) * 1.18)]}
+                      tick={{ fontSize: 11, fill: "#475569" }}
+                      tickFormatter={(v) => `${fmtNum(v)}`}
+                    />
                     <Tooltip
                       formatter={(val, name, item) => {
                         const row = item?.payload as { displayUnit?: string; isBelowMin?: boolean } | undefined;
@@ -763,11 +872,50 @@ export default function OverallPlantDashboardPage() {
                       contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
                     />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="StokMinimal" name="Stok Minimal" fill="#94A3B8" radius={[4, 4, 0, 0]} maxBarSize={20} />
-                    <Bar dataKey="StokSekarang" name="Stok Saat Ini" fill="#0D9488" radius={[4, 4, 0, 0]} maxBarSize={20}>
+                    <Bar dataKey="StokMinimal" name="Stok Minimal" fill="#94A3B8" radius={[4, 4, 0, 0]} maxBarSize={20} isAnimationActive={false}>
+                      <LabelList
+                        dataKey="StokMinimal"
+                        content={(props: BarLabelProps) => {
+                          const nx = Number(props.x);
+                          const ny = Number(props.y);
+                          const nw = Number(props.width);
+                          const nv = Number(props.value);
+                          if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nw) || !Number.isFinite(nv) || nv <= 0) return null;
+                          return (
+                            <text x={nx + nw / 2} y={ny - 5} textAnchor="middle" fill="#64748B" fontSize={9.5} fontWeight={600}>
+                              {fmtTonCompact(nv)}
+                            </text>
+                          );
+                        }}
+                      />
+                    </Bar>
+                    <Bar dataKey="StokSekarang" name="Stok Saat Ini" fill="#0D9488" radius={[4, 4, 0, 0]} maxBarSize={20} isAnimationActive={false}>
                       {matBarData.map((entry) => (
                         <Cell key={entry.id} fill={entry.isBelowMin ? "#EF4444" : "#0D9488"} />
                       ))}
+                      <LabelList
+                        dataKey="StokSekarang"
+                        content={(props: BarLabelProps) => {
+                          const nx = Number(props.x);
+                          const ny = Number(props.y);
+                          const nw = Number(props.width);
+                          const nv = Number(props.value);
+                          const row = typeof props.index === "number" ? matBarData[props.index] : undefined;
+                          if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nw) || !Number.isFinite(nv)) return null;
+                          return (
+                            <text
+                              x={nx + nw / 2}
+                              y={ny - 5}
+                              textAnchor="middle"
+                              fill={row?.isBelowMin ? "#DC2626" : "#0F172A"}
+                              fontSize={10}
+                              fontWeight={700}
+                            >
+                              {fmtTonCompact(nv)}
+                            </text>
+                          );
+                        }}
+                      />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -847,40 +995,66 @@ export default function OverallPlantDashboardPage() {
               </div>
             </div>
 
-            {/* Right: Donut Chart Stock Aktif vs Stock Titipan */}
-            <div className="h-64 w-full lg:col-span-5" role="img" aria-label="Diagram donat perbandingan stock aktif dan stock titipan produk">
+            {/* Right: Donut Chart Stock Aktif vs Stock Titipan + Center Total Overlay & HTML Legend */}
+            <div className="flex flex-col gap-3 lg:col-span-5">
+              <div className="relative h-60 w-full" role="img" aria-label="Diagram donat perbandingan stock aktif dan stock titipan produk">
+                {data.stockPie.length > 0 ? (
+                  <>
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                      <PieChart>
+                        <Pie
+                          data={data.stockPie}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={64}
+                          outerRadius={96}
+                          paddingAngle={3}
+                          label={renderDonutSlicePct}
+                          labelLine={false}
+                          isAnimationActive={false}
+                        >
+                          {data.stockPie.map((entry) => (
+                            <Cell key={entry.name} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          formatter={(val, _name, item) => {
+                            const row = item?.payload as { rupiah?: number } | undefined;
+                            return [`${fmtNum(Number(val))} btg (${fmtRp(row?.rupiah ?? 0)})`, String(item?.name ?? "")];
+                          }}
+                          contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">TOTAL STOK</span>
+                      <span className="num text-lg font-bold leading-tight text-slate-900">{fmtNum(data.totalStockGabungan)} btg</span>
+                      <span className="num text-[11px] font-medium text-teal-700">{fmtRpCompact(data.totalProdukValueRp)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="grid h-full place-items-center text-sm text-muted">
+                    Belum ada stok produk jadi pada periode {periodBadgeLabel}.
+                  </div>
+                )}
+              </div>
               {data.stockPie.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <PieChart>
-                    <Pie
-                      data={data.stockPie}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="46%"
-                      innerRadius={56}
-                      outerRadius={90}
-                      paddingAngle={3}
-                    >
-                      {data.stockPie.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(val, _name, item) => {
-                        const row = item?.payload as { rupiah?: number } | undefined;
-                        return [`${fmtNum(Number(val))} btg (${fmtRp(row?.rupiah ?? 0)})`, String(item?.name ?? "")];
-                      }}
-                      contentStyle={{ borderRadius: 10, border: "1px solid #B2E2E8", backgroundColor: "#FFFFFF", fontSize: 12 }}
-                    />
-                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="grid h-full place-items-center text-sm text-muted">
-                  Belum ada stok produk jadi pada periode {periodBadgeLabel}.
+                <div className="flex flex-col gap-1.5 border-t border-slate-100 pt-2">
+                  {data.stockPie.map((s) => (
+                    <div key={s.name} className="flex items-center justify-between gap-2 rounded-md bg-slate-50 px-2.5 py-1.5 text-xs">
+                      <span className="flex items-center gap-2 font-semibold text-navy">
+                        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+                        {s.name}
+                      </span>
+                      <span className="num font-bold text-slate-900">
+                        {fmtNum(s.value)} btg <span className="font-semibold text-[#0E7490]">({fmtPct(s.pct)})</span>
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              )}
+              ) : null}
             </div>
           </div>
         </CardBody>

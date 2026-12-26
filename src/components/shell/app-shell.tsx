@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="focus-ring hidden min-h-[38px] items-center gap-1.5 rounded-md border border-ok/40 bg-ok-soft px-2.5 text-xs font-semibold text-ok transition-colors hover:bg-emerald-100 md:inline-flex"
             >
               <ExternalLink className="size-3.5" />
-              <span className="hidden lg:inline">Buka Google Sheets</span>
+              <span className="hidden lg:inline">KORAN</span>
               <span className="lg:hidden">Sheets</span>
             </a>
             <ModeSwitcher />
